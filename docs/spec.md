@@ -206,6 +206,21 @@ One screen: a free-text search box, a Filters button that opens every filter (da
 - **No results:** says what didn't match in plain words, offers the one-change fixes that return classes with their counts, says which removals don't help, and offers Clear all.
 - **Link into registration:** Bear Cub Hub has no per-section or prefilled-CRN link, and the URL doesn't change on the Enter CRNs tab. The deepest reliable link is registration term selection: `https://experience.elluciancloud.com/sjc155/page/all-accounts/Ellucian/Banner%20in%20Experience/BannerSearchCard/StudentRegistrationSsb%2Fssb%2Fterm%2FtermSelection%3Fmode%3Dregistration` (confirmed 2026-12-09; after sign-in). "Open registration" buttons use it. No browser extension or form filling inside Banner before SRJC agrees.
 
+## Research: desktop panels, filter counts and schedule previews
+
+Spike done 2026-12-10, before the desktop build.
+
+| Finding | Source | What we do |
+| --- | --- | --- |
+| With two side panels, only one is expanded at a time. | [SAP Fiori side panel](https://www.sap.com/design-system/fiori-design-web/v1-136/ui-elements/side-panel/usage) | Below 1280 px, opening one panel closes the other. |
+| A show/hide control is a button with aria-expanded and aria-controls; its arrow points the way that matches its state. | [W3C APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure) | Edge tabs are disclosure buttons; the arrow flips with the state. |
+| Icon-only collapse controls get a tooltip for affordance. | [Workday Canvas side panel](https://canvas.workday.com/v8/components/containers/side-panel) | Tabs show "Hide filters" / "Show shortlist" on hover and focus. |
+| Counts next to options are among the highest-impact filter improvements; live updating is the desktop norm, Apply buttons suit mobile. No guidance on counts for already-checked options. | [Baymard](https://baymard.com/blog/ecommerce-filter-ui) | Our own rule: unchecked options show "+N" (sections it would add), checked ones show how many are in your results, explained in one line. |
+| Schedule tools preview a hovered section on the calendar, and preview a lecture with its lab together. | [Stellic](https://learn.stellic.com/schedule-your-semester/get-started-new) | Hover or focus previews on the rail's week; linked lecture and lab preview together. |
+| Students' own tools color results by fit (conflicts, full, fits) and name the conflict. | [UC Davis Schedule Helper](https://chrome.google.com/webstore/detail/eaiohlimbkhifknljidephnpadioaiab) | Every overlapping section says what it overlaps, in text, at every width. |
+| Planner wording made students think they were registering; tools state that adding doesn't reserve a seat. | [Texas Law](https://law.utexas.edu/ux-case-studies/schedule-planner), [UCSD Class Planner](https://classplanner.apps.ucsd.edu/) | The shortlist says "Saving doesn't register you or hold a seat." |
+| Showing only results that fit your current schedule is a requested feature. | [Lou's List redesign](https://medium.com/joinforge/course-registration-made-simple-lous-list-ux-redesign-646bf15975d6) | Later: a "Fits my shortlist" filter. |
+
 ## Design rules after review (v2)
 
 The design and accessibility reviews of 2026-12-09 led to these rules; the v2 row on the canvas shows them.
@@ -225,9 +240,15 @@ The design and accessibility reviews of 2026-12-09 led to these rules; the v2 ro
 - **CRNs** are tappable with a copy icon; no separate buttons in results.
 - **Selected day and time tiles** stay filled without check marks; in Windows high contrast mode they gain a thicker border so the state survives.
 - **Filter sheet** footer is sticky: "Show 77 courses · 131 sections" is always visible. ✕ closes without applying.
-- **Filter order:** When can you come to class, Open seats only, Format, then collapsed Counts for, Campus, Units, then More. No start-date filter: dates show on every section that isn't full term. Every option shows a number, 0 included.
+- **Filter order:** Days & times, Open seats only, Format, then collapsed Counts for, Campus, Units, then More. No start-date filter: dates show on every section that isn't full term. Every option shows a number, 0 included.
 - **Footer on every page:** "Class Finder is an unofficial community project", not made or endorsed by SRJC, data source and last update, then About, Send feedback, Privacy, Accessibility, Register in Bear Cub Hub, and SRJC Schedule of Classes.
-- **Shortlist privacy:** the shortlist is saved only in this browser, and the shortlist page says so: "Saved in this browser. Send yourself the link to open it on another device." Share links put the CRNs after a `#`. A shared list opens with "Add to mine" and "Just view" buttons and never overwrites the recipient's own list unless they choose to. The Privacy page says it plainly: "Your shortlist is saved only in this browser. If you share it, the CRNs travel inside the link, and anyone with the link can see them."
+- **Shortlist privacy:** the shortlist is saved only in this browser, and the shortlist page says so: "Saved in this browser. Send yourself the link to open it on another device." Share links put the CRNs after a `#`. A shared list opens with "Add to mine" and "Just view" buttons and never overwrites the recipient's own list unless they choose to. The shortlist page keeps its address in step with the list (history.replaceState), so copying the address bar shares it the same way as the Share button. The Privacy page says it plainly: "Your shortlist is saved only in this browser. If you share it, the CRNs travel inside the link, and anyone with the link can see them."
+- **Layout by width (decided 2026-12-10):** under 900 px is the phone layout (filters in a sheet on phones and a side drawer on tablets, applied with "Show N"; content max 680 px, centered; shortlist is its own page). From 900 px: a filter panel on the left that applies live, results in the middle, and a shortlist rail on the right that updates live as sections are saved, flags conflicts, and previews a hovered or keyboard-focused section on its week. Each panel collapses to a narrow strip (one button with an outward chevron, so it reads as a drawer, not a link) and the browser remembers the choice. On desktop, Clear all appears only beside the applied-filter chips, not in the panel too. 900–1279 px: the rail starts collapsed; 1280 px and up: both start open.
+- **Desktop panel details:** both panels are capped at the window height and scroll inside themselves. The rail's week fits the saved sections (earliest start to latest end, whole hours, at least 4 hours; weekend columns only when needed); with many saved, its list scrolls while the grid and "Open shortlist" stay visible. Tabbing to a section's heart shows the same preview as hovering its row. On desktop the header heart opens the rail (or focuses it); it goes to the shortlist page only under 900 px. Saving while the rail is collapsed pulses the strip once and shows the save confirmation next to it. An empty rail says "Nothing saved yet" with a one-line how-to.
+- **Desktop review rules (2026-12-10):** below 1280 px only one side panel is open at a time. Every section that overlaps a saved one says so in text at every width ("Would overlap … (saved)" for unsaved ones). The rail preview never replaces the conflict banner, stretches the grid after the hover delay, is hidden from screen readers and off on touch screens. Filter counts: "+N" on unchecked options in add-up groups, a plain number on checked ones and on narrowing checkboxes, explained under "Filters". Rail rows show full times and name overlaps; cancelled sections lose their copy button. Course detail keeps the student's filters by default. No-results suggestions name the filter they change. One polite live region for counts, saves and copies; defined focus targets when a control disappears; the save confirmation never covers the results; white focus rings on dark surfaces (new `focus-on-dark` token). Full list in design/README.md.
+- **Saving on phones:** a confirmation says "Saved. 4 sections in your shortlist" or names the overlap, with a View link. It is announced to screen readers and stays until the next tap or scroll, never on a timer.
+- **Conflicts in results:** a section that overlaps a saved one says "Time conflict with MATH 25 (saved)" at every width.
+- **Missing descriptions:** when Banner didn't return a course's description, the detail page says so and links to SRJC's Schedule of Classes; the next update retries.
 
 ## Edge cases from the real data
 
@@ -260,6 +281,7 @@ Motion is minimal and functional; with "reduce motion" on, all of it is replaced
 - Applying filters cross-fades the results; the scroll position never jumps while the student is still choosing.
 - Saving a heart gives a short pop and updates the header count.
 - Copying a CRN changes its button to "✓ Copied" for the rest of the visit; screen readers hear "Copied 31855".
+- Desktop panels open and close by animating their width over 200 ms (ease-out) while their contents fade over 120 ms; results reflow smoothly. Focus moves to the panel heading on open and back to the strip on close. Collapsed strips nudge their chevron 2 px outward on hover. The phone save confirmation rises 16 px and fades in over 200 ms, and fades out over 150 ms on the next tap or scroll; it is never timed and never moves focus. The rail's hover preview fades in over 100 ms after a 150 ms hover delay; keyboard focus shows it at once. A newly saved section's block fades onto the rail's week over 150 ms.
 - No looping or decorative animation.
 
 ## Open questions and decision log
@@ -310,6 +332,6 @@ One task per session, in this order. Each ends with tests passing and a deploy p
 5. **Course detail.**
 6. **Shortlist:** hearts, local storage, week grid with conflicts, text list equivalent, registration checklist, share link.
 7. **No results and other states:** loading, error, stale data, empty shortlist.
-8. **Desktop layout:** side filter panel applied live.
+8. **Desktop layout:** filter panel applied live, live shortlist rail with hover preview, both collapsible (see design/screens/desktop-\*).
 9. **Accessibility pass:** axe in CI, keyboard and screen reader test.
 10. **Test with classmates**, then fix.
