@@ -47,21 +47,22 @@ test('a linked set is open only when the lecture and one of its labs are', () =>
   assert.equal(unitOpen({ lecture: s('waitlist'), labs: [s('open')] }), false);
 });
 
-test('ENGL C1000 (49 sections): set times vs no set times, open first, the rest behind "Show more"', () => {
+test('ENGL C1000: set times vs no set times, open first, the rest behind "Show more"', () => {
   const c = course('ENGL C1000');
   const r = detailGroups(c, null);
   assert.equal(r.filtersOn, false);
   assert.equal(r.notFitting, 0);
   const [timed, untimed] = r.groups;
   assert.equal(timed.key, 'setTimes');
-  assert.equal(timed.count + untimed.count, 49);
+  const total = c.sections.length; // seats and sections change with each data refresh
+  assert.equal(timed.count + untimed.count, total);
   for (const g of r.groups) {
     assert.ok(g.open.every((u) => u.section.status === 'open'));
     assert.ok(g.more.every((u) => u.section.status !== 'open'));
   }
-  assert.equal(untimed.more.length, 12); // waitlisted online sections
+  assert.ok(untimed.more.length > 0); // waitlisted or full online sections, behind "Show more"
   const seats = seatSummary(c.sections);
-  assert.equal(seats.open + seats.waitlist + seats.full, 49);
+  assert.equal(seats.open + seats.waitlist + seats.full, total);
 });
 
 test('a group with no open sections lists them all (nothing to put first)', () => {

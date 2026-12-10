@@ -164,9 +164,10 @@ test('detail line names a full waitlist (or no waitlist) on full sections', () =
 });
 
 test('seats: open with count, "left" at 10 or fewer, waitlist with people waiting, full', () => {
-  assert.equal(seatText(bySection('31855').section), 'Open · 23 seats');
-  assert.equal(seatText(bySection('31781').section), 'Open · 4 seats left');
-  assert.equal(seatText(bySection('31129').section), 'Waitlist · 3 waiting');
+  // Made-up seat numbers: the real ones change with every data refresh.
+  assert.equal(seatText({ status: 'open', seats: { available: 23 } }), 'Open · 23 seats');
+  assert.equal(seatText({ status: 'open', seats: { available: 4 } }), 'Open · 4 seats left');
+  assert.equal(seatText({ status: 'waitlist', seats: { waitCount: 3 } }), 'Waitlist · 3 waiting');
   assert.equal(seatText({ status: 'open', seats: { available: 1 } }), 'Open · 1 seat left');
   assert.equal(seatText({ status: 'waitlist', seats: { waitCount: 0 } }), 'Waitlist · no one waiting yet');
   assert.deepEqual(seatStatus({ status: 'full', seats: { available: -17 } }), { tone: 'full', label: 'Full', detail: null });
