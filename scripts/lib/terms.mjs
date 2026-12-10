@@ -7,8 +7,8 @@ export const pacificToday = (now = new Date()) =>
 /** A term has ended once its last class date is before today. Unknown dates have not ended. */
 export const hasEnded = (lastClassDate, today) => Boolean(lastClassDate) && lastClassDate < today;
 
-/** A term has started once its first class date is today or earlier. Unknown dates have not started. */
-export const hasStarted = (firstClassDate, today) => Boolean(firstClassDate) && firstClassDate <= today;
+/** A term has started once its start date (when most sections start) is today or earlier. Unknown dates have not started. */
+export const hasStarted = (termStartDate, today) => Boolean(termStartDate) && termStartDate <= today;
 
 /**
  * Students use the site to plan their next term, so a term that is under way is dropped
@@ -22,9 +22,9 @@ export const hasLaterTerm = (code, openTerms) => openTerms.some((t) => t.code > 
 export const openTerms = (allTerms) => allTerms.filter((t) => !/view only/i.test(t.description));
 
 /** Whether a scheduled run should leave a term out, given its dates. */
-export const isPast = ({ code, firstClassDate, lastClassDate, open, today }) => {
+export const isPast = ({ code, termStartDate, lastClassDate, open, today }) => {
   if (typeof code !== 'string') throw new TypeError(`isPast needs a term code, got ${typeof code}`);
-  return hasEnded(lastClassDate, today) || (hasStarted(firstClassDate, today) && hasLaterTerm(code, open));
+  return hasEnded(lastClassDate, today) || (hasStarted(termStartDate, today) && hasLaterTerm(code, open));
 };
 
 /**
@@ -42,7 +42,7 @@ export function planTerms({ allTerms, termCode, prior = {}, today }) {
   const skipped = [];
   for (const t of open) {
     const k = known.get(t.code) ?? {};
-    (isPast({ code: t.code, firstClassDate: k.firstClassDate, lastClassDate: k.lastClassDate, open, today }) ? skipped : fetch).push(t);
+    (isPast({ code: t.code, termStartDate: k.termStartDate, lastClassDate: k.lastClassDate, open, today }) ? skipped : fetch).push(t);
   }
   return { fetch, skipped };
 }

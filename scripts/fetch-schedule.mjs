@@ -62,9 +62,9 @@ async function main() {
     const detailsFile = path.join(OUT, 'details', `${t.code}.json`);
     const details = await readJson(detailsFile, {});
     const dates = normalizeTerm(raw, { term: t.code, termDescription: t.description, details });
-    if (!opt('term') && isPast({ code: t.code, firstClassDate: dates.firstClassDate, lastClassDate: dates.lastClassDate, open, today })) {
-      log(`  ${t.description} runs ${dates.firstClassDate} to ${dates.lastClassDate} and is past for planning; not saving it.`);
-      past.push({ code: t.code, description: t.description, firstClassDate: dates.firstClassDate, lastClassDate: dates.lastClassDate });
+    if (!opt('term') && isPast({ code: t.code, termStartDate: dates.termStartDate, lastClassDate: dates.lastClassDate, open, today })) {
+      log(`  ${t.description} runs ${dates.termStartDate} to ${dates.lastClassDate} and is past for planning; not saving it.`);
+      past.push({ code: t.code, description: t.description, termStartDate: dates.termStartDate, lastClassDate: dates.lastClassDate });
       continue;
     }
 
@@ -98,7 +98,7 @@ async function main() {
       code: t.code,
       description: t.description,
       fetchedAt: termData.fetchedAt,
-      firstClassDate: termData.firstClassDate,
+      termStartDate: termData.termStartDate,
       lastClassDate: termData.lastClassDate,
       courses: termData.counts.courses,
       sections: termData.counts.sections,
@@ -111,9 +111,9 @@ async function main() {
   // A scheduled run drops past terms from the list the site reads.
   const fresh = (p) => !index.some((i) => i.code === p.code);
   const byCode = (a, b) => b.code.localeCompare(a.code);
-  const stillOn = (p) => opt('term') || !isPast({ code: p.code, firstClassDate: p.firstClassDate, lastClassDate: p.lastClassDate, open, today });
+  const stillOn = (p) => opt('term') || !isPast({ code: p.code, termStartDate: p.termStartDate, lastClassDate: p.lastClassDate, open, today });
   const terms = [...index, ...prior.terms.filter((p) => fresh(p) && stillOn(p))].sort(byCode);
-  const brief = ({ code, description, firstClassDate, lastClassDate }) => ({ code, description, firstClassDate, lastClassDate });
+  const brief = ({ code, description, termStartDate, lastClassDate }) => ({ code, description, termStartDate, lastClassDate });
   const pastList = [
     ...past,
     ...prior.terms.filter((p) => fresh(p) && !stillOn(p)).map(brief),

@@ -142,7 +142,6 @@ test('terms that have ended are skipped; --term fetches any term', () => {
   assert.equal(hasEnded(null, '2030-01-01'), false);
   assert.equal(pacificToday(new Date('2026-12-11T05:00:00Z')), '2026-12-10', '9 PM Pacific is still the 10th');
   assert.equal(term([fx.nrm84, fx.inPerson]).lastClassDate, '2027-05-21');
-  assert.ok(term([fx.nrm84, fx.inPerson]).firstClassDate <= '2027-05-21');
 });
 
 test('a term under way is skipped once a later term is open', () => {
@@ -150,8 +149,8 @@ test('a term under way is skipped once a later term is open', () => {
   const spring = { code: '202730', description: 'Spring 2027' };
   const summer = { code: '202750', description: 'Summer 2027' };
   const prior = {
-    terms: [{ code: '202730', firstClassDate: '2027-01-11', lastClassDate: '2027-05-21' }],
-    ended: [{ code: '202670', firstClassDate: '2026-08-17', lastClassDate: '2026-12-18' }],
+    terms: [{ code: '202730', termStartDate: '2027-01-11', lastClassDate: '2027-05-21' }],
+    ended: [{ code: '202670', termStartDate: '2026-08-17', lastClassDate: '2026-12-18' }],
   };
   const codes = (p) => ({ fetch: p.fetch.map((t) => t.code), skipped: p.skipped.map((t) => t.code) });
 
@@ -162,11 +161,21 @@ test('a term under way is skipped once a later term is open', () => {
   assert.deepEqual(codes(planTerms({ allTerms: [spring, fall], prior, today: '2026-12-10', termCode: '202670' })), { fetch: ['202670'], skipped: [] });
 
   // What the fetch script checks right after a term's section pages, from that term's own dates.
-  const fallDates = { firstClassDate: '2026-08-17', lastClassDate: '2026-12-18' };
+  const fallDates = { termStartDate: '2026-08-17', lastClassDate: '2026-12-18' };
   assert.equal(isPast({ code: '202670', ...fallDates, open: [spring, fall], today: '2026-12-10' }), true);
   assert.equal(isPast({ code: '202670', ...fallDates, open: [fall], today: '2026-12-10' }), false);
   assert.throws(() => isPast({ code: fall, ...fallDates, open: [spring, fall], today: '2026-12-10' }), TypeError);
 
   assert.equal(hasStarted('2027-01-11', '2027-01-11'), true, 'the first day counts as started');
   assert.equal(hasStarted(null, '2030-01-01'), false);
+});
+
+test('a term starts when most of its sections start, not with the few that start early', () => {
+  const row = (crn, start) => ({
+    ...fx.inPerson,
+    courseReferenceNumber: crn,
+    meetingsFaculty: fx.inPerson.meetingsFaculty.map((m) => ({ ...m, meetingTime: { ...m.meetingTime, startDate: start } })),
+  });
+  const t = term([row('1', '12/19/2026'), row('2', '01/19/2027'), row('3', '01/19/2027')]);
+  assert.equal(t.termStartDate, '2027-01-19');
 });

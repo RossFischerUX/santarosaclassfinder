@@ -271,16 +271,19 @@ export function normalizeTerm(rawSections, { term, termDescription, details = {}
   });
   courses.sort((a, b) => a.subject.localeCompare(b.subject) || a.number.localeCompare(b.number, 'en', { numeric: true }));
 
-  // First and last days any section meets; the fetch script uses them to skip terms that are under way or over.
+  // When the term starts (the day most sections start; a few start weeks early) and the last day
+  // any section meets. The fetch script uses them to skip terms that are under way or over.
   const sections = courses.flatMap((c) => c.sections);
-  const firstClassDate = sections.map((s) => s.startDate).filter(Boolean).sort()[0] ?? null;
+  const starts = new Map();
+  for (const s of sections) if (s.startDate) starts.set(s.startDate, (starts.get(s.startDate) ?? 0) + 1);
+  const termStartDate = [...starts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
   const lastClassDate = sections.map((s) => s.endDate).filter(Boolean).sort().at(-1) ?? null;
 
   return {
     term,
     termDescription,
     fetchedAt,
-    firstClassDate,
+    termStartDate,
     lastClassDate,
     source: 'SRJC Banner Self-Service public class search (unofficial copy)',
     counts: { courses: courses.length, sections: rawSections.length },
