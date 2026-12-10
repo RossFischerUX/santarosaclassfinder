@@ -13,17 +13,19 @@ export const hasStarted = (firstClassDate, today) => Boolean(firstClassDate) && 
 /**
  * Students use the site to plan their next term, so a term that is under way is dropped
  * as soon as a later term is open: fetching it would cost a long run for little use.
- * @param {{code}} term
+ * @param {string} code         term code, e.g. "202670"
  * @param {{code}[]} openTerms  terms open for registration
  */
-export const hasLaterTerm = (term, openTerms) => openTerms.some((t) => t.code > term.code);
+export const hasLaterTerm = (code, openTerms) => openTerms.some((t) => t.code > code);
 
 /** Open terms, as opposed to "(View Only)" ones. */
 export const openTerms = (allTerms) => allTerms.filter((t) => !/view only/i.test(t.description));
 
 /** Whether a scheduled run should leave a term out, given its dates. */
-export const isPast = ({ term, firstClassDate, lastClassDate, open, today }) =>
-  hasEnded(lastClassDate, today) || (hasStarted(firstClassDate, today) && hasLaterTerm(term, open));
+export const isPast = ({ code, firstClassDate, lastClassDate, open, today }) => {
+  if (typeof code !== 'string') throw new TypeError(`isPast needs a term code, got ${typeof code}`);
+  return hasEnded(lastClassDate, today) || (hasStarted(firstClassDate, today) && hasLaterTerm(code, open));
+};
 
 /**
  * @param {{code, description}[]} allTerms  terms Banner lists
@@ -40,7 +42,7 @@ export function planTerms({ allTerms, termCode, prior = {}, today }) {
   const skipped = [];
   for (const t of open) {
     const k = known.get(t.code) ?? {};
-    (isPast({ term: t, firstClassDate: k.firstClassDate, lastClassDate: k.lastClassDate, open, today }) ? skipped : fetch).push(t);
+    (isPast({ code: t.code, firstClassDate: k.firstClassDate, lastClassDate: k.lastClassDate, open, today }) ? skipped : fetch).push(t);
   }
   return { fetch, skipped };
 }

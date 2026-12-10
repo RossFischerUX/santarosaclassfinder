@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { normalizeSection, normalizeTerm, splitDescription, RENUMBERED } from '../lib/normalize.mjs';
 import { cleanPrereq, htmlToText } from '../lib/banner.mjs';
 import { decodeEntities } from '../lib/text.mjs';
-import { planTerms, hasEnded, hasStarted, pacificToday } from '../lib/terms.mjs';
+import { planTerms, hasEnded, hasStarted, isPast, pacificToday } from '../lib/terms.mjs';
 import * as fx from './fixtures/sections.mjs';
 import * as dx from './fixtures/details.mjs';
 
@@ -160,6 +160,12 @@ test('a term under way is skipped once a later term is open', () => {
   assert.deepEqual(codes(planTerms({ allTerms: [summer, spring], prior, today: '2027-02-01' })), { fetch: ['202750'], skipped: ['202730'] });
   assert.deepEqual(codes(planTerms({ allTerms: [summer, spring], prior, today: '2027-01-10' })), { fetch: ['202750', '202730'], skipped: [] }, 'not started yet');
   assert.deepEqual(codes(planTerms({ allTerms: [spring, fall], prior, today: '2026-12-10', termCode: '202670' })), { fetch: ['202670'], skipped: [] });
+
+  // What the fetch script checks right after a term's section pages, from that term's own dates.
+  const fallDates = { firstClassDate: '2026-08-17', lastClassDate: '2026-12-18' };
+  assert.equal(isPast({ code: '202670', ...fallDates, open: [spring, fall], today: '2026-12-10' }), true);
+  assert.equal(isPast({ code: '202670', ...fallDates, open: [fall], today: '2026-12-10' }), false);
+  assert.throws(() => isPast({ code: fall, ...fallDates, open: [spring, fall], today: '2026-12-10' }), TypeError);
 
   assert.equal(hasStarted('2027-01-11', '2027-01-11'), true, 'the first day counts as started');
   assert.equal(hasStarted(null, '2030-01-01'), false);
