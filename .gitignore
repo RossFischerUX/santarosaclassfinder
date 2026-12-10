@@ -5,3 +5,4 @@ data/raw/
 dist/
 .vercel
 src/styles/tokens.css
+design/compare/
