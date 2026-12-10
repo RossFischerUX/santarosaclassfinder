@@ -1,5 +1,7 @@
 import { t } from '../strings/index.js';
-import { formatSectionDates, formatSectionUnits, sectionDetailLine, sectionHeadline, sectionTags, seatStatus } from '../lib/format.js';
+import { formatInstructors, formatPlaceLine, formatSectionDates, formatSectionUnits, sectionTags, sectionTimeBlocks, seatStatus } from '../lib/format.js';
+import TimeColumn from './TimeColumn.jsx';
+import StatusLabel from './StatusLabel.jsx';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { useConflictLine, useShortlist } from '../data/Shortlist.jsx';
@@ -10,8 +12,8 @@ import { keyboardFocus } from '../lib/focus.js';
 import SaveHeart from './SaveHeart.jsx';
 import { CheckIcon, WarningIcon } from './Icons.jsx';
 
-// One section, in the fixed order from design-system.md "Section row": days and time, status
-// badge, format/place/instructor, dates when not full term, tags, CRN.
+// One section, time-first (design/refresh "Section row"): [time column] [status label, format line,
+// dates when not full term, place and instructor, conflict, tags, CRN] [heart].
 // full (course detail): every meeting pattern and one-day date, the section's own topic title, its
 // notes. rowRef/focusable: the row can take focus after "Show N more" reveals it.
 // course: the section's course (the heart needs its sections to find a linked lecture or lab).
@@ -27,29 +29,37 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
     ? { onMouseEnter: () => preview.hover(course, section), onMouseLeave: preview.unhover }
     : null;
   const group = saveGroup(course.sections, section);
-  const { lines, moreTimes } = sectionHeadline(section, full ? { maxTimed: Infinity, maxOneDayDates: Infinity } : { maxTimed });
+  const schedule = sectionTimeBlocks(section, full ? { maxTimed: Infinity, maxOneDayDates: Infinity } : { maxTimed });
+  const units = formatSectionUnits(section);
+  const place = formatPlaceLine(section);
   const seats = seatStatus(section);
   const dates = formatSectionDates(section, bounds);
   const tags = sectionTags(section);
 
   return (
-    <li className={`section-row${hover ? ' can-preview' : ''}`} ref={rowRef} tabIndex={focusable ? -1 : undefined} {...hover}>
+    <li className={`section-row${hover ? ' can-preview' : ''}${conflict ? ' has-conflict' : ''}`} ref={rowRef} tabIndex={focusable ? -1 : undefined} {...hover}>
+      <TimeColumn schedule={schedule} />
       <div className="section-row__body">
         {full && section.title && <p className="section-row__topic">{t.course.sectionTopic(section.title)}</p>}
-        <p className="section-row__when">
-          {lines.map((line, i) => (
-            <span key={i}>{line}</span>
-          ))}
-          {moreTimes > 0 && <span className="section-row__more">{t.format.moreTimes(moreTimes)}</span>}
-        </p>
         <p className="section-row__status">
-          <span className={`badge badge--${seats.tone}`}>
-            {seats.label}
-            {seats.detail && `${t.format.sep}${seats.detail}`}
-          </span>
+          <StatusLabel seats={seats} section={section} />
         </p>
-        <p className="section-row__detail">{[formatSectionUnits(section), sectionDetailLine(section)].filter(Boolean).join(t.format.sep)}</p>
+        {(schedule.format || units) && (
+          <p className="section-row__format">
+            {schedule.format && <strong>{schedule.format}</strong>}
+            {schedule.format && units && t.format.sep}
+            {units && <span className="section-row__units">{units}</span>}
+          </p>
+        )}
+        {schedule.plus.map((line) => (
+          <p className="section-row__detail" key={line}>{line}</p>
+        ))}
+        {schedule.oneDay && <p className="section-row__dates">{schedule.oneDay}</p>}
         {dates && <p className="section-row__dates">{dates}</p>}
+        <p className="section-row__detail">
+          {place && <span className="section-row__line">{place}</span>}
+          <span className="section-row__line">{formatInstructors(section.instructors)}</span>
+        </p>
         {conflict && (
           <p className="conflict-line" id={conflictId}>
             <WarningIcon />
@@ -75,7 +85,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         {tags.length > 0 && (
           <ul className="tag-list">
             {tags.map((tag) => (
-              <li key={tag} className="tag">{tag}</li>
+              <li key={tag} className="tag"><CheckIcon />{tag}</li>
             ))}
           </ul>
         )}

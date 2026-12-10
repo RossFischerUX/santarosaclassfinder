@@ -7,7 +7,8 @@ export default function ExternalLink({ href, className, children }) {
     <a href={href} rel="noopener" className={className}>
       <span>
         {children}
-        &nbsp;<ExternalIcon />
+        {'\u2060'}{/* word joiner: the arrow stays with the last word */}
+        <ExternalIcon />
         <span className="visually-hidden"> {t.footer.externalHint}</span>
       </span>
     </a>

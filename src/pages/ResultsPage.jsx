@@ -21,6 +21,7 @@ import {
 import { ErrorState, LoadingState } from '../components/LoadStates.jsx';
 import StaleBanner from '../components/StaleBanner.jsx';
 import SearchBox from '../components/SearchBox.jsx';
+import { FilterIcon } from '../components/Icons.jsx';
 import CourseList from '../components/CourseList.jsx';
 import DescriptionMatches from '../components/DescriptionMatches.jsx';
 import AppliedFilters from '../components/AppliedFilters.jsx';
@@ -296,6 +297,7 @@ export default function ResultsPage() {
       disabled={status !== 'ready'}
       onClick={() => setSheetOpen(true)}
     >
+      <FilterIcon />
       {t.filters.button}
       {chips.length > 0 && (
         <>

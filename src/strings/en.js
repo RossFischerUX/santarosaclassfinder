@@ -111,7 +111,7 @@ const en = {
     label: 'Search courses',
     placeholder: 'Search courses: biology, art 1',
     placeholderMore: 'Add a topic',
-    hint: 'Separate topics with commas to see courses matching any of them.',
+    hint: 'Use commas for more than one topic.',
     topicsLabel: 'Search topics',
     removeTopic: (topic) => `Remove ${topic}`,
     removedTopic: (topic) => `Removed ${topic}`,
@@ -132,6 +132,9 @@ const en = {
     showMore: (count) => `Show ${n(count)} more ${plural(count, 'course', 'courses')}`,
     seeAll: (count) => `See all ${n(count)} sections`,
     seeAllLabel: (count, code) => `See all ${n(count)} sections of ${code}`,
+    // "Counts for Cal-GETC 4 · Social and behavioral sciences" under a course title (the areas in bold).
+    countsFor: 'Counts for',
+    countsForJoin: ', ',
     was: (oldCode) => `was ${oldCode}`,
     moreTimesHint: 'see all on the course page',
     descriptionHeading: 'Also mention your topics in the description',
@@ -161,6 +164,7 @@ const en = {
     conflictSaved: (codes) => `Time conflict with ${listAnd(codes)} (saved)`,
     wouldOverlap: (codes, days) => `Would overlap ${listAnd(codes)} (saved) on ${days}`,
     crn: (crn) => `CRN ${crn}`,
+    crnWord: 'CRN', // the copy button shows the word, then the number
     copyPrefix: 'Copy ',
     copyFor: (code) => ` (${code})`,
     copied: 'Copied', // after a check icon
@@ -441,6 +445,9 @@ const en = {
     timeRange: (start, end, startMer, endMer) =>
       startMer === endMer ? `${start}–${end} ${endMer}` : `${start} ${startMer}–${end} ${endMer}`,
     timesJoin: (ranges) => ranges.join(' and '),
+    // Time-first rows: "9:00 AM" large, "to 10:15 AM" under it.
+    clockWithMeridiem: (clock, mer) => `${clock} ${mer}`,
+    timeTo: (time) => `to ${time}`,
     sep: ' · ',
     kind: { class: 'Class', lab: 'Lab', lecture: 'Lecture' },
     formatPrefix: { hybrid: 'Hybrid', hyflex: 'HyFlex', live: 'Online, live' },

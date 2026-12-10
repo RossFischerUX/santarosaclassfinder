@@ -21,7 +21,8 @@ export default function CopyCrn({ crn, code }) {
   return (
     <button type="button" className="crn-button" onClick={onClick}>
       {!copied && <span className="visually-hidden">{t.section.copyPrefix}</span>}
-      <span className="crn-button__crn">{t.section.crn(crn)}</span>
+      <span className="crn-button__word">{t.section.crnWord}</span>
+      <span className="crn-button__crn">{crn}</span>
       <span className="visually-hidden">{t.section.copyFor(code)}</span>
       {copied ? <span className="crn-button__done"><CheckIcon />{t.section.copied}</span> : <CopyIcon />}
     </button>

@@ -41,7 +41,7 @@ export default function RegisterChecklist({ entries, conflicted, termName, rowPr
         <span>
           {t.shortlist.openRegistration}
           <span className="visually-hidden">{t.shortlist.openRegistrationHidden} {t.footer.newTabHint}</span>
-          &nbsp;<ExternalIcon />
+          <ExternalIcon />
         </span>
       </a>
       <ol className="checklist__steps">

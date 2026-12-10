@@ -23,3 +23,35 @@ screenshots are in git history.
   glyphs; the words are unchanged.
 - Differences: the search icon inside the search field and the filter icon on the Filters button
   come with the header/search restyle (step 4); the rest of the layout is still the old design.
+
+## Step 4a: header and search band
+
+- Done: navy header, 3 px red rule, 26/30 px mark, serif wordmark (19/22 px) and term select
+  (16/17 px, 2 px radius, white 75% outline), square count badge on the heart. Search field with the
+  search icon and 1.5 px navy outline, pill topic chips, Filters button with the filter icon, pill
+  applied-filter chips, square sort select. Hint shortened to "Use commas for more than one topic."
+- Differences:
+  - The Filters button keeps its applied-filter count (the mockup shows none), so "Add a topic"
+    wraps under the chip sooner at 390 px.
+  - Clear all wraps to its own line when the chips fill the row (the mockup does the same with three
+    chips).
+
+## Step 4b–c: course box, section rows, status labels and tags
+
+- Done: course box (white, 1 px `box` outline, 2 px navy rule under the heading), serif code line
+  "PSYC C1000 · was PSYCH 1A", serif 22 px title, "Counts for **Cal-GETC 4 · …**" (was a teal tag),
+  "See all N sections ›". Section rows are time-first: 96 px time column (start serif 20/600, "to …"
+  serif 14, days in caps), one block per meeting pattern and time in weekday order with a dashed
+  divider (CRN 31777: Tue 6:00 PM, then Wed 9:00 AM; CRN 32306: two Saturday blocks). 3 px amber bar
+  on rows that overlap a saved section. Status labels with a shape (■ Open, □ Waitlist, none for
+  Full; "waitlist full"/"no waitlist" moved into the Full label). Tags are a check icon and green
+  text, no pill. "CRN" muted, number in serif `action` blue.
+- Differences (to keep every element and word):
+  - The row keeps the section's units: "**In person** · 3 units" (the mockup drops units from rows).
+  - Words come from the app, not the mockup: "Online, self-paced" (mockup "Self-paced" + "Online"),
+    "Times arranged with the instructor", date ranges as "Jan 19 – Mar 19 (9 weeks)". The mockup's
+    "lecture Tue, lab Wed" for 31777 isn't in the data (both meetings are "Class").
+  - A lab/lecture or "Online, live" label sits above a block's start time when the section has
+    mixed meeting kinds; the mockups have no such case.
+  - One-day-only sections (ADED 730) show "One-day meeting" in the time column and the dates line
+    in bold in the details.
