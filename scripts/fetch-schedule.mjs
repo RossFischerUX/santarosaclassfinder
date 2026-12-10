@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Fetch SRJC's class schedule from Banner and write normalized JSON per term.
 //
-//   node scripts/fetch-schedule.mjs                 # every term still open for registration
-//   node scripts/fetch-schedule.mjs --term 202730   # one term
+//   node scripts/fetch-schedule.mjs                 # every term open for registration that hasn't ended
+//   node scripts/fetch-schedule.mjs --term 202730   # one term, ended or not
 //   node scripts/fetch-schedule.mjs --details       # also fetch course descriptions + prerequisites
 //   node scripts/fetch-schedule.mjs --raw           # also keep Banner's raw rows (data/raw/, git-ignored)
 //
@@ -14,6 +14,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createBannerClient } from './lib/banner.mjs';
 import { normalizeTerm } from './lib/normalize.mjs';
+import { planTerms, pacificToday, hasEnded } from './lib/terms.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -36,11 +37,15 @@ async function main() {
   const client = createBannerClient({ delayMs, log });
 
   const allTerms = await client.getTerms();
-  const openTerms = allTerms.filter((t) => !/view only/i.test(t.description));
-  const wanted = opt('term') ? allTerms.filter((t) => t.code === opt('term')) : openTerms;
-  if (!wanted.length) throw new Error(`No matching term. Banner lists: ${allTerms.map((t) => t.code).join(', ')}`);
+  const today = pacificToday();
+  const prior = await readJson(path.join(OUT, 'terms.json'), { terms: [] });
+  // Terms already known to have ended (from the last run's dates) are skipped without a request.
+  const { fetch: wanted, skipped } = planTerms({ allTerms, termCode: opt('term'), prior, today });
+  for (const t of skipped) log(`Skipping ${t.description} (${t.code}): it has ended.`);
+  if (!wanted.length && opt('term')) throw new Error(`No matching term. Banner lists: ${allTerms.map((t) => t.code).join(', ')}`);
 
   const index = [];
+  const ended = [];
   for (const t of wanted) {
     const started = Date.now();
     log(`\n${t.description} (${t.code})`);
@@ -76,11 +81,18 @@ async function main() {
     }
 
     const termData = normalizeTerm(raw, { term: t.code, termDescription: t.description, details });
+    // A term seen for the first time can turn out to be over; remember it so later runs skip it.
+    if (!opt('term') && hasEnded(termData.lastClassDate, today)) {
+      log(`  ${t.description} ended ${termData.lastClassDate}; not saving it.`);
+      ended.push({ code: t.code, description: t.description, lastClassDate: termData.lastClassDate });
+      continue;
+    }
     await writeJson(path.join(OUT, `${t.code}.json`), termData);
     index.push({
       code: t.code,
       description: t.description,
       fetchedAt: termData.fetchedAt,
+      lastClassDate: termData.lastClassDate,
       courses: termData.counts.courses,
       sections: termData.counts.sections,
       file: `${t.code}.json`,
@@ -89,11 +101,21 @@ async function main() {
   }
 
   // Keep entries for terms not fetched this run, so a single-term run doesn't drop the others.
-  const prior = await readJson(path.join(OUT, 'terms.json'), { terms: [] });
-  const merged = [...index, ...prior.terms.filter((p) => !index.some((i) => i.code === p.code))].sort((a, b) =>
-    b.code.localeCompare(a.code),
+  // A scheduled run drops terms that have ended from the list the site reads.
+  const fresh = (p) => !index.some((i) => i.code === p.code);
+  const byCode = (a, b) => b.code.localeCompare(a.code);
+  const stillOn = (p) => opt('term') || !hasEnded(p.lastClassDate, today);
+  const terms = [...index, ...prior.terms.filter((p) => fresh(p) && stillOn(p))].sort(byCode);
+  const endedList = [
+    ...ended,
+    ...prior.terms.filter((p) => fresh(p) && !stillOn(p)).map(({ code, description, lastClassDate }) => ({ code, description, lastClassDate })),
+    ...(prior.ended ?? []).filter((p) => fresh(p) && !ended.some((e) => e.code === p.code)),
+  ].sort(byCode);
+  await writeJson(
+    path.join(OUT, 'terms.json'),
+    { updatedAt: new Date().toISOString(), terms, ended: endedList },
+    true,
   );
-  await writeJson(path.join(OUT, 'terms.json'), { updatedAt: new Date().toISOString(), terms: merged }, true);
   log('\nDone.');
 }
 

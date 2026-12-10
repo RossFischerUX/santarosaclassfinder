@@ -1,6 +1,19 @@
 // Turns raw Banner section records into the site's data shape:
 // one record per course, with its sections nested, in plain, predictable fields.
 
+import { readFileSync } from 'node:fs';
+import { decodeEntities } from './text.mjs';
+import { cleanPrereq } from './banner.mjs';
+
+// New statewide code -> old SRJC code, e.g. "ENGL C1000" -> "ENGL 1A". Edit the JSON file to extend.
+export const RENUMBERED = JSON.parse(
+  readFileSync(new URL('../data/renumbered-courses.json', import.meta.url), 'utf8'),
+).courses;
+
+// Banner keeps the bare number in courseNumber ("1000") and the number students see,
+// with the statewide C prefix, in courseDisplay ("C1000").
+export const courseNumberOf = (raw) => (raw.courseDisplay ?? '').trim() || raw.courseNumber;
+
 const DAYS = [
   ['monday', 'M'],
   ['tuesday', 'T'],
@@ -10,6 +23,8 @@ const DAYS = [
   ['saturday', 'S'],
   ['sunday', 'U'],
 ];
+
+const uniq = (xs) => [...new Set(xs)];
 
 // "1320" -> "13:20"; null stays null
 export const hhmm = (t) => (t && /^\d{4}$/.test(t) ? `${t.slice(0, 2)}:${t.slice(2)}` : null);
@@ -32,8 +47,20 @@ export function formatOf(raw) {
   return 'other';
 }
 
+// Banner can send the same meeting more than once (e.g. ENGR 49, NRA 150A).
+// Collapse rows that read the same once normalized.
+const dedupe = (meetings) => {
+  const seen = new Set();
+  return meetings.filter((m) => {
+    const key = JSON.stringify(m);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export function meetingsOf(raw) {
-  return (raw.meetingsFaculty ?? [])
+  const all = (raw.meetingsFaculty ?? [])
     .map(({ meetingTime: m = {} }) => {
       const days = DAYS.filter(([k]) => m[k]).map(([, d]) => d);
       const type = m.meetingTypeDescription ?? '';
@@ -43,9 +70,9 @@ export function meetingsOf(raw) {
         end: hhmm(m.endTime),
         startDate: isoDate(m.startDate),
         endDate: isoDate(m.endDate),
-        building: m.buildingDescription ?? null,
+        building: decodeEntities(m.buildingDescription) ?? null,
         room: m.room ?? null,
-        campus: m.campusDescription ?? null,
+        campus: decodeEntities(m.campusDescription) ?? null,
         type: type || null,
         // Online meetings: "live" ones have set times (e.g. "Online Lecture Synchronous" on Zoom)
         online: /online/i.test(type),
@@ -54,6 +81,37 @@ export function meetingsOf(raw) {
       };
     })
     .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? '') || (a.start ?? '').localeCompare(b.start ?? ''));
+  return dedupe(all);
+}
+
+// A meeting that starts and ends on the same date (field trip, exam, orientation)
+// happens once: it is not a weekly pattern and must not count toward day filters.
+export const isOneDay = (m) => Boolean(m.startDate) && m.startDate === m.endDate;
+
+// Banner's description bundles several texts, each after its own label:
+//   [CCN Desc: statewide description] [Additionally, at SRJC, ...] [Rec Prep: ...] [Section information text: ...]
+// Text before any label is the description. "Limits on Enrollment:" stays in the description.
+const DESCRIPTION_PARTS = [
+  { field: 'description', re: /CCN Desc:\s*/g },
+  { field: 'srjcNotes', re: /(?:^|\n)(?=Additionally,? at SRJC\b)/g },
+  { field: 'recommendedPrep', re: /\bRec Prep:\s*/g },
+  { field: 'sectionNotes', re: /\bSection information text:\s*/g },
+];
+
+export function splitDescription(text) {
+  const out = { description: null, srjcNotes: null, recommendedPrep: null, sectionNotes: null };
+  const t = decodeEntities(text ?? '').trim();
+  if (!t) return out;
+  const marks = DESCRIPTION_PARTS.flatMap(({ field, re }) =>
+    [...t.matchAll(re)].map((m) => ({ field, start: m.index, end: m.index + m[0].length })),
+  ).sort((a, b) => a.start - b.start);
+  const add = (field, s) => {
+    const v = s.trim().replace(/\.{2,}$/, '.');
+    if (v) out[field] = out[field] ? `${out[field]}\n${v}` : v;
+  };
+  add('description', t.slice(0, marks[0]?.start ?? t.length));
+  marks.forEach((m, i) => add(m.field, t.slice(m.end, marks[i + 1]?.start ?? t.length)));
+  return out;
 }
 
 export function statusOf(raw) {
@@ -66,7 +124,7 @@ export function statusOf(raw) {
 export function tagsOf(attributes = []) {
   const tags = { ge: [], transfer: [], cost: null, cid: [], spanish: false, other: [] };
   for (const a of attributes) {
-    const d = (a.description ?? '').trim().replace(/^CalGETC\b/i, 'Cal-GETC');
+    const d = decodeEntities(a.description ?? '').trim().replace(/^CalGETC\b/i, 'Cal-GETC');
     if (!d) continue;
     if (/^Transferable to/i.test(d)) tags.transfer.push(d.replace(/^Transferable to\s*/i, ''));
     // GE areas plus related requirements (e.g. "CSU US-1", "AA/AS Math Competency")
@@ -80,30 +138,45 @@ export function tagsOf(attributes = []) {
   return tags;
 }
 
-const uniq = (xs) => [...new Set(xs)];
+// Banner shows "Instructor not available" when a meeting has no instructor; that is not a name.
+const NOT_A_NAME = /^(instructor not available|tba|staff)$/i;
 
 export function normalizeSection(raw) {
   const meetings = meetingsOf(raw);
-  const timed = meetings.filter((m) => m.start && m.days.length);
-  const instructors = [...(raw.faculty ?? [])]
-    .sort((a, b) => Number(b.primaryIndicator) - Number(a.primaryIndicator))
-    .map((f) => f.displayName)
-    .filter(Boolean);
+  const weekly = meetings.filter((m) => !isOneDay(m));
+  const oneDay = meetings.filter(isOneDay);
+  const timed = weekly.filter((m) => m.start && m.days.length);
+  // The section-level list only; Banner's per-meeting lists are often empty.
+  // null means no instructor yet, so the site shows "Staff".
+  const names = uniq(
+    [...(raw.faculty ?? [])]
+      .sort((a, b) => Number(b.primaryIndicator) - Number(a.primaryIndicator))
+      .map((f) => decodeEntities(f.displayName ?? '').trim())
+      .filter((n) => n && !NOT_A_NAME.test(n)),
+  );
   const dates = meetings.flatMap((m) => [m.startDate, m.endDate]).filter(Boolean).sort();
   const online = meetings.filter((m) => m.online);
   const tags = tagsOf(raw.sectionAttributes);
   return {
     crn: raw.courseReferenceNumber,
     section: raw.sequenceNumber,
-    title: raw.courseTitle,
+    title: decodeEntities(raw.courseTitle),
     format: formatOf(raw),
     scheduleType: raw.scheduleTypeDescription ?? null,
-    campus: raw.campusDescription ?? null,
-    instructors,
-    meetings: meetings.map(({ days, start, end, startDate, endDate, building, room, type, live, byArrangement }) => ({
+    campus: decodeEntities(raw.campusDescription) ?? null,
+    instructors: names.length ? names : null,
+    // Weekly patterns only; these are what day and time filters check.
+    meetings: weekly.map(({ days, start, end, startDate, endDate, building, room, type, live, byArrangement }) => ({
       days, start, end, startDate, endDate, building, room, type, live, byArrangement,
     })),
+    // One-time meetings (field trips, exams), listed by date.
+    oneDayMeetings: oneDay.map(({ startDate, start, end, building, room, type, live }) => ({
+      date: startDate, start, end, building, room, type, live,
+    })),
     noSetTime: timed.length === 0,
+    // No set weekly times and not purely online, so times are arranged with the instructor
+    // ("Hours by Arrangement", work experience, in-person meetings with no time).
+    timesArranged: timed.length === 0 && weekly.some((m) => !m.online),
     // For the online part of a class: live (set times), self-paced, mixed, or null if none online
     onlineTiming: !online.length
       ? null
@@ -140,22 +213,33 @@ export function unitsOf(raw) {
 
 /**
  * @param {object[]} rawSections Banner searchResults rows for one term
- * @param {object} details map of "SUBJ NUM" -> {description, prerequisites}
+ * @param {object} details map of "SUBJ NUM" (Banner's bare number) -> {crn, description, prerequisites}
  */
 export function normalizeTerm(rawSections, { term, termDescription, details = {}, fetchedAt = new Date().toISOString() }) {
   const byCourse = new Map();
   for (const raw of rawSections) {
+    // The details cache is keyed by Banner's bare course number ("ENGL 1000").
     const key = `${raw.subject} ${raw.courseNumber}`;
     if (!byCourse.has(key)) {
+      const number = courseNumberOf(raw);
+      const id = `${raw.subject} ${number}`;
+      const d = details[key] ?? {};
+      const text = splitDescription(d.description);
       byCourse.set(key, {
-        id: key,
+        id,
         subject: raw.subject,
-        subjectName: raw.subjectDescription ?? raw.subject,
-        number: raw.courseNumber,
-        title: raw.courseTitle,
-        description: details[key]?.description ?? null,
-        prerequisites: details[key]?.prerequisites ?? null,
+        subjectName: decodeEntities(raw.subjectDescription ?? raw.subject),
+        number,
+        oldCode: RENUMBERED[id] ?? null,
+        title: decodeEntities(raw.courseTitle),
+        description: text.description,
+        srjcNotes: text.srjcNotes,
+        recommendedPrep: text.recommendedPrep,
+        prerequisites: cleanPrereq(d.prerequisites), // null = none
         sections: [],
+        // Section notes belong to the one section whose details were fetched. Older cache
+        // entries have no crn; the fetch script took the course's first row, as here.
+        _notes: { crn: d.crn ?? raw.courseReferenceNumber, text: text.sectionNotes },
       });
     }
     byCourse.get(key).sections.push(normalizeSection(raw));
@@ -175,7 +259,11 @@ export function normalizeTerm(rawSections, { term, termDescription, details = {}
     c.cid = uniq(tags.flatMap((t) => t.cid)).sort();
     c.formats = uniq(c.sections.map((s) => s.format)).sort();
     c.openSections = c.sections.filter((s) => s.status === 'open').length;
+    const notes = c._notes;
+    delete c._notes;
     for (const s of c.sections) {
+      // Set only on the section the notes came from; other sections' notes are not fetched.
+      if (notes.text && s.crn === notes.crn) s.sectionNotes = notes.text;
       delete s.tags;
       if (s.title === c.title) delete s.title; // only kept when a section has its own title
     }
@@ -183,10 +271,14 @@ export function normalizeTerm(rawSections, { term, termDescription, details = {}
   });
   courses.sort((a, b) => a.subject.localeCompare(b.subject) || a.number.localeCompare(b.number, 'en', { numeric: true }));
 
+  // Last day any section meets; the fetch script uses it to skip terms that have ended.
+  const lastClassDate = courses.flatMap((c) => c.sections.map((s) => s.endDate)).filter(Boolean).sort().at(-1) ?? null;
+
   return {
     term,
     termDescription,
     fetchedAt,
+    lastClassDate,
     source: 'SRJC Banner Self-Service public class search (unofficial copy)',
     counts: { courses: courses.length, sections: rawSections.length },
     courses,

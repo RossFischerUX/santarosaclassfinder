@@ -89,4 +89,5 @@ test('course details come back as plain text', async () => {
   const d = await client.getCourseDetails('202730', '30000');
   assert.equal(d.description, 'An intro course.');
   assert.equal(d.prerequisites, 'None.');
+  assert.equal(d.crn, '30000', 'kept so section notes land on the right section');
 });

@@ -74,3 +74,70 @@ export const linkedLab = {
   ...linkedLecture, courseReferenceNumber: '31354', sequenceNumber: '02', scheduleTypeDescription: 'Lab',
   creditHourLow: 0, creditHourHigh: null, linkIdentifier: 'B1',
 };
+
+// --- Edge cases added for build task 1 (data script fixes) ---
+
+// New statewide number: Banner's courseNumber is "1000", courseDisplay is "C1000".
+export const renumbered = {
+  ...inPerson, courseReferenceNumber: '30650', subject: 'ENGL', courseNumber: '1000', courseDisplay: 'C1000',
+  subjectDescription: 'English', courseTitle: 'College Composition', creditHourLow: 3, sequenceNumber: '01',
+};
+// Course not on the renumbering list keeps its number and has no old code.
+export const notRenumbered = { ...inPerson, courseDisplay: '21' };
+
+// Titles arrive HTML-encoded (AGBU 151A, ATHL 11).
+export const entityTitle = {
+  ...inPerson, courseReferenceNumber: '30101', subject: 'AGBU', courseNumber: '151A', courseDisplay: '151A',
+  subjectDescription: 'Agriculture Business', courseTitle: 'Agriculture Leadership &amp; Mentor Training Level 1',
+  faculty: [{ displayName: 'O&#39;Brien, Pat', primaryIndicator: true }],
+};
+export const entityTitle2 = {
+  ...entityTitle, courseReferenceNumber: '30102', subject: 'ATHL', courseNumber: '11', courseDisplay: '11',
+  courseTitle: 'Men&#39;s Varsity Baseball', faculty: [],
+};
+
+// NRM 84, CRN 31812: weekly lab plus two Saturday field trips (one-day meetings).
+// Banner's per-meeting faculty lists are empty, which its UI shows as "Instructor not available".
+const fieldTrip = (date) => ({
+  meetingTime: {
+    beginTime: '0900', endTime: '1650', buildingDescription: 'Field Excursion', room: null,
+    startDate: date, endDate: date, meetingTypeDescription: 'Class', saturday: true,
+  },
+  faculty: [],
+});
+export const nrm84 = {
+  ...inPerson, courseReferenceNumber: '31812', subject: 'NRM', courseNumber: '84', courseDisplay: '84',
+  subjectDescription: 'Natural Resources', courseTitle: 'Wildlife Management', campusDescription: 'Shone Farm',
+  instructionalMethod: '2', instructionalMethodDescription: 'Hybrid', partOfTerm: '12', sectionAttributes: [],
+  faculty: [{ displayName: 'Walla-Murphy, Meghan', primaryIndicator: true }],
+  meetingsFaculty: [
+    { meetingTime: { beginTime: '0900', endTime: '1150', buildingDescription: 'Dutton Pavilion', room: 'CFPAV2', startDate: '02/22/2027', endDate: '05/21/2027', meetingTypeDescription: 'Lab', thursday: true }, faculty: [] },
+    fieldTrip('03/06/2027'),
+    fieldTrip('05/08/2027'),
+    { meetingTime: { beginTime: null, endTime: null, buildingDescription: 'Online Asynchronous', startDate: '02/22/2027', endDate: '05/21/2027', meetingTypeDescription: 'Online Lecture' }, faculty: [] },
+  ],
+};
+
+// Same meeting sent twice (seen on ENGR 49 CRN 31680 and NRA 150A CRN 32049).
+export const duplicateMeetings = {
+  ...inPerson, courseReferenceNumber: '31680', subject: 'ENGR', courseNumber: '49', courseDisplay: '49',
+  meetingsFaculty: [inPerson.meetingsFaculty[0], inPerson.meetingsFaculty[0]],
+};
+
+// No instructor assigned yet (50 sections in Spring 2027), and a placeholder name.
+export const noInstructor = { ...inPerson, courseReferenceNumber: '31700', faculty: [] };
+export const placeholderInstructor = {
+  ...inPerson, courseReferenceNumber: '31701', faculty: [{ displayName: 'Instructor not available', primaryIndicator: true }],
+};
+
+// Times arranged with the instructor: in-person "Lab Hours by Arrangement" with no days or times.
+export const arranged = {
+  ...inPerson, courseReferenceNumber: '31900', subject: 'WEOC', courseNumber: '99', courseDisplay: '99',
+  meetingsFaculty: [meeting({
+    beginTime: null, endTime: null, startDate: '01/19/2027', endDate: '05/19/2027', meetingTypeDescription: 'Lab Hours by Arrangement',
+  })],
+};
+// A class with set times plus arranged lab hours is not "times arranged".
+export const timedPlusArranged = {
+  ...inPerson, courseReferenceNumber: '31901', meetingsFaculty: [...inPerson.meetingsFaculty, ...arranged.meetingsFaculty],
+};

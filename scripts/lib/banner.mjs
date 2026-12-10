@@ -2,6 +2,8 @@
 // No dependencies. Node 22+ (global fetch). Keeps its own cookie jar so each term
 // gets its own server-side search session.
 
+import { decodeEntities } from './text.mjs';
+
 export const DEFAULT_BASE =
   'https://reg-prod.santarosajc.elluciancloud.com:8103/StudentRegistrationSsb/ssb/';
 
@@ -112,14 +114,17 @@ export function createBannerClient({
       return sections;
     },
 
-    /** Course description and prerequisite text for one section (HTML stripped). */
+    /**
+     * Course description and prerequisite text for one section (HTML stripped).
+     * The description can end with notes for this one section, so the CRN is kept with it.
+     */
     async getCourseDetails(term, crn) {
       const form = { term, courseReferenceNumber: crn };
       const [desc, prereq] = [
         await request('searchResults/getCourseDescription', { method: 'POST', form }),
         await request('searchResults/getSectionPrerequisites', { method: 'POST', form }),
       ];
-      return { description: htmlToText(desc), prerequisites: cleanPrereq(htmlToText(prereq)) };
+      return { crn, description: htmlToText(desc), prerequisites: cleanPrereq(htmlToText(prereq)) };
     },
   };
 }
@@ -130,22 +135,25 @@ export function htmlToText(html = '') {
     .replace(/<\/(p|div|tr|li|h\d)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&[#a-z0-9]+;/gi, decodeEntities)
     .replace(/[ \t]+/g, ' ')
     .replace(/\s*\n\s*/g, '\n')
     .trim();
 }
 
+// Sentences Banner uses to say a course has no prerequisite.
+const NO_PREREQ = [
+  /No prerequisite information available\.?/i,
+  /No prerequisite was defined for this course\.?(\s*Please contact the Registrars? Office\.?)?/i,
+];
+
 // Banner wraps prerequisite text in table headings; keep only the readable statement.
+// null means "no prerequisite", so the site can show "None".
 export function cleanPrereq(text = '') {
-  const t = text
+  let t = decodeEntities(text ?? '')
     .replace(/^Catalog Prerequisites\s*/i, '')
-    .replace(/Degree Works Prerequisites\s*/i, '')
-    .replace(/No prerequisite information available\.?/i, '')
-    .trim();
+    .replace(/Degree Works Prerequisites\s*/i, '');
+  for (const re of NO_PREREQ) t = t.replace(re, '');
+  t = t.trim();
   return t || null;
 }

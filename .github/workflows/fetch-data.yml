@@ -2,7 +2,7 @@ name: Fetch class schedule
 
 on:
   schedule:
-    # 6:17 and 14:17 UTC (about 10 AM and 6 PM Pacific). Off the hour to spread load.
+    # 6:17 and 14:17 UTC: about 10:17 PM and 6:17 AM Pacific (an hour later in daylight time). Off the hour to spread load.
     - cron: '17 6,14 * * *'
   workflow_dispatch: {}
 

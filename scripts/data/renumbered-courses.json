@@ -1,0 +1,20 @@
+{
+  "source": "https://classes.santarosa.edu/upcoming-course-renumbering",
+  "sourceUpdated": "2026-04-21",
+  "note": "New statewide (Common Course Numbering) code -> SRJC's old code. Add a line for each newly renumbered course.",
+  "courses": {
+    "COMM C1000": "COMM 1",
+    "ENGL C1000": "ENGL 1A",
+    "ENGL C1001": "ENGL 5",
+    "ENGL C1002": "ENGL 1B",
+    "STAT C1000": "MATH 15",
+    "POLS C1000": "POLS 1",
+    "PSYC C1000": "PSYCH 1A",
+    "ARTH C1100": "ART 2.1",
+    "ARTH C1200": "ART 2.2",
+    "ECON C2002": "ECON 1",
+    "ECON C2001": "ECON 2",
+    "HIST C1001": "HIST 17.1",
+    "HIST C1002": "HIST 17.2"
+  }
+}

@@ -1,13 +1,22 @@
 # SRJC Class Search: notes for Claude
 
 Unofficial, free class search for Santa Rosa Junior College students. The owner is a UX designer and a
-current SRJC student. The product spec lives in a Claude Doc ("SRJC class search: product spec"); ask
-for its link if you need it. Treat it as the source of truth for goals, scope and decisions.
+current SRJC student. The product spec is exported to `docs/spec.md` (the live copy is a Claude Doc,
+"SRJC class search: product spec"). Treat it as the source of truth for goals, scope and decisions,
+especially "Design rules after review (v2)", "Edge cases from the real data" and "Build plan".
 
 ## Current state
 
 - `scripts/` is the data pipeline: Banner Self-Service public class search -> `data/<term>.json`.
-- No frontend yet. Planned: static site (Astro or Vite + React), search in the browser, hosted on Vercel.
+  Build task 1 (data script fixes) is done. Data shape notes for the frontend:
+  - Course `id`/`number` use the C prefix (`ENGL C1000`); `oldCode` ("ENGL 1A") for renumbered courses,
+    from `scripts/data/renumbered-courses.json`.
+  - Course text: `description`, `srjcNotes`, `recommendedPrep`, `prerequisites` (null = show "None").
+  - Section: `meetings` (weekly only, used by day/time filters), `oneDayMeetings` (by date), `noSetTime`,
+    `timesArranged`, `instructors` (null = show "Staff"), `sectionNotes` (only on the section it came from).
+  - `data/terms.json` lists current terms with `lastClassDate`; ended terms move to `ended`.
+- No frontend yet. Decided: Vite + React static app, search in the browser with MiniSearch, hosted on Vercel.
+- Repo: github.com/RossFischerUX/santarosaclassfinder. A GitHub Action commits fresh `data/` twice a day, so `git pull` before starting work.
 
 ## Rules
 
