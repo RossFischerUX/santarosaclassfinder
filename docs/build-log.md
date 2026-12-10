@@ -594,3 +594,13 @@ Files: `src/strings/en.js`, new `src/components/shortlist/useWeekHighlight.js`, 
 
 Verified with Playwright and real Spring 2027 data at 390x844, 1280x800, 1920x1080. `npm test` 143 pass, build ok,
 `npm run test:a11y` 35 pass.
+
+## Launch and backlog (2026-12-10)
+
+PR #2 merged and live at https://santarosaclassfinder.vercel.app. After merge: code review fixes (units rule, reachable labs,
+storage fallback, focus preview), the Google Form on Send feedback, and real 404s for unknown addresses (vercel.json rewrites only
+app routes; dist/404.html otherwise).
+
+Backlog (Ross, deferred for the prototype):
+- Screen reader pass with VoiceOver (iPhone, Mac) and NVDA: the checklist under "Task 9: Accessibility pass" above.
+- Classmate testing with real tasks once people have used it.
