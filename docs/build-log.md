@@ -141,3 +141,51 @@ deviations from the designs, and open questions for Ross.
 **Questions for Ross**
 - AA/AS, IGETC and CSU GE are one "Any … area" option each; want individual AA/AS areas (names needed)?
 - Day tiles with counts: OK, or keep them count-free as in the mockup?
+
+## Task 5: Course detail (2026-12-10)
+
+**Built**
+- `src/lib/course.js` (+ 8 tests in `course.test.js` on `data/202730.json`): `countsFor` (Cal-GETC tags; IGETC, CSU GE,
+  AA/AS areas; C-ID), `prerequisiteText` (drops Banner's repeated "ART 7B Prerequisite:"), `sectionUnits` (linked A1
+  lecture + its B1 labs as one unit), `unitOpen`, `seatSummary`, `detailGroups` (set times / no set meeting times, open
+  first, rest behind "Show N more", filter fit with "N don't fit").
+- `src/pages/CoursePage.jsx` (loading/error/not-found/ready, document title), `CourseInfo.jsx` (H1 code + title, "Was
+  ENGL 1A", units · transfer, counts for, About this course, missing-description box from states.png),
+  `CourseSections.jsx` (count, seats line, Register in Bear Cub Hub, fit checkbox), `SectionGroup.jsx` (per-group
+  "Show N more sections (waitlisted or full)", focus to the first new row), `BackToResults.jsx`, `ExternalLink.jsx`
+  (moved out of the footer). `SectionRow` gains `full` (all patterns, every one-day date, special-topic title, attribute
+  notes, section notes) and a focusable ref.
+- `CourseCard` links carry `state.from` (results path + query). Layout scrolls to top on PUSH to a new page (Back keeps
+  the browser's scroll restore) and focuses `<main>` without scrolling.
+
+**Decisions**
+- Back link is a bar under the header ("‹ Back to results", as desktop-detail.png), not inside the header as in
+  detail.png: the spec keeps the header identical on every page (term select included), and at 390 px "Results" +
+  name + term + heart squeezed the "Unofficial community project" line to three lines. It sits outside `<main>`, so the
+  H1 stays first. Clicking it uses `navigate(-1)` when we came from results (scroll comes back), else goes to
+  `state.from` or `/` + the filter query.
+- A section with no open seats in its group: the group lists everything (no button hiding the whole group).
+- Linked sets: one unit "Take these together: the lecture and one of its 2 labs." (CHEM 12B/3B have 2 labs per lecture,
+  so the mockup's "a lecture and its lab. Saving one saves both." only shows for a single lab). Open = lecture open and
+  at least one lab open. Fits filters = lecture fits and at least one lab fits; only the fitting labs are listed.
+- Fit checkbox hint lists the filters: "26 sections don't fit: Only Tue, Thu · 5 PM or later". Toggling announces the
+  shown count. Untimed sections always "fit" day/time filters (same rule as results); they sit in their own group.
+- "Was PSYCH 1A" without "before Fall 2025" (no date in the data). Older patterns read "Also counts for the older UC and
+  CSU transfer pattern (IGETC 4), CSU general education (CSU GE D and D9) and SRJC associate degree areas (AA/AS 4 and D)."
+- Prerequisite text is Banner's wording minus the code prefix (some read oddly, e.g. AGRI 56 "Course Completion with a
+  grade of C or higher or Current Enrollment in any of…"); not rewritten.
+- 900 px+: info column (360 px) and sections side by side in a 1000 px page; bands become bordered cards from 680 px.
+  Task 8 adds the rail and should narrow this. New `--mockup-*`: detail title 26/32, label column 112 px, info column,
+  detail page max.
+
+**Verified** at 390 px: PSYC C1000 (vs detail.png), ENGL C1000 with `?days=tue,thu&time=evening` from a results card
+(1 timed fits, 26 don't, uncheck shows all 49, Back link restores `?q=engl+c1000&days=…`), CHEM 12B (two linked sets),
+NRM 84 CRN 31812 (field trips by date, section note), AGRI 56 (2–4 units, times arranged), ADED 731.3 (noncredit · free,
+Staff, room TBA), unknown id (not-found), Show more focus, Tab order. 1280 px two columns. No course in the data lacks a
+description; the box was checked by a temporary local override (reverted).
+
+**Gaps / for later tasks**
+- Hearts unwired (task 6). Task 6 must decide what "saving one saves both" means when a lecture has 2 lab options.
+- Desktop-detail's group headings ("6 fit your filters") and "Show 2 more at set times (outside your filters)" are a
+  different model from the phone rule; kept the phone model (checkbox + per-group "Show N more"). Task 8 may revisit.
+- No rendering test for the missing-description state (no JSX test runner); logic tests only.

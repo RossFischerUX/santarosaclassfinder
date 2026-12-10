@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, Route, Routes, useLocation } from 'react-router';
+import { Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { t } from './strings/index.js';
 import SiteHeader from './components/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
@@ -7,11 +7,15 @@ import ResultsPage from './pages/ResultsPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import CoursePage from './pages/CoursePage.jsx';
 import SkipLinks from './components/SkipLinks.jsx';
+import BackToResults from './components/BackToResults.jsx';
+import { ChevronLeftIcon } from './components/Icons.jsx';
 import { useLoadAnnouncements } from './data/useLoadAnnouncements.js';
 
 function Layout() {
   const mainRef = useRef(null);
   const { pathname } = useLocation();
+  const navType = useNavigationType();
+  const onCourse = pathname.startsWith('/course/');
   const first = useRef(true);
   useLoadAnnouncements();
 
@@ -21,14 +25,24 @@ function Layout() {
       first.current = false;
       return;
     }
-    mainRef.current?.focus();
-  }, [pathname]);
+    // A new page starts at the top; Back and Forward (POP) leave the browser's scroll restoring alone.
+    if (navType !== 'POP') window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="page">
       <SkipLinks />
       <SiteHeader shortlistCount={0} />
-      <main id="main" ref={mainRef} tabIndex={-1} className="page__main">
+      {onCourse && (
+        <nav className="back-bar" aria-label={t.course.backNav}>
+          <BackToResults className="back-bar__link">
+            <ChevronLeftIcon size={20} />
+            {t.course.backLabel}
+          </BackToResults>
+        </nav>
+      )}
+      <main id="main" ref={mainRef} tabIndex={-1} className={`page__main${onCourse ? ' page__main--course' : ''}`}>
         <Outlet />
       </main>
       <SiteFooter />

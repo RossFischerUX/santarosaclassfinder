@@ -26,3 +26,12 @@ export function CopyIcon({ size = 16 }) {
     </svg>
   );
 }
+
+export function ChevronLeftIcon({ size = 22 }) {
+  return (
+    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}

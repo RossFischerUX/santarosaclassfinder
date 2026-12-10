@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { t } from '../strings/index.js';
 import { compareSections, formatTransfer, formatUnits, geTags, prereqSummary } from '../lib/format.js';
 import SectionRow from './SectionRow.jsx';
@@ -24,12 +24,16 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
   const meta = [formatUnits(course), formatTransfer(course)].filter(Boolean).join(t.format.sep);
   const prereq = prereqSummary(course);
   const ge = geTags(course);
+  // The results address (search and filters) rides along, so the detail page's back link returns
+  // to exactly this list.
+  const location = useLocation();
+  const linkState = { from: `${location.pathname}${location.search}` };
 
   return (
     <article className="course-card" aria-labelledby={headingId}>
       <div className="course-card__head">
         <h3 className="course-card__title" id={headingId} ref={headingRef} tabIndex={-1}>
-          <Link className="course-card__link" to={coursePath(course, linkSearch)}>
+          <Link className="course-card__link" to={coursePath(course, linkSearch)} state={linkState}>
             <span className="course-card__code">{course.id}</span>
             {course.oldCode && (
               <span className="course-card__was">
@@ -58,7 +62,7 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
         ))}
       </ul>
       {total > shown.length && (
-        <Link className="course-card__all" to={coursePath(course, linkSearch)} aria-label={t.results.seeAllLabel(total, course.id)}>
+        <Link className="course-card__all" to={coursePath(course, linkSearch)} state={linkState} aria-label={t.results.seeAllLabel(total, course.id)}>
           {t.results.seeAll(total)}
         </Link>
       )}

@@ -228,8 +228,46 @@ const en = {
 
   course: {
     title: (code, title) => `${code}: ${title}`,
-    comingSoon: 'The full course page, with every section, is coming soon.',
-    notFound: 'This course isn’t in the current term’s schedule.',
+    was: (oldCode) => `Was ${oldCode}`,
+    backNav: 'Back',
+    backLabel: 'Back to results',
+    notFoundTitle: 'Course not found',
+    notFound: (code, termName) =>
+      termName ? `${code} isn’t in the ${termName} schedule. It may not be offered this term, or the address may have a typo.` : `${code} isn’t in this term’s schedule.`,
+    // What it counts for: older patterns in plain words, then the codes.
+    alsoCounts: (parts) =>
+      `${parts.length ? 'Also counts for ' : ''}${parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`}.`,
+    countsFor: 'Counts for',
+    patterns: {
+      igetc: (areas) => `the older UC and CSU transfer pattern (IGETC ${areas})`,
+      csuGe: (areas) => `CSU general education (CSU GE ${areas})`,
+      aaAs: (areas) => `SRJC associate degree areas (AA/AS ${areas})`,
+    },
+    areaList: (areas) => (areas.length < 2 ? areas.join('') : `${areas.slice(0, -1).join(', ')} and ${areas[areas.length - 1]}`),
+    cid: (codes) => `Same as C-ID ${codes.join(' and ')} at other California colleges.`,
+    about: 'About this course',
+    noDescription: 'The description isn’t available right now. SRJC’s schedule didn’t return it; we’ll try again in the next update.',
+    noDescriptionLink: 'Look it up in SRJC’s Schedule of Classes',
+    prerequisites: 'Prerequisites',
+    none: 'None',
+    recommended: 'Recommended',
+    sectionsHeading: (x) => `${n(x)} ${plural(x, 'section', 'sections')}`,
+    seatSummary: ({ open, waitlist, full }) =>
+      [open && `${n(open)} with open seats`, waitlist && `${n(waitlist)} on ${plural(waitlist, 'a waitlist', 'waitlists')}`, full && `${n(full)} full`]
+        .filter(Boolean)
+        .join(' · '),
+    register: 'Register in Bear Cub Hub',
+    onlyFit: 'Only sections that fit your filters',
+    onlyFitHint: (notFitting, filters) =>
+      `${notFitting ? `${n(notFitting)} ${plural(notFitting, 'section doesn’t', 'sections don’t')} fit` : 'Every section fits'}: ${filters}`,
+    noneFit: 'No sections of this course fit your filters. Uncheck the box above to see them all.',
+    groups: { setTimes: 'At set times', noSetTimes: 'No set meeting times' },
+    groupHeading: (label, count) => `${label} · ${n(count)}`,
+    showMore: (x) => `Show ${n(x)} more ${plural(x, 'section', 'sections')} (waitlisted or full)`,
+    linkedOne: 'Take these together: a lecture and its lab. Saving one saves both.',
+    linkedMany: (labs) => `Take these together: the lecture and one of its ${n(labs)} labs.`,
+    linkedLabel: (code) => `${code} lecture and lab, taken together`,
+    sectionTopic: (title) => title,
   },
 
   // Words used by src/lib/format.js. The logic (merging, collapsing, ordering) lives there; the

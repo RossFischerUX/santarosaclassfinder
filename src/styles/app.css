@@ -22,6 +22,11 @@
   --mockup-group-title-size: 17px;  /* filter group headings, "Show N courses" (filters.html) */
   --mockup-group-title-line: 22px;
   --mockup-drawer-width: 420px;     /* tablet filter drawer (600–899 px); no tablet sheet mockup */
+  --mockup-detail-title-size: 26px; /* course detail H1 (detail.html; display token is 28/34 700) */
+  --mockup-detail-title-line: 32px;
+  --mockup-detail-label-col: 112px; /* "Prerequisites" / "Recommended" label column (detail.html) */
+  --mockup-detail-info-col: 360px;  /* course info column beside the sections at 900px+ (desktop-detail) */
+  --mockup-content-max-detail: 1000px; /* both detail columns at 900px+, until task 8 adds the rail */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -106,6 +111,7 @@ main:focus { outline: none; }
   border-radius: var(--radius-sm);
 }
 .site-header__brand:hover { color: inherit; }
+
 .site-header__name {
   font-size: 20px;
   line-height: 24px;
@@ -835,6 +841,142 @@ html.has-sheet { overflow: hidden; }
   font-weight: 600;
 }
 .site-footer__links a:hover { color: var(--color-on-accent); text-decoration-thickness: 2px; }
+
+/* ---------- Course detail ---------- */
+/* "‹ Back to results": its own bar under the header (outside <main>, so the H1 comes first). The
+   header stays the same on every page (spec), so the back link can't share its row at 390px. */
+.back-bar {
+  width: 100%;
+  max-width: var(--mockup-content-max);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2) 0;
+}
+.back-bar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--mockup-count-size);
+  font-weight: 700;
+  text-decoration: none;
+}
+.back-bar__link:hover { text-decoration: underline; }
+/* Full-bleed white bands on phones (detail.png); the page's own padding is off. */
+.page__main--course { padding: 0 0 var(--space-6); gap: 0; }
+.course-page { display: flex; flex-direction: column; gap: var(--space-2); }
+.course-page--plain { padding: var(--space-3) var(--space-4) 0; gap: var(--space-3); }
+.course-page__stale { padding: var(--space-3) var(--space-4) 0; }
+.course-info { display: flex; flex-direction: column; gap: var(--space-2); }
+.course-band {
+  background: var(--color-surface-raised);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+.course-band p, .course-band h1, .course-band h2 { margin: 0; }
+.course-band__title { margin: 0; font-size: var(--mockup-group-title-size); line-height: var(--mockup-group-title-line); font-weight: 700; }
+.course-head__title { font-size: var(--mockup-detail-title-size); line-height: var(--mockup-detail-title-line); font-weight: 800; }
+.course-head__code, .course-head__name { display: block; }
+.course-head__code { white-space: nowrap; }
+.course-head__was { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
+.course-head__meta { font-size: var(--mockup-count-size); line-height: 20px; }
+.course-head__also { font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
+.course-about__description { font-size: var(--text-body-size); line-height: var(--text-body-line); }
+.course-about__notes { font-size: var(--mockup-count-size); line-height: 22px; color: var(--color-ink-muted); }
+.course-about__missing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3) 14px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--mockup-count-size);
+  line-height: 22px;
+  color: var(--color-ink-muted);
+}
+.course-about__missing-link { display: flex; align-items: center; min-height: 44px; font-size: var(--text-small-size); font-weight: 700; }
+.course-about__facts {
+  margin: var(--space-1) 0 0;
+  display: grid;
+  grid-template-columns: var(--mockup-detail-label-col) 1fr;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+}
+.course-about__facts dt { font-weight: 700; }
+.course-about__facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.course-sections { display: flex; flex-direction: column; }
+.course-sections__head { padding: var(--space-4) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: 6px; }
+.course-sections__head p { margin: 0; }
+.course-sections__summary { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
+.course-sections__register { align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: var(--text-small-size); font-weight: 700; }
+.course-sections__none { margin: 0; padding: var(--space-2) var(--space-4); color: var(--color-ink-muted); }
+.fit-toggle { display: flex; flex-direction: column; }
+.fit-toggle__label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--mockup-count-size); font-weight: 600; cursor: pointer; }
+.fit-toggle__label input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); }
+.fit-toggle__hint { padding-left: 32px; font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
+
+.section-group { display: flex; flex-direction: column; }
+.section-group__title {
+  margin: 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.section-group__list, .linked-pair__list { list-style: none; margin: 0; padding: 0; }
+.section-group__list { background: var(--color-surface-raised); border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+.linked-pair { border-bottom: 1px solid var(--color-line); }
+.linked-pair:last-child { border-bottom: 0; }
+.linked-pair__note {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line);
+  font-weight: 700;
+}
+.section-row__topic { font-size: var(--text-label-size); line-height: var(--text-label-line); font-weight: 700; color: var(--color-info); }
+.section-row__notes { font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
+.section-group__more { flex: none; margin: var(--space-3) var(--space-4) 0; font-size: var(--mockup-count-size); }
+.section-row:focus-visible, .linked-pair:focus-visible { outline-offset: -3px; }
+
+.not-found { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
+.not-found p { margin: 0; }
+.not-found__title { margin: 0; font-size: var(--mockup-detail-title-size); line-height: var(--mockup-detail-title-line); font-weight: 800; }
+.not-found__back { display: inline-flex; }
+
+/* Wider than the phone column: the bands become cards. 900px+: course info and sections side by
+   side (desktop-detail); task 8 adds the shortlist rail and narrows the page to fit it. */
+@media (min-width: 680px) {
+  .page__main--course { padding: var(--space-2) var(--space-4) var(--space-6); }
+  .course-band, .section-group__list { border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+  .section-group__list { overflow: hidden; }
+  .course-sections__head, .section-group__title, .course-sections__none { padding-inline: 0; }
+  .section-group__more { margin-inline: 0; }
+  .course-page__stale { padding: 0; }
+  .course-page--plain { padding: 0; }
+}
+@media (min-width: 900px) {
+  .page__main--course, .back-bar { max-width: calc(var(--mockup-content-max-detail) + 2 * var(--space-4)); }
+  .back-bar { padding-inline: var(--space-3); }
+  .course-page:not(.course-page--plain) {
+    display: grid;
+    grid-template-columns: var(--mockup-detail-info-col) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .course-sections__head { padding-top: 0; }
+}
 
 /* Under 900px: phone layout, column held to 680px and centered (tablet-results).
    900px and up: desktop layout. Build task 8 adds the filter panel and shortlist rail; until then
