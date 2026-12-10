@@ -32,10 +32,14 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <Link to="/" className="site-header__brand">
-        <span className="site-header__name">{t.siteName}</span>
-        <span className="visually-hidden">, </span>
-        <span className="site-header__unofficial">{t.unofficialLine}</span>
-        <span className="visually-hidden">{t.header.homeSuffix}</span>
+        {/* The mark (design/brand): decorative, the words are the name. */}
+        <img className="site-header__mark" src="/mark-white.svg" alt="" width="32" height="32" />
+        <span className="site-header__words">
+          <span className="site-header__name">{t.siteName}</span>
+          <span className="visually-hidden">, </span>
+          <span className="site-header__unofficial">{t.unofficialLine}</span>
+          <span className="visually-hidden">{t.header.homeSuffix}</span>
+        </span>
       </Link>
       <div className="site-header__actions">
         {termInfo && (

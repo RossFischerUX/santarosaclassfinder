@@ -4,12 +4,23 @@ import ExternalLink from '../components/ExternalLink.jsx';
 
 // A short plain-text page (About, Accessibility, Send feedback, Page not found). content comes from
 // src/strings: { title, intro, sections: [{ heading, body: [paragraphs] }], links: [{ to | href, label }] }.
-export default function InfoPage({ content }) {
+// mark: the brand mark (design/brand, decorative) beside the title and lead (the About page).
+export default function InfoPage({ content, mark = false }) {
   useDocumentTitle(content.title);
-  return (
-    <div className="prose-page">
+  const head = (
+    <>
       <h1 className="prose-page__title">{content.title}</h1>
       <p className="prose-page__lead">{content.intro}</p>
+    </>
+  );
+  return (
+    <div className="prose-page">
+      {mark ? (
+        <div className="prose-page__brand">
+          <img className="brand-mark" src="/mark-navy.svg" alt="" width="64" height="64" />
+          <div className="prose-page__brand-text">{head}</div>
+        </div>
+      ) : head}
       {content.sections.map((s) => (
         <section key={s.heading} className="prose-page__section">
           <h2>{s.heading}</h2>

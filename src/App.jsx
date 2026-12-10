@@ -81,7 +81,7 @@ export default function App() {
         <Route index element={<ResultsPage />} />
         <Route path="course/:id" element={<CoursePage />} />
         <Route path="shortlist" element={<ShortlistPage />} />
-        <Route path="about" element={<InfoPage content={t.about} />} />
+        <Route path="about" element={<InfoPage content={t.about} mark />} />
         <Route path="feedback" element={<InfoPage content={t.feedback} />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="accessibility" element={<InfoPage content={t.accessibility} />} />

@@ -158,7 +158,7 @@ export default function ShortlistRail() {
           {empty ? (
             <div className="rail__empty">
               {undo && <UndoBar undo={undo} onUndo={undoRemove} />}
-              <HeartIcon size={30} />
+              <img className="brand-mark" src="/mark-navy.svg" alt="" width="32" height="32" />
               <h3 className="rail__empty-title">{t.rail.emptyTitle}</h3>
               <p className="rail__empty-body">{t.rail.emptyBody}</p>
             </div>

@@ -145,6 +145,11 @@ main:focus { outline: none; }
   border-radius: var(--radius-sm);
 }
 .site-header__brand:hover { color: inherit; }
+/* Brand mark (design/brand/README.md): 32 px, clear space a quarter of its height (8 px) to the words. */
+.site-header__brand { flex-direction: row; align-items: center; gap: 8px; }
+.site-header__mark { flex: none; width: 32px; height: 32px; }
+.site-header__words { display: flex; flex-direction: column; min-width: 0; }
+.brand-mark { flex: none; display: block; }
 
 .site-header__name {
   font-size: 20px;
@@ -1432,6 +1437,10 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 
 /* Plain text pages (Privacy) */
 .prose-page { display: flex; flex-direction: column; gap: var(--space-4); max-width: 60ch; }
+/* About: the mark at 64 px beside the title and story, 16 px clear space (a quarter of its height). */
+.prose-page__brand { display: flex; align-items: flex-start; gap: var(--space-4); padding-top: var(--space-4); }
+.prose-page__brand .prose-page__title { margin-top: 0; }
+.prose-page__brand-text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .prose-page p { margin: 0; }
 .prose-page__title { margin: var(--space-4) 0 0; font-size: var(--text-display-size); line-height: var(--text-display-line); font-weight: var(--text-display-weight); }
 .prose-page__lead { font-size: 18px; line-height: 26px; }
@@ -1794,3 +1803,4 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .side, .sl-page--split .sl-page__aside { position: static; }
   .side__panel { max-height: none; }
 }
+.empty-shortlist__mark { margin-bottom: 2px; } /* 12 px clear space with the 10 px gap: a quarter of 48 */

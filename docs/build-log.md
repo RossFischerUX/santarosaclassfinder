@@ -548,3 +548,22 @@ Verified (Playwright + built-in browser, real data, CHEM 3A, CHEM 12B lecture + 
 ADED 731.2 for a 3-way clash): counts 5 everywhere; highlight on hover/focus and cleared; units; titles at 1280/1920 page
 and 1920 rail; Morning on/off at top (no move) and scrolled (to results top); dashed checkboxes; resizes.
 `npm test` 143 pass, `npm run test:a11y` 35 pass.
+
+## Brand: mark, favicons, manifest, link preview (2026-12-10)
+
+Files: `design/brand/` (copied as-is from the main checkout), new `public/` (favicon.svg, favicon-16/32.png,
+apple-touch-icon.png, icon-192/512.png, og-image.png, mark-white.svg, mark-navy.svg, site.webmanifest), `index.html`,
+`SiteHeader.jsx`, `ShortlistPage.jsx`, `desktop/ShortlistRail.jsx`, `InfoPage.jsx`, `App.jsx`, `app.css`.
+
+- Marks are served from `public/` as plain `<img alt="">` (decorative, never a button), no links into design/.
+  Header: mark-white 32 px, 8 px to the words (a quarter of its height), phones too: the 390 px header doesn't overflow.
+  Empty shortlist page: mark-navy 48 px in place of the outline heart (the heart stays the save button); rail empty state
+  32 px; About: 64 px beside the title and lead (`<InfoPage mark>`), 16 px clear space.
+- index.html: SVG favicon + 32/16 PNG, apple-touch-icon, manifest, og:type/title/description/image (+1200×630),
+  twitter:card summary_large_image + twitter:image, absolute https://santarosaclassfinder.vercel.app/og-image.png.
+- Manifest `display: "browser"` (decided): this is a website to look things up in and register elsewhere, not an app;
+  standalone would hide the address bar people use to share links. theme #081F40, background #F5F6F7 (page surface).
+- `dist/` has every root file; vercel.json's rewrite only applies when no file matches (filesystem first), and the
+  site plugin only touches /data/. All icons, manifest and og image return 200 in dev; no 4xx on any page.
+- Open question: the brand README pairs the mark with "Nothing stashed yet"; the built copy is "Your shortlist is empty"
+  (page) and "Nothing saved yet" (rail). Copy not changed; say if you want "Nothing stashed yet".

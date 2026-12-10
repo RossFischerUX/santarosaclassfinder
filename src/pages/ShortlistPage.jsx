@@ -10,7 +10,6 @@ import { compareSections, termBounds } from '../lib/format.js';
 import {
   buildShareHash, conflictMap, crnsOf, findConflicts, overlapPhrase, parseShareHash, sameCrns, unitsTotal,
 } from '../lib/shortlist.js';
-import { HeartIcon } from '../components/Icons.jsx';
 import { LoadingState } from '../components/LoadStates.jsx';
 import StaleBanner from '../components/StaleBanner.jsx';
 import WeekGrid from '../components/shortlist/WeekGrid.jsx';
@@ -261,7 +260,7 @@ export default function ShortlistPage() {
 
           {empty ? (
             <section className="empty-shortlist" aria-labelledby="empty-title">
-              <HeartIcon size={36} />
+              <img className="brand-mark empty-shortlist__mark" src="/mark-navy.svg" alt="" width="48" height="48" />
               <h2 className="empty-shortlist__title" id="empty-title">{t.shortlist.emptyTitle}</h2>
               <p className="empty-shortlist__body">{t.shortlist.emptyBody}</p>
               <Link to="/" className="button button--primary empty-shortlist__find">{t.shortlist.findClasses}</Link>
