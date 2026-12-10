@@ -70,3 +70,24 @@ screenshots are in git history.
   - The panels' hide arrows stay 44 px squares (the mockup draws 40 px) for the 44 px tap targets.
   - Zero-count options show "+0" where the mockup shows "0": the app's existing count rule
     (unchecked options always show "+N").
+
+## Step 4e: schedule page and the full-height schedule panel
+
+- Done: serif 30 px page title; conflict note with `warn-soft`, 4 px `warn` left bar, warning icon
+  and bold "Time conflict"; week grid in a white box with caps day names, a 2 px navy rule over the
+  hours, serif hour labels ("7a", "12p"), hairline day columns, saved blocks in `action`, conflicts
+  hatched `warn-soft` with a 2 px `warn` outline. "Your sections" rows are time-first (96 px time
+  column; serif code line, serif course title link, conflict, units · format · place, status label,
+  filled navy heart; 3 px amber bar on conflicting rows). Register checklist: serif step numbers and
+  24 px serif CRNs, primary Copy buttons with the copy icon. Desktop schedule panel: 360 px, the
+  window's full height, rows time-first with an 84 px time column, "Open schedule and register"
+  pinned at the bottom, conflict notes with the icon and left bar.
+- Differences:
+  - The rows keep the section's units, format and place on one line ("3 units · In person · Kunde
+    Hall 203, Santa Rosa"), like the mockup, plus "Noncredit, no units" where it applies.
+  - The panel rows keep the course title and units under the code (the mockup shows only the code).
+  - Hour labels changed from "9 AM" to "9a" as the README asks; they're hidden from screen readers
+    (the list after the grid says the times in full), so nothing read aloud changed.
+  - Week block conflicts are hatched `warn-soft` and white (the mockup's lighter stripe, #FFF7EC,
+    isn't a token).
+  - The desktop term select is 44 px tall (mockup 42) and the header's home link 44 px, for tap targets.

@@ -187,15 +187,21 @@ export default function ShortlistRail() {
               )}
               {changed.length > 0 && (
                 <div className="rail__notice">
-                  <strong>{t.rail.changed(changed.length)}</strong>{' '}
-                  {changed.map((e) => `${e.code} · ${t.section.crn(e.crn)}`).join(t.format.sep)}.{' '}
-                  <Link to="/schedule">{t.rail.open}</Link>
+                  <WarningIcon />
+                  <span>
+                    <strong>{t.rail.changed(changed.length)}</strong>{' '}
+                    {changed.map((e) => `${e.code} · ${t.section.crn(e.crn)}`).join(t.format.sep)}.{' '}
+                    <Link to="/schedule">{t.rail.open}</Link>
+                  </span>
                 </div>
               )}
               {sl.conflicts.map((c) => (
                 <p key={`${c.a.crn}-${c.b.crn}`} className="rail__notice">
-                  <strong>{t.rail.conflictStrong}</strong>{' '}
-                  {t.rail.conflictText(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}
+                  <WarningIcon />
+                  <span>
+                    <strong>{t.rail.conflictStrong}</strong>{' '}
+                    {t.rail.conflictText(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}
+                  </span>
                 </p>
               ))}
               <WeekGrid entries={sl.active} compact preview={pv?.entries ?? []} highlight={highlight} headingId="rail-week-heading" />

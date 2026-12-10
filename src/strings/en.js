@@ -441,6 +441,8 @@ const en = {
     // h: 1-12, m: 0-59, pm: boolean
     clock: (h, m) => `${h}:${String(m).padStart(2, '0')}`,
     meridiem: (pm) => (pm ? 'PM' : 'AM'),
+    // Hour labels on the week grid: "7a", "12p".
+    hourShort: (h, pm) => `${h}${pm ? 'p' : 'a'}`,
     timeRange: (start, end, startMer, endMer) =>
       startMer === endMer ? `${start}–${end} ${endMer}` : `${start} ${startMer}–${end} ${endMer}`,
     timesJoin: (ranges) => ranges.join(' and '),

@@ -7,6 +7,8 @@ import { groupCrowded, layoutDay, layoutDayCompact, meetingBlocks, minutesToHhmm
 import { WarningIcon } from '../Icons.jsx';
 
 const hhmm = (mins) => minutesToHhmm(mins);
+// The hour labels' column (app.css --mockup-week-label-col).
+const LABEL_COL = 32;
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
 // A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
@@ -48,10 +50,8 @@ function BlockTitle({ entries, crn }) {
   const title = entries.find((e) => e.crn === crn)?.title;
   return title ? <span className="week__title">{title}</span> : null;
 }
-const hourLabel = (h) => {
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12} ${t.format.meridiem(h % 24 >= 12)}`;
-};
+// "7a", "12p" (design/refresh "Week grid": serif hour labels).
+const hourLabel = (h) => t.format.hourShort(h % 12 === 0 ? 12 : h % 12, h % 24 >= 12);
 
 // The week, Mon–Fri plus Sat/Sun only when something meets then, from the earliest start to the
 // latest end in whole hours. Overlapping blocks sit side by side, amber with a warning icon when they clash.
@@ -107,7 +107,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   const hourPx = compact ? (shortHours ? 28 : 40) : 56;
   const titleFits = (b) => (y(b.end) - y(b.start)) * hourPx >= (compact ? 2 * 14 + 6 : 3 * 13 + 6 + 13);
   const tooNarrow = (lanes) => {
-    const col = (gridWidth - 44) / frame.days.length;
+    const col = (gridWidth - LABEL_COL) / frame.days.length;
     return gridWidth > 0 && col / lanes - 4 < MIN_LANE;
   };
   const layoutFor = (dayBlocks) => (groupOn ? groupCrowded(dayBlocks, { tooNarrow }) : layoutDay(dayBlocks));
