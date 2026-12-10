@@ -1816,3 +1816,15 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .side__panel { max-height: none; }
 }
 .empty-shortlist__mark { margin-bottom: 2px; } /* 12 px clear space with the 10 px gap: a quarter of 48 */
+
+/* ---------- Icons (design/refresh/icons, components/Icons.jsx) ---------- */
+.icon { flex: none; display: inline-block; vertical-align: -0.125em; }
+/* Icons that lead a line of text (warning, check) sit at the top of a wrapped line. */
+.conflict-line, .sl-row__conflict, .rail-row__conflict, .checklist__conflict, .section-row__lecture-note, .crn-button__done {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.conflict-line .icon, .sl-row__conflict .icon, .rail-row__conflict .icon, .checklist__conflict .icon, .section-row__lecture-note .icon { margin-top: 0.15em; }
+.icon--check { color: var(--color-good); }
+.icon--external { vertical-align: -0.1em; }

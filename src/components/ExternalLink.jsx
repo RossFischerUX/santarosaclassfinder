@@ -1,12 +1,13 @@
 import { t } from '../strings/index.js';
+import { ExternalIcon } from './Icons.jsx';
 
-// A link to another site: "↗" for sighted users, "(another site)" for screen readers.
+// A link to another site: an arrow icon for sighted users, "(another site)" for screen readers.
 export default function ExternalLink({ href, className, children }) {
   return (
     <a href={href} rel="noopener" className={className}>
       <span>
         {children}
-        <span aria-hidden="true">&nbsp;↗</span>
+        &nbsp;<ExternalIcon />
         <span className="visually-hidden"> {t.footer.externalHint}</span>
       </span>
     </a>

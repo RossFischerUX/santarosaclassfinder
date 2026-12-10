@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { t } from '../strings/index.js';
 import { useAnnounce } from './Announcer.jsx';
+import { CloseIcon } from './Icons.jsx';
 
 // The search box (results.html, search.html): finished topics show as removable chips inside the
 // box, followed by the text being typed. A comma or Enter turns the typed text into a chip.
@@ -70,7 +71,7 @@ export default function SearchBox({ topics, draft, onChange, after }) {
                     ref={(el) => (chipButtons.current[i] = el)}
                     onClick={() => remove(i)}
                   >
-                    <span aria-hidden="true">✕</span>
+                    <CloseIcon />
                   </button>
                 </li>
               ))}

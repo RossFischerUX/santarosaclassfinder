@@ -79,11 +79,12 @@ const en = {
     previewStrong: (code, when) => `Preview: ${code}${when ? `, ${when}` : ''}.`,
     previewOverlap: (codes) => `Would overlap ${listAnd(codes)}.`,
     previewNoTimes: 'No set meeting times, so it won’t show on the week.',
-    moreBelow: (count) => `${n(count)} more below ↓`,
+    moreBelow: (count) => `${n(count)} more below`, // a down chevron follows (Icons.jsx)
     open: 'Open schedule and register',
     savedNote: 'Saved in this browser. Saving doesn’t register you or hold a seat.',
     emptyTitle: 'Nothing stashed yet',
-    emptyBody: 'Save a section with ♡ to see it on your week. Time conflicts show up here as you go.',
+    // The heart icon sits between the two parts; heartWord is what a screen reader hears for it.
+    emptyBody: { before: 'Save a section with', heartWord: 'the heart', after: 'to see it on your week. Time conflicts show up here as you go.' },
     changed: (count) => `${n(count)} saved ${plural(count, 'section', 'sections')} changed:`,
     showShortlist: 'Show schedule',
   },
@@ -155,14 +156,14 @@ const en = {
     lectureChoose: 'To save this lecture, save one of its labs.',
     lectureChooseHidden: 'To save this lecture, save one of its labs. They aren’t listed here.',
     lectureLabsLink: (n) => `See its ${n} labs`,
-    lectureSaved: (labCrns) => `✓ Saved with its lab (CRN ${labCrns.join(', ')})`,
-    // Conflict lines on result and detail rows ("⚠" is shown, not read: the words carry it).
+    lectureSaved: (labCrns) => `Saved with its lab (CRN ${labCrns.join(', ')})`,
+    // Conflict lines on result and detail rows (the warning icon is shown, not read: the words carry it).
     conflictSaved: (codes) => `Time conflict with ${listAnd(codes)} (saved)`,
     wouldOverlap: (codes, days) => `Would overlap ${listAnd(codes)} (saved) on ${days}`,
     crn: (crn) => `CRN ${crn}`,
     copyPrefix: 'Copy ',
     copyFor: (code) => ` (${code})`,
-    copied: '✓ Copied',
+    copied: 'Copied', // after a check icon
     copiedAnnounce: (crn) => `Copied CRN ${crn}`,
   },
 
@@ -627,7 +628,7 @@ const en = {
     copyLabel: (crn, code) => `Copy CRN ${crn} (${code})`,
     copiedLabel: (crn, code) => `Copied CRN ${crn} (${code})`,
     share: 'Share schedule link',
-    shareCopied: '✓ Link copied',
+    shareCopied: 'Link copied', // after a check icon
     shareAnnounce: 'Link copied. Paste it anywhere to open this schedule.',
     shareTitle: (termName) => `My ${termName} schedule`,
     savedHere: (termName) => `Saved in this browser for ${termName}. Send yourself the link to open it on another device.`,

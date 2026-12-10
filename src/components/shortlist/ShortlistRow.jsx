@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
 import { formatPlaceParts, formatSectionDates, formatSectionUnits, sectionHeadline, seatText } from '../../lib/format.js';
-import { HeartIcon } from '../Icons.jsx';
+import { HeartIcon, WarningIcon } from '../Icons.jsx';
 import CopyCrn from '../CopyCrn.jsx';
 import SaveHeart from '../SaveHeart.jsx';
 
@@ -49,7 +49,7 @@ const ShortlistRow = forwardRef(function ShortlistRow(
         {linkedNote && <p className="sl-row__note">{linkedNote}</p>}
         {conflictsWith.length > 0 && (
           <p className="sl-row__conflict" id={conflictId}>
-            <span aria-hidden="true">⚠ </span>
+            <WarningIcon />
             {t.shortlist.rowConflict(conflictsWith)}
           </p>
         )}

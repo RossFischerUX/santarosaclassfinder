@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { t } from '../strings/index.js';
+import { CloseIcon } from './Icons.jsx';
 
 // Applied-filter chips above the results (results.png), each removable, plus Clear all. Focus after
 // removing a chip goes to the next chip, else the search box; after Clear all, to the results
@@ -26,7 +27,7 @@ export default function AppliedFilters({ chips, filters, onChange, onClearAll })
             <button type="button" className="filter-chip" ref={(el) => (buttons.current[i] = el)} onClick={() => remove(i)}>
               <span className="visually-hidden">{t.filters.removeChip}</span>
               {chip.label}
-              <span aria-hidden="true" className="filter-chip__x">✕</span>
+              <span className="filter-chip__x"><CloseIcon /></span>
             </button>
           </li>
         ))}

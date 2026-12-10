@@ -12,7 +12,7 @@ const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabi
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // The filter sheet under 900 px (filters.png): a modal dialog, full screen on phones and a side
-// drawer on tablets (600–899 px). Choices are a draft until "Show N courses"; ✕ and Escape close
+// drawer on tablets (600–899 px). Choices are a draft until "Show N courses"; the close button and Escape close
 // without applying. The parent mounts it only while open; focus returns to returnFocusRef (the
 // Filters button) when it unmounts.
 //

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
 import { formatSectionUnits, sectionHeadline } from '../../lib/format.js';
 import { changeText } from '../shortlist/ShortlistRow.jsx';
-import { HeartIcon } from '../Icons.jsx';
+import { HeartIcon, WarningIcon } from '../Icons.jsx';
 import CopyCrn from '../CopyCrn.jsx';
 
 // One saved section in the desktop rail (desktop-results.png, desktop-railstates.png): the course
@@ -31,7 +31,7 @@ const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemov
         {!cancelled && formatSectionUnits(section) && <p className="rail-row__units">{formatSectionUnits(section)}</p>}
         {conflictsWith.length > 0 && (
           <p className="rail-row__conflict" id={conflictId}>
-            <span aria-hidden="true">⚠ </span>
+            <WarningIcon />
             {t.rail.overlaps(conflictsWith)}
           </p>
         )}

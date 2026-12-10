@@ -4,25 +4,26 @@ import { formatDayAndDate, formatTimeRange, sectionHeadline } from '../../lib/fo
 import { useMediaQuery } from '../../data/Desktop.jsx';
 import WeekGroupSheet from './WeekGroupSheet.jsx';
 import { groupCrowded, layoutDay, layoutDayCompact, meetingBlocks, minutesToHhmm, weekBlocks, weekFrame, weekRows } from '../../lib/shortlist.js';
+import { WarningIcon } from '../Icons.jsx';
 
 const hhmm = (mins) => minutesToHhmm(mins);
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
 // A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
 // block may break between subject and number, never inside either.
-// warn: ⚠ before the first code (a time conflict). max: codes that fit; the rest become "+2".
+// warn: a warning icon before the first code (a time conflict). max: codes that fit; the rest become "+2".
 function Codes({ codes, warn = false, max = Infinity }) {
   const shown = codes.length > max ? codes.slice(0, Math.max(1, max)) : codes;
   const more = codes.length - shown.length;
   return shown.map((code, i) => (
     <span key={code} className="week__code">
-      {warn && i === 0 && '⚠ '}
+      {warn && i === 0 && <WarningIcon size={11} />}
       {code}
       {more > 0 && i === shown.length - 1 && ` ${t.shortlist.weekMore(more)}`}
     </span>
   ));
 }
-// A merged group on the phone week: "⚠ 3 classes", and the time range when the block is tall enough.
+// A merged group on the phone week: "[warning] 3 classes", and the time range when the block is tall enough.
 // A button (at least 44 px tall) that opens the list of those classes.
 function GroupBlock({ id, b, di, y, day, highlighted, onOpen }) {
   const time = formatTimeRange(hhmm(b.start), hhmm(b.end));
@@ -36,7 +37,7 @@ function GroupBlock({ id, b, di, y, day, highlighted, onOpen }) {
       aria-label={t.shortlist.weekGroupLabel(b.count, day, time)}
       onClick={() => onOpen(t.shortlist.weekGroupTitle(b.count, day, time))}
     >
-      <span className="week__code">{b.conflict && <span aria-hidden="true">⚠ </span>}{t.shortlist.weekGroup(b.count)}</span>
+      <span className="week__code">{b.conflict && <WarningIcon size={11} />}{t.shortlist.weekGroup(b.count)}</span>
       {tall && <span className="week__time"> {time}</span>}
     </button>
   );
@@ -53,7 +54,7 @@ const hourLabel = (h) => {
 };
 
 // The week, Mon–Fri plus Sat/Sun only when something meets then, from the earliest start to the
-// latest end in whole hours. Overlapping blocks sit side by side, amber with ⚠ when they clash.
+// latest end in whole hours. Overlapping blocks sit side by side, amber with a warning icon when they clash.
 // The drawing is hidden from screen readers; the same facts are listed by day in text right after
 // it. Sections without weekly times and one-day meetings are listed under the grid, not drawn.
 // entries: [{ crn, code, section }].
@@ -67,7 +68,7 @@ const hourLabel = (h) => {
 // on .week: about 76 px a day) and the block is tall enough for one more line; phones and the
 // narrow rail keep codes only.
 // Phone week (under 768 px, the shortlist page): a crowded run of overlapping classes (3+, or 2 when a
-// lane would be under MIN_LANE px) is one "⚠ N classes" button that opens WeekGroupSheet.
+// lane would be under MIN_LANE px) is one "[warning] N classes" button that opens WeekGroupSheet.
 // onRemove(crn) / readOnly: what the sheet's hearts do.
 const PHONE_QUERY = '(max-width: 767px)';
 const MIN_LANE = 64; // px a lane needs to show "ENGL C1000" at the block's 11 px bold

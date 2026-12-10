@@ -8,6 +8,7 @@ import { usePreviewApi } from '../data/Desktop.jsx';
 import CopyCrn from './CopyCrn.jsx';
 import { keyboardFocus } from '../lib/focus.js';
 import SaveHeart from './SaveHeart.jsx';
+import { CheckIcon, WarningIcon } from './Icons.jsx';
 
 // One section, in the fixed order from design-system.md "Section row": days and time, status
 // badge, format/place/instructor, dates when not full term, tags, CRN.
@@ -51,14 +52,14 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         {dates && <p className="section-row__dates">{dates}</p>}
         {conflict && (
           <p className="conflict-line" id={conflictId}>
-            <span aria-hidden="true">⚠ </span>
+            <WarningIcon />
             {conflict}
           </p>
         )}
         {group.kind === 'lecture-choose' && (
           <p className="section-row__lecture-note">
             {group.labs.some((l) => isSaved(l.crn)) ? (
-              t.section.lectureSaved(group.labs.filter((l) => isSaved(l.crn)).map((l) => l.crn))
+              <><CheckIcon />{t.section.lectureSaved(group.labs.filter((l) => isSaved(l.crn)).map((l) => l.crn))}</>
             ) : shownCrns && labsPath && !group.labs.some((l) => shownCrns.has(l.crn)) ? (
               <>
                 {t.section.lectureChooseHidden}{' '}

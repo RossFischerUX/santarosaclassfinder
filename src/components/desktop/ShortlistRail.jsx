@@ -8,7 +8,7 @@ import { useNow } from '../../lib/useNow.js';
 import { isStale } from '../../lib/freshness.js';
 import { compareSections, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
 import { overlapPhrase, saveGroup, unitsTotal, weekBlocks, wouldOverlap } from '../../lib/shortlist.js';
-import { HeartIcon } from '../Icons.jsx';
+import { ChevronDownIcon, HeartIcon, WarningIcon } from '../Icons.jsx';
 import StaleBanner from '../StaleBanner.jsx';
 import SaveConfirmation from '../SaveConfirmation.jsx';
 import { useWeekHighlight } from '../shortlist/useWeekHighlight.js';
@@ -45,6 +45,16 @@ function usePreviewEntries(preview, isSaved, active) {
 // desktop-railstates.png). Live: it follows the shortlist as sections are saved, flags conflicts,
 // and previews a hovered or keyboard-focused section on its week. Capped at the window height; with
 // many saved, the list scrolls while the week and "Open shortlist" stay in view.
+// "Save a section with [heart] to see it on your week." The icon is read as its word.
+function EmptyBody() {
+  const b = t.rail.emptyBody;
+  return (
+    <>
+      {b.before} <HeartIcon size={16} /><span className="visually-hidden">{b.heartWord}</span> {b.after}
+    </>
+  );
+}
+
 export default function ShortlistRail() {
   const sl = useShortlist();
   const { termInfo, term } = useTermData();
@@ -109,7 +119,7 @@ export default function ShortlistRail() {
     if (isOpen) dismissConfirmation();
   }, [confirmation, isOpen, dismissConfirmation]);
 
-  // ---- "N more below ↓" while the list scrolls inside the rail ----
+  // ---- "N more below" and a down chevron while the list scrolls inside the rail ----
   const listRef = useRef(null);
   const [below, setBelow] = useState(0);
   useLayoutEffect(() => {
@@ -145,7 +155,7 @@ export default function ShortlistRail() {
       >
         <HeartIcon size={22} filled={sl.count > 0} />
         {sl.count > 0 && <span className="edge-tab__count edge-tab__count--filled">{sl.count}</span>}
-        {conflictCount > 0 && <span className="edge-tab__warn">⚠</span>}
+        {conflictCount > 0 && <span className="edge-tab__warn"><WarningIcon size={12} /></span>}
       </EdgeTab>
       {/* Beside the tab, only while the rail is collapsed; when it's open, the rail updating is the feedback. */}
       {!isOpen && <SaveConfirmation onShow={() => setOpen('rail', true)} />}
@@ -163,7 +173,7 @@ export default function ShortlistRail() {
               {undo && <UndoBar undo={undo} onUndo={undoRemove} />}
               <img className="brand-mark" src="/mark-navy.svg" alt="" width="32" height="32" />
               <h3 className="rail__empty-title">{t.rail.emptyTitle}</h3>
-              <p className="rail__empty-body">{t.rail.emptyBody}</p>
+              <p className="rail__empty-body"><EmptyBody /></p>
             </div>
           ) : (
             <div className="rail__body">
@@ -210,7 +220,7 @@ export default function ShortlistRail() {
                 </ul>
                 {below > 0 && <span className="rail__fade" aria-hidden="true" />}
               </div>
-              {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)}</p>}
+              {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)} <ChevronDownIcon size={12} /></p>}
               <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
               <p className="rail__note">{t.rail.savedNote}</p>
             </div>

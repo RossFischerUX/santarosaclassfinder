@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
 import { formatSectionUnits, sectionHeadline } from '../../lib/format.js';
-import { HeartIcon } from '../Icons.jsx';
+import { HeartIcon, WarningIcon } from '../Icons.jsx';
 import SaveHeart from '../SaveHeart.jsx';
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -11,7 +11,7 @@ const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabi
 // The classes behind a merged block on the phone week (WeekGrid): a small bottom sheet listing each
 // one (code, title, days and times, units) with its heart to remove it. Same dialog pattern as the
 // filter sheet: portalled to <body>, the page behind made inert, focus on the title, Tab kept inside,
-// Escape, ✕ or the backdrop close it, and focus goes back to the block (returnFocus()).
+// Escape, the close button or the backdrop close it, and focus goes back to the block (returnFocus()).
 // entries: the shortlist entries in the group (they drop out as they're removed; none left closes it).
 export default function WeekGroupSheet({ title, entries, onClose, onRemove, readOnly = false, returnFocus }) {
   const dialogRef = useRef(null);
@@ -62,7 +62,7 @@ export default function WeekGroupSheet({ title, entries, onClose, onRemove, read
       <div ref={dialogRef} className="mini-sheet" role="dialog" aria-modal="true" aria-labelledby="week-group-title" onKeyDown={onKeyDown}>
         <div className="mini-sheet__header">
           <h2 id="week-group-title" className="mini-sheet__title" ref={titleRef} tabIndex={-1}>
-            <span aria-hidden="true">⚠ </span>
+            <WarningIcon />
             {title}
           </h2>
           <button type="button" className="filter-sheet__close" aria-label={t.shortlist.weekGroupClose} onClick={onClose}>

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// CRNs copied during this visit (spec Motion: the button says "✓ Copied" for the rest of the visit).
+// CRNs copied during this visit (spec Motion: the button says "Copied" with a check for the rest of the visit).
 // Memory only: nothing is stored.
 const copied = new Set();
 const listeners = new Set();
