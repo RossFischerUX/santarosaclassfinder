@@ -108,6 +108,124 @@ const en = {
     copiedAnnounce: (crn) => `Copied CRN ${crn}`,
   },
 
+  filters: {
+    button: 'Filters',
+    buttonCount: (count) => `, ${n(count)} on`,
+    title: 'Filters',
+    close: 'Close without applying',
+    clearAll: 'Clear all',
+    clearAllFilters: 'Clear all filters',
+    countsHelp: '“+12” means a choice would add 12 sections; a plain number is how many are in your results now.',
+    // Visible count and what a screen reader hears instead
+    number: (x) => n(x),
+    add: (x) => `+${n(x)}`,
+    addSr: (x) => `adds ${n(x)} ${plural(x, 'section', 'sections')}`,
+    countSr: (x) => `${n(x)} ${plural(x, 'section', 'sections')}`,
+    show: (courses) => `Show ${n(courses)} ${plural(courses, 'course', 'courses')}`,
+    showSub: (sections, timed) =>
+      `${n(sections)} ${plural(sections, 'section', 'sections')}${timed == null ? '' : ` · ${n(timed)} at set times`}`,
+    showNone: 'No sections match',
+    appliedLabel: 'Applied filters',
+    removeChip: 'Remove filter: ',
+    selected: (labels, count) => `Selected: ${labels} · ${n(count)}`,
+    anySummary: (parts) => parts.join(' · '),
+    summaryPart: (label, count) => `${label} ${n(count)}`,
+
+    dayTime: {
+      heading: 'Days & times',
+      intro: 'Shows sections that meet only at the days and times you pick.',
+      days: 'Days',
+      times: 'Times',
+      dayNames: { M: 'Monday', T: 'Tuesday', W: 'Wednesday', R: 'Thursday', F: 'Friday', S: 'Saturday', U: 'Sunday' },
+      tiles: {
+        morning: { label: 'Morning', hint: 'before noon' },
+        afternoon: { label: 'Afternoon', hint: 'noon–5 PM' },
+        evening: { label: 'Evening', hint: '5 PM or later' },
+      },
+      exact: 'Set exact times instead',
+      useTiles: 'Use morning, afternoon, evening instead',
+      from: 'From',
+      to: 'To',
+      any: 'Any day and time',
+      clock: (time, mer) => `${time} ${mer}`,
+      rangeCount: (x) => `${n(x)} ${plural(x, 'section fits', 'sections fit')} these times`,
+    },
+    open: {
+      label: 'Open seats only',
+      hides: (x) => `Hides ${n(x)} waitlisted or full ${plural(x, 'section', 'sections')}`,
+      wouldHide: (x) => `Would hide ${n(x)} waitlisted or full ${plural(x, 'section', 'sections')}`,
+    },
+    formatHeading: 'Format',
+    allFormats: 'All formats',
+    formats: {
+      'in-person': { label: 'In person', hint: 'On campus at set times' },
+      hybrid: { label: 'Hybrid', hint: 'Some class meetings, plus online work' },
+      live: { label: 'Online, live', hint: 'Online at set times' },
+      'self-paced': { label: 'Online, self-paced', hint: 'No set meeting times' },
+      hyflex: { label: 'HyFlex', hint: 'Join in person or online, live' },
+      arranged: { label: 'Times arranged with instructor', hint: 'Lab hours, internships, independent study' },
+    },
+    geHeading: 'Counts for',
+    geGroups: { transfer: 'Transfer', 'cal-getc': 'Cal-GETC (UC and CSU general education)', other: 'Other general education patterns' },
+    ge: {
+      uc: 'Transfers to UC',
+      csu: 'Transfers to CSU',
+      'cal-getc': 'Any Cal-GETC area',
+      igetc: 'Any IGETC area',
+      'csu-ge': 'Any CSU GE area',
+      'aa-as': 'Any SRJC associate degree (AA/AS) area',
+      calGetcArea: (area, name) => (name ? `Cal-GETC ${area} · ${name}` : `Cal-GETC ${area}`),
+    },
+    campusHeading: 'Campus',
+    unitsHeading: 'Units',
+    unitsIntro: 'Courses with a range of units (like 0.5–3) show under every range they cover.',
+    unitsRange: (a, b) => {
+      if (a.key === 'lt1' && b.key === 'lt1') return 'Less than 1 unit';
+      if (b.hi === Infinity) return a.key === 'lt1' ? 'Any units' : `${n(a.lo)} or more units`;
+      const top = b.hi - 0.5;
+      return a.key === 'lt1' ? `Up to ${n(top)} units` : `${n(a.lo)} to ${n(top)} units`;
+    },
+    unitsList: (labels) => labels.join(', '),
+    moreHeading: 'More',
+    zeroCost: 'Zero textbook cost',
+    spanish: 'Taught in Spanish',
+    noncredit: { label: 'Include noncredit courses', hint: 'Adult Ed, ESL, Lifelong Learning' },
+    chips: {
+      days: (names) => `Only ${names.join(', ')}`,
+      times: { morning: 'Before noon', afternoon: 'Noon–5 PM', evening: '5 PM or later' },
+      open: 'Open seats',
+      formats: (names) => (names.length ? `Format: ${names.join(', ')}` : 'No formats'),
+      ge: (key, label) => (key === 'uc' || key === 'csu' ? label : `Counts for ${label.replace(/^Any /, '').replace(/ area$/, '')}`),
+      zeroCost: 'Zero textbook cost',
+      spanish: 'Taught in Spanish',
+      noNoncredit: 'No noncredit courses',
+    },
+    noSetTimes: {
+      heading: (x) => `Plus ${n(x)} ${plural(x, 'section', 'sections')} with no set meeting times`,
+      selfPacedOnly: (courses) =>
+        `Self-paced online sections in ${n(courses)} ${plural(courses, 'course', 'courses')}. They match your search and filters and fit your schedule.`,
+      mixed: ({ selfPaced, arranged, other, courses }) => {
+        const parts = [];
+        if (selfPaced) parts.push(`${n(selfPaced)} self-paced online`);
+        if (arranged) parts.push(`${n(arranged)} with times arranged with the instructor`);
+        if (other) parts.push(`${n(other)} with only one-day meetings or times not set yet`);
+        const list = parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+        const fit = selfPaced ? ' Self-paced ones fit your schedule; check each other section’s times on its card.' : '';
+        return `${list}, in ${n(courses)} ${plural(courses, 'course', 'courses')}. They match your search and filters.${fit}`;
+      },
+      show: (x) => `Show ${n(x)} ${plural(x, 'section', 'sections')} with no set times`,
+      hide: 'Hide sections with no set times',
+      listHeading: 'Sections with no set meeting times',
+    },
+    noResults: 'No sections match your filters.',
+    noResultsHint: 'Remove a filter or clear them all. Your search topics stay.',
+  },
+
+  sort: {
+    label: 'Sort by',
+    options: { best: 'Best match', code: 'Course number', time: 'Start time', seats: 'Most open seats' },
+  },
+
   course: {
     title: (code, title) => `${code}: ${title}`,
     comingSoon: 'The full course page, with every section, is coming soon.',

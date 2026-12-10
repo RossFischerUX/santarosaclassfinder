@@ -72,3 +72,72 @@ deviations from the designs, and open questions for Ross.
 - No "Time conflict" lines (needs the shortlist, task 6). No "See all" link on single-page courses (card shows all);
   a course with ≤3 sections has no link to its detail page yet. Question for Ross: should every card link to detail?
 - 93 sections carry their own `title` (special topics); not shown yet.
+
+## Task 4: Results and filter sheet (2026-12-10)
+
+**Built**
+- `src/lib/filters.js` (+ 21 tests in `filters.test.js` on `data/202730.json`): section facts (one format per section,
+  weekly timed meetings, campus, units, GE keys), matching (OR within a group, AND across), `applyFilters` (a course shows
+  with only its matching sections; while a day/time filter is on, sections with no set weekly times go to the box),
+  `filterCounts` (every option, 0 included; ~2 ms for all 2,316 sections), chips, sort, URL read/write, term options.
+- `FilterGroups.jsx` (each group is its own export so task 8 can put them in the desktop panel; controlled, no apply logic),
+  `FilterSheet.jsx`, `AppliedFilters.jsx`, `NoSetTimesBox.jsx`, `SortSelect.jsx`; `ResultsPage` owns URL state;
+  `SearchBox` takes an `after` slot (Filters button); `CourseCard` takes `sections` and links its heading.
+- Format per section: `timesArranged` with no weekly times → Times arranged; online with weekly times → Online, live, else
+  self-paced; hybrid; HyFlex; everything else in person. Untimed sections are self-paced, arranged, or "other" (34: one-day-only
+  workshops, hybrid/HyFlex with no times yet).
+- Days & times: a section fits only if every weekly meeting is on picked days and inside the merged picked times
+  (Morning ends by noon, Afternoon noon–5 PM, Evening starts 5 PM or later). One-day meetings are ignored. "Set exact times
+  instead" swaps the tiles for From/To native selects (half hours, 6 AM–midnight).
+- URL: `?q=psychology,+sociology&days=tue,thu&time=evening&open=1&format=in-person,hybrid&ge=cal-getc&campus=petaluma&units=3&ztc=1&spanish=1&noncredit=0&sort=time`;
+  defaults write nothing; custom range is `time=1730-2100`. Commas and spaces are left unencoded so it reads well. Each
+  applied change is a history step; sort replaces. Unknown campus/GE keys are dropped.
+
+**Decisions**
+- Counts: unchecked option in a group with picks → "+N"; picked option, or any option in a group with nothing picked → N in
+  results. For days/times with nothing picked, N = results that meet on that day / at least partly in that time (not "only
+  that day"), so Mon isn't a dead 0 when nothing meets on Mondays only. Narrowing checkboxes (Open seats, ZTC, Spanish) count
+  results with the property as if the box were off. Noncredit counts as an add-up option (+N when unchecked). Counts for and
+  Units add up too (OR groups). 0 options: `aria-disabled`, click does nothing, dashed/muted.
+- Day tiles show counts (the mockup's don't; spec says every option shows a number). Open seats keeps the "Hides 121…" line
+  and adds its number on the right.
+- Counts for: Transfer (UC, CSU), Cal-GETC (Any + each area present, with names), Other patterns (Any IGETC / Any CSU GE /
+  Any AA/AS) as single options. Units: six ranges (<1, 1–1.5, 2–2.5, 3–3.5, 4–4.5, 5+); picked runs merge ("1 to 4.5 units").
+- Chips: one for days ("Only Tue, Thu"), one per time tile ("5 PM or later"), one per GE option and campus, one for
+  units, format (only when not all), and each More option. The Filters button count = number of chips.
+- Collapsed group summaries: selected → "Selected: Any Cal-GETC area · 131" (131 = sections in results); nothing selected →
+  the two largest options ("Online 34 · Santa Rosa 25"). All groups are `<h3>` disclosure buttons; Days & times, Format and
+  More start open. "Open seats only" is a single row between groups, as in the mockup.
+- Sheet: `role="dialog" aria-modal` portalled to `<body>`, page behind made `inert`, Tab wraps, Escape/✕/backdrop close
+  without applying, focus starts on the "Filters" title and returns to the Filters button. Not native `<dialog>`
+  `showModal()`, because that would make the one live region (outside the page) inert and the count wouldn't be heard. Footer:
+  "Show 79 courses" / "133 sections · 16 at set times" (the second part only while a day/time filter is on, as in filters.png).
+  The draft count is announced 500 ms after the last change; the page's count 500 ms after an applied change. No other
+  announcements (removing a chip announces nothing but the new count).
+- Tablets (600–899 px): the same dialog slides from the right as a 420 px drawer over a dimmed page (done here, not task 8).
+- Results heading counts only the listed (timed) results while a day/time filter is on, like results.png ("16 courses · 16
+  sections") while the sheet says 79 courses; the box adds the rest.
+- No-set-times box text: only self-paced → the mockup's sentence with "fit your schedule"; mixed → "116 self-paced online and
+  1 with only one-day meetings or times not set yet, in 69 courses… Self-paced ones fit your schedule…". Its button is a
+  disclosure (`aria-expanded`) that shows the cards right after the box.
+- Sort (native select): Best match (only while searching; the default), Course number (default without a search), Start time
+  (earliest matching weekly start; untimed last), Most open seats.
+- Every card's code/title heading links to `/course/<id>`; "See all N sections" (N = all the course's sections) shows when the
+  course has more sections than the card shows. Both links carry the filter part of the query (`?days=tue,thu…`, no `q`/sort)
+  so task 5 can default to "Only sections that fit your filters".
+- Per-topic counts line ("psychology 17 courses · sociology 6") is hidden while filters are on (those counts ignore filters).
+- New `--mockup-*` values: backdrop (ink 45%), sheet title size, group title size/line, drawer width.
+
+**Deviations / gaps**
+- "Online, live" hint says "Online at set times" (mockup "On Zoom"; Zoom isn't in the data, as in task 3).
+- Zero results: minimal "No sections match your filters" + "Clear all filters" button (keeps topics, focus to heading);
+  task 7 builds the real page. If every match is in the no-set-times box, the heading reads "0 courses · 0 sections" with the box below.
+- Desktop (900 px+) still uses the Filters button + drawer; task 8 replaces it with the live panel using `FilterGroups`
+  exports and `filterCounts`/`applyFilters`. Desktop Clear all should only sit beside the chips (spec).
+- Sort select is wider than the mockup's (its width follows the longest option, "Most open seats").
+- Verified at 390 px (results, sheet, groups, keyboard Tab wrap/Escape/focus return, chip-removal and Clear all focus, Back
+  restores filters, zero results) and 820 px (results, drawer). Reduced motion relies on the global rule in app.css.
+
+**Questions for Ross**
+- AA/AS, IGETC and CSU GE are one "Any … area" option each; want individual AA/AS areas (names needed)?
+- Day tiles with counts: OK, or keep them count-free as in the mockup?

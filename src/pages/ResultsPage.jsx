@@ -1,61 +1,99 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { t } from '../strings/index.js';
 import { useTermData } from '../data/TermData.jsx';
 import { ageParts, isStale } from '../lib/freshness.js';
 import { useNow } from '../lib/useNow.js';
 import { termBounds } from '../lib/format.js';
-import { defaultOrder, parseTopics, searchCourses, searchIndexFor } from '../lib/search.js';
+import { compareCourses, defaultOrder, parseTopics, searchCourses, searchIndexFor } from '../lib/search.js';
+import {
+  DEFAULT_FILTERS,
+  applyFilters,
+  filterChips,
+  filtersFromParams,
+  filtersKey,
+  filtersToEntries,
+  sanitizeFilters,
+  sortHits,
+  termOptions,
+  toQueryString,
+} from '../lib/filters.js';
 import { ErrorState, LoadingState } from '../components/LoadStates.jsx';
 import StaleBanner from '../components/StaleBanner.jsx';
 import SearchBox from '../components/SearchBox.jsx';
 import CourseList from '../components/CourseList.jsx';
 import DescriptionMatches from '../components/DescriptionMatches.jsx';
+import AppliedFilters from '../components/AppliedFilters.jsx';
+import FilterSheet from '../components/FilterSheet.jsx';
+import NoSetTimesBox from '../components/NoSetTimesBox.jsx';
+import SortSelect from '../components/SortSelect.jsx';
 import { useAnnounce } from '../components/Announcer.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
-const COUNT_ANNOUNCE_DELAY = 800; // after typing stops (design/README.md)
+const TYPING_ANNOUNCE_DELAY = 800; // after typing stops (design/README.md)
+const FILTER_ANNOUNCE_DELAY = 500; // after the last filter change
 
-const sectionCount = (hits) => hits.reduce((sum, h) => sum + h.course.sections.length, 0);
+const sectionCount = (hits) => hits.reduce((sum, h) => sum + (h.sections ?? h.course.sections).length, 0);
 
-// The search box state lives in the URL (?q=psychology, sociology) so Back and shared links work.
-// Chips are the finished topics; the draft is the text still being typed (the last part of q).
-function useSearchState() {
-  const [params, setParams] = useSearchParams();
+// Everything the results show lives in the address, so Back and shared links restore it:
+// ?q=psychology,+sociology&days=tue,thu&time=evening&open=1&sort=time (src/lib/filters.js).
+// The search box keeps chips (finished topics) and a draft (the text still being typed).
+function useResultsState() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const params = useMemo(() => new URLSearchParams(location.search), [location.search]);
   const q = params.get('q') ?? '';
+  const { filters, sort } = useMemo(() => filtersFromParams(params), [params]);
   const written = useRef(q);
-  const [state, setState] = useState(() => ({ topics: parseTopics(q), draft: '' }));
+  const [box, setBox] = useState(() => ({ topics: parseTopics(q), draft: '' }));
 
   // A change we didn't make (Back, Forward, a link): every topic in the address becomes a chip.
   useEffect(() => {
     if (q !== written.current) {
       written.current = q;
-      setState({ topics: parseTopics(q), draft: '' });
+      setBox({ topics: parseTopics(q), draft: '' });
     }
   }, [q]);
 
-  const update = ({ topics, draft, push = false }) => {
-    setState({ topics, draft });
+  const write = (next, { replace = false } = {}) => {
+    const s = { q, filters, sort, ...next };
+    const search = toQueryString([['q', s.q], ...filtersToEntries(s.filters, s.sort)]);
+    if (search === location.search) return;
+    navigate({ search }, { replace });
+  };
+
+  const updateSearch = ({ topics, draft, push = false }) => {
+    setBox({ topics, draft });
     const next = [...topics, draft.trim()].filter(Boolean).join(', ');
     if (next === q) return;
     // New topics and removals are history steps; typing within a topic replaces the current entry,
     // except the first keystroke from an empty search, so Back returns to the full list.
-    const replace = !push && q !== '';
     written.current = next;
-    setParams(next ? { q: next } : {}, { replace });
+    write({ q: next }, { replace: !push && q !== '' });
   };
 
-  return { ...state, q, update };
+  return {
+    ...box,
+    q,
+    filters,
+    sort,
+    updateSearch,
+    setFilters: (f) => write({ filters: f }), // each applied change is a history step
+    setSort: (s) => write({ sort: s }, { replace: true }),
+  };
 }
 
 export default function ResultsPage() {
   const { status, term, termInfo, error, retry } = useTermData();
   const now = useNow();
   const announce = useAnnounce();
-  const search = useSearchState();
+  const state = useResultsState();
   const termName = term?.termDescription ?? termInfo?.description;
-  const searchTopics = useMemo(() => parseTopics(search.q), [search.q]);
+  const searchTopics = useMemo(() => parseTopics(state.q), [state.q]);
   const deferredTopics = useDeferredValue(searchTopics);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const filtersButton = useRef(null);
+  const band = useRef(null);
   useDocumentTitle(null);
 
   // The index is only needed once someone searches. Build it in idle time after the list shows (or
@@ -76,6 +114,7 @@ export default function ResultsPage() {
     return ix;
   }, [term, needIndex]);
   const bounds = useMemo(() => (term ? termBounds(term.courses) : null), [term]);
+  const options = useMemo(() => (term ? termOptions(term.courses) : null), [term]);
   const allCourses = useMemo(
     () => (term ? defaultOrder(term.courses).map((course) => ({ course, topics: [] })) : null),
     [term],
@@ -90,63 +129,160 @@ export default function ResultsPage() {
     return r;
   }, [term, index, allCourses, deferredTopics]);
 
-  const countsText = results ? t.results.counts({ courses: results.main.length, sections: sectionCount(results.main) }) : '';
-  const key = deferredTopics.join('\n');
+  // Filters from the address, minus anything this term doesn't have. fKey is a stable string for it.
+  const fKey = filtersKey(options ? sanitizeFilters(state.filters, options) : state.filters);
+  const filters = useMemo(
+    () => (options ? sanitizeFilters(state.filters, options) : state.filters),
+    [fKey, options], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const filtered = useMemo(() => {
+    if (!results) return null;
+    const r = applyFilters(results.main, filters);
+    return {
+      ...r,
+      main: sortHits(r.main, state.sort, compareCourses),
+      noSetTimes: sortHits(r.noSetTimes, state.sort, compareCourses),
+      description: applyFilters(results.description, filters).main,
+    };
+  }, [results, filters, state.sort]);
 
-  // Read the count once typing settles; not on first load (the load message covers that).
-  const announcedKey = useRef(null);
-  useEffect(() => {
-    if (!results) return;
-    if (announcedKey.current === null) {
-      announcedKey.current = key;
-      return;
-    }
-    if (announcedKey.current === key) return;
-    announcedKey.current = key;
-    announce(results.main.length ? countsText : t.results.noMatches(deferredTopics), { delay: COUNT_ANNOUNCE_DELAY });
-  }, [key, results, countsText, announce, deferredTopics]);
-
+  const chips = useMemo(() => filterChips(filters, options), [filters, options]);
+  const linkSearch = toQueryString(filtersToEntries(filters));
+  const countsText = filtered ? t.results.counts({ courses: filtered.main.length, sections: sectionCount(filtered.main) }) : '';
+  const topicsKey = deferredTopics.join('\n');
+  const listKey = `${topicsKey}|${fKey}|${state.sort}`;
   const searching = deferredTopics.length > 0;
+  const searchFoundNothing = searching && results?.main.length === 0;
+
+  // Read the count (only the count) once typing or filter changes settle; not on first load (the
+  // load message covers that).
+  const announced = useRef(null);
+  useEffect(() => {
+    if (!filtered) return;
+    const key = { topics: topicsKey, filters: fKey };
+    const last = announced.current;
+    announced.current = key;
+    if (!last || (last.topics === key.topics && last.filters === key.filters)) return;
+    const text = searchFoundNothing ? t.results.noMatches(deferredTopics) : filtered.totals.sections ? countsText : t.filters.noResults;
+    announce(text, { delay: last.topics !== key.topics ? TYPING_ANNOUNCE_DELAY : FILTER_ANNOUNCE_DELAY });
+  }, [topicsKey, fKey, filtered, countsText, announce, deferredTopics, searchFoundNothing]);
+
+  // Things scrolled to (skip links, focused headings) land below the sticky search band, however
+  // tall its chips make it.
+  useLayoutEffect(() => {
+    const el = band.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => {
+      document.documentElement.style.scrollPaddingTop = `${el.offsetHeight + 8}px`;
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.scrollPaddingTop = '';
+    };
+  }, []);
+
+  // Focus that has to wait until the new filters are on screen (the control that was used is gone).
+  const pendingFocus = useRef(null);
+  const setFilters = (f, focus) => {
+    pendingFocus.current = focus ?? null;
+    state.setFilters(f);
+  };
+  useEffect(() => {
+    const focus = pendingFocus.current;
+    pendingFocus.current = null;
+    focus?.();
+  }, [fKey]);
+
+  const clearAll = () => setFilters(DEFAULT_FILTERS, () => document.getElementById('results')?.focus());
+
   const fresh = term ? ageParts(term.fetchedAt, now) : null;
   const labelFor = (hit) => {
     if (results?.onlyDescription) return t.results.mentions(hit.topics);
     return deferredTopics.length > 1 ? t.results.matches(hit.topics) : null;
   };
 
+  const filtersButtonEl = (
+    <button
+      type="button"
+      className="filters-button"
+      aria-haspopup="dialog"
+      ref={filtersButton}
+      disabled={status !== 'ready'}
+      onClick={() => setSheetOpen(true)}
+    >
+      {t.filters.button}
+      {chips.length > 0 && (
+        <>
+          <span className="filters-button__count" aria-hidden="true">{chips.length}</span>
+          <span className="visually-hidden">{t.filters.buttonCount(chips.length)}</span>
+        </>
+      )}
+    </button>
+  );
+
   return (
     <>
       <h1 className="visually-hidden">
         {termName ? (searching ? t.results.searchHeading(termName) : t.results.heading(termName)) : t.siteName}
       </h1>
-      <div className="search-band">
-        <SearchBox topics={search.topics} draft={search.draft} onChange={search.update} />
+      <div className="search-band" ref={band}>
+        <SearchBox topics={state.topics} draft={state.draft} onChange={state.updateSearch} after={filtersButtonEl} />
+        <AppliedFilters chips={chips} filters={filters} onChange={setFilters} onClearAll={clearAll} />
       </div>
       {status === 'loading' && <LoadingState termName={termName} />}
       {status === 'error' && <ErrorState error={error} onRetry={retry} />}
-      {status === 'ready' && results && (
+      {status === 'ready' && filtered && (
         <>
           {isStale(term.fetchedAt, now) && <StaleBanner fetchedAt={term.fetchedAt} now={now} />}
           <div className="result-summary">
-            <h2 className="result-count" id="results" tabIndex={-1}>{countsText}</h2>
-            <p className="result-count__fresh">
-              {deferredTopics.length > 1 && !results.onlyDescription
-                ? `${t.results.topicCounts(results.perTopic)}${t.format.sep}${t.results.seatsAsOfLower(fresh)}`
-                : t.results.seatsAsOf(fresh)}
-            </p>
+            <div className="result-summary__text">
+              <h2 className="result-count" id="results" tabIndex={-1}>{countsText}</h2>
+              <p className="result-count__fresh">
+                {deferredTopics.length > 1 && !results.onlyDescription && chips.length === 0
+                  ? `${t.results.topicCounts(results.perTopic)}${t.format.sep}${t.results.seatsAsOfLower(fresh)}`
+                  : t.results.seatsAsOf(fresh)}
+              </p>
+            </div>
+            <SortSelect value={state.sort} searching={searching} onChange={state.setSort} />
           </div>
-          {searching && results.main.length === 0 ? (
+          {searchFoundNothing ? (
             // The full no-results page (which topic to drop, one-change fixes) is build task 7.
             <div className="no-matches">
               <p className="no-matches__title">{t.results.noMatches(deferredTopics)}</p>
               <p>{t.results.noMatchesHint}</p>
             </div>
+          ) : filtered.totals.sections === 0 ? (
+            // Minimal for now; task 7 names the filter to loosen. Clear all is here and in the chips.
+            <div className="no-matches">
+              <p className="no-matches__title">{t.filters.noResults}</p>
+              <p>{t.filters.noResultsHint}</p>
+              <p>
+                <button type="button" className="button button--secondary no-matches__clear" onClick={clearAll}>
+                  {t.filters.clearAllFilters}
+                </button>
+              </p>
+            </div>
           ) : (
-            <CourseList key={key} hits={results.main} bounds={bounds} labelFor={labelFor} />
+            <CourseList key={listKey} hits={filtered.main} bounds={bounds} labelFor={labelFor} linkSearch={linkSearch} />
           )}
-          {results.description.length > 0 && (
-            <DescriptionMatches key={`d-${key}`} hits={results.description} bounds={bounds} />
+          {filtered.noSetTimes.length > 0 && (
+            <NoSetTimesBox key={`n-${listKey}`} hits={filtered.noSetTimes} box={filtered.box} bounds={bounds} linkSearch={linkSearch} />
+          )}
+          {filtered.description.length > 0 && (
+            <DescriptionMatches key={`d-${listKey}`} hits={filtered.description} bounds={bounds} linkSearch={linkSearch} />
           )}
         </>
+      )}
+      {sheetOpen && results && (
+        <FilterSheet
+          initial={filters}
+          hits={results.main}
+          options={options}
+          onApply={state.setFilters}
+          onClose={() => setSheetOpen(false)}
+          returnFocusRef={filtersButton}
+        />
       )}
     </>
   );

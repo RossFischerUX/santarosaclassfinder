@@ -6,15 +6,20 @@ import SectionRow from './SectionRow.jsx';
 
 export const SECTIONS_ON_CARD = 3;
 
-export function coursePath(course) {
-  return `/course/${encodeURIComponent(course.id)}`;
+// linkSearch carries the applied filters ("?days=tue,thu"), so the detail page can offer "Only
+// sections that fit your filters" (build task 5).
+export function coursePath(course, linkSearch = '') {
+  return `/course/${encodeURIComponent(course.id)}${linkSearch}`;
 }
 
-// A course and up to three of its sections, then "See all N sections" (spec v2 "Cards").
+// A course and up to three of its matching sections, then "See all N sections" when the course has
+// more sections than shown (spec v2 "Cards"). The code and title link to the course page on every
+// card. sections: the sections that match the filters (default: all).
 // matchLabel: "Matches “psychology”" when the student searched for more than one topic.
-const CourseCard = forwardRef(function CourseCard({ course, bounds, matchLabel }, headingRef) {
+const CourseCard = forwardRef(function CourseCard({ course, sections: matching, bounds, matchLabel, linkSearch = '' }, headingRef) {
   const headingId = `course-${course.id.replace(/[^A-Za-z0-9]/g, '-')}`;
-  const sections = [...course.sections].sort(compareSections);
+  const sections = [...(matching ?? course.sections)].sort(compareSections);
+  const total = course.sections.length;
   const shown = sections.slice(0, SECTIONS_ON_CARD);
   const meta = [formatUnits(course), formatTransfer(course)].filter(Boolean).join(t.format.sep);
   const prereq = prereqSummary(course);
@@ -24,15 +29,17 @@ const CourseCard = forwardRef(function CourseCard({ course, bounds, matchLabel }
     <article className="course-card" aria-labelledby={headingId}>
       <div className="course-card__head">
         <h3 className="course-card__title" id={headingId} ref={headingRef} tabIndex={-1}>
-          <span className="course-card__code">{course.id}</span>
-          {course.oldCode && (
-            <span className="course-card__was">
-              {t.format.sep}
-              {t.results.was(course.oldCode)}
-            </span>
-          )}
-          {' '}
-          <span className="course-card__name">{course.title}</span>
+          <Link className="course-card__link" to={coursePath(course, linkSearch)}>
+            <span className="course-card__code">{course.id}</span>
+            {course.oldCode && (
+              <span className="course-card__was">
+                {t.format.sep}
+                {t.results.was(course.oldCode)}
+              </span>
+            )}
+            {' '}
+            <span className="course-card__name">{course.title}</span>
+          </Link>
         </h3>
         {matchLabel && <p className="course-card__match">{matchLabel}</p>}
         {meta && <p className="course-card__meta">{meta}</p>}
@@ -50,9 +57,9 @@ const CourseCard = forwardRef(function CourseCard({ course, bounds, matchLabel }
           <SectionRow key={s.crn} section={s} code={course.id} bounds={bounds} />
         ))}
       </ul>
-      {sections.length > shown.length && (
-        <Link className="course-card__all" to={coursePath(course)} aria-label={t.results.seeAllLabel(sections.length, course.id)}>
-          {t.results.seeAll(sections.length)}
+      {total > shown.length && (
+        <Link className="course-card__all" to={coursePath(course, linkSearch)} aria-label={t.results.seeAllLabel(total, course.id)}>
+          {t.results.seeAll(total)}
         </Link>
       )}
     </article>

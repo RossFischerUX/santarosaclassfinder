@@ -6,7 +6,7 @@ const NAMES_LISTED = 4;
 
 // Courses that mention a topic only in their description (search.png): named in one short
 // paragraph below the main results, with a button that shows them as cards.
-export default function DescriptionMatches({ hits, bounds }) {
+export default function DescriptionMatches({ hits, bounds, linkSearch }) {
   const [open, setOpen] = useState(false);
   const names = hits
     .slice(0, NAMES_LISTED)
@@ -23,21 +23,21 @@ export default function DescriptionMatches({ hits, bounds }) {
           </button>
         </p>
       ) : (
-        <OpenList hits={hits} bounds={bounds} />
+        <OpenList hits={hits} bounds={bounds} linkSearch={linkSearch} />
       )}
     </section>
   );
 }
 
 // Mounting moves focus to the first card heading, since the button that opened it is gone.
-function OpenList({ hits, bounds }) {
+function OpenList({ hits, bounds, linkSearch }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.querySelector('h3')?.focus();
   }, []);
   return (
     <div ref={ref}>
-      <CourseList hits={hits} bounds={bounds} labelFor={(hit) => t.results.mentions(hit.topics)} />
+      <CourseList hits={hits} bounds={bounds} linkSearch={linkSearch} labelFor={(hit) => t.results.mentions(hit.topics)} />
     </div>
   );
 }

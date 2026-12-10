@@ -7,7 +7,7 @@ export const PAGE_SIZE = 20;
 // Course cards, PAGE_SIZE at a time, with "Show N more courses". After showing more, focus moves
 // to the first new course heading (design/README.md). The parent remounts the list (key) when the
 // search changes, which starts it again at one page.
-export default function CourseList({ hits, bounds, labelFor, pageSize = PAGE_SIZE }) {
+export default function CourseList({ hits, bounds, labelFor, linkSearch = '', ariaLabel, pageSize = PAGE_SIZE }) {
   const [visible, setVisible] = useState(pageSize);
   const focusIndex = useRef(null);
   const headings = useRef([]);
@@ -29,11 +29,13 @@ export default function CourseList({ hits, bounds, labelFor, pageSize = PAGE_SIZ
 
   return (
     <>
-      <ul className="course-list">
+      <ul className="course-list" aria-label={ariaLabel}>
         {shown.map((hit, i) => (
           <li key={hit.course.id}>
             <CourseCard
               course={hit.course}
+              sections={hit.sections}
+              linkSearch={linkSearch}
               bounds={bounds}
               matchLabel={labelFor?.(hit)}
               ref={(el) => (headings.current[i] = el)}

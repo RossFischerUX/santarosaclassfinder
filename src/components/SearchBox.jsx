@@ -5,7 +5,8 @@ import { useAnnounce } from './Announcer.jsx';
 // The search box (results.html, search.html): finished topics show as removable chips inside the
 // box, followed by the text being typed. A comma or Enter turns the typed text into a chip.
 // Backspace in an empty box removes the last chip. The parent owns the state (it lives in the URL).
-export default function SearchBox({ topics, draft, onChange }) {
+// `after` sits beside the field in the same row (the Filters button).
+export default function SearchBox({ topics, draft, onChange, after }) {
   const inputRef = useRef(null);
   const chipButtons = useRef([]);
   const announce = useAnnounce();
@@ -92,6 +93,7 @@ export default function SearchBox({ topics, draft, onChange }) {
             onKeyDown={onKeyDown}
           />
         </div>
+        {after}
       </form>
       <p id="search-hint" className="search-box__hint">{t.search.hint}</p>
     </div>
