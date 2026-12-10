@@ -6,7 +6,7 @@ import { useShortlist } from '../../data/Shortlist.jsx';
 import { HEADING_IDS, PANEL_IDS, useDesktop, usePreview } from '../../data/Desktop.jsx';
 import { useNow } from '../../lib/useNow.js';
 import { isStale } from '../../lib/freshness.js';
-import { compareSections, sectionHeadline, termBounds } from '../../lib/format.js';
+import { compareSections, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
 import { overlapPhrase, saveGroup, unitsTotal, weekBlocks, wouldOverlap } from '../../lib/shortlist.js';
 import { HeartIcon } from '../Icons.jsx';
 import StaleBanner from '../StaleBanner.jsx';
@@ -27,14 +27,16 @@ function usePreviewEntries(preview, isSaved, active) {
     const entries = crns
       .map((crn) => course.sections.find((s) => s.crn === crn))
       .filter(Boolean)
-      .map((s) => ({ crn: s.crn, code: course.id, section: s }));
+      .map((s) => ({ crn: s.crn, code: course.id, title: course.title, section: s }));
     const timed = weekBlocks(entries).length > 0;
     const when = entries
       .map((e) => sectionHeadline(e.section, { maxTimed: 2, maxOneDayDates: 1 }).lines.join(', '))
       .join('; ');
     const overlap = entries.map((e) => wouldOverlap(e.section, active)).filter(Boolean);
     const codes = [...new Set(overlap.flatMap((w) => w.others.map((o) => o.code)))];
-    return { entries, strong: t.rail.previewStrong(course.id, when), rest: codes.length ? t.rail.previewOverlap(codes) : timed ? '' : t.rail.previewNoTimes };
+    const u = unitsTotal(entries.map((e) => e.section));
+    const units = u.max > 0 ? t.shortlist.units(u) : formatSectionUnits(section);
+    return { entries, strong: t.rail.previewStrong(course.id, [units, when].filter(Boolean).join(', ')), rest: codes.length ? t.rail.previewOverlap(codes) : timed ? '' : t.rail.previewNoTimes };
   }, [preview, isSaved, active]);
 }
 
@@ -150,7 +152,7 @@ export default function ShortlistRail() {
             <h2 className="side__title" id={HEADING_IDS.rail} tabIndex={-1}>
               <Link to="/shortlist" className="rail__title-link">{t.rail.title}</Link>
             </h2>
-            <p className="side__help">{t.rail.summary(termName, sl.active.length, units.max > 0 ? t.shortlist.units(units) : null)}</p>
+            <p className="side__help">{t.rail.summary(termName, sl.count, units.max > 0 ? t.shortlist.units(units) : null)}</p>
           </div>
 
           {empty ? (

@@ -16,6 +16,29 @@ export const WIDE_QUERY = '(min-width: 1280px)';
 const HOVER_QUERY = '(hover: hover)';
 const HOVER_DELAY = 150; // ms before a hovered row previews (design/README.md "Motion")
 const LEAVE_GRACE = 120; // ms a preview outlasts the pointer leaving its row (the preview isn't interactive)
+const RESIZE_SETTLE = 150; // ms without a resize before layout transitions come back
+
+// While the window is being resized, the panels' widths (the rail grows with the window) and a panel
+// that opens or closes on crossing 1280 px must follow at once, not slide: html.is-resizing turns
+// layout transitions off (app.css) until resizing has stopped for a moment. Only a student opening
+// or closing a panel animates.
+function useResizeFlag() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let timer = null;
+    const onResize = () => {
+      root.classList.add('is-resizing');
+      clearTimeout(timer);
+      timer = setTimeout(() => root.classList.remove('is-resizing'), RESIZE_SETTLE);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      clearTimeout(timer);
+      root.classList.remove('is-resizing');
+    };
+  }, []);
+}
 
 export function useMediaQuery(query) {
   return useSyncExternalStore(
@@ -63,6 +86,7 @@ export function DesktopProvider({ children }) {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const wide = useMediaQuery(WIDE_QUERY);
   const canHover = useMediaQuery(HOVER_QUERY);
+  useResizeFlag();
   const { pathname } = useLocation();
   const railPage = desktop && railPageOf(pathname);
   const filtersPage = desktop && pathname === '/';

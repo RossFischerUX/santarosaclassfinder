@@ -500,3 +500,51 @@ Verified at 1280/1440/1920 (Playwright, real Spring 2027 data, 9 sections incl. 
 screenshots in the scratchpad `review/`. `npm test` 140 pass; `npm run test:a11y` 35 pass.
 Noticed, not changed: the collapsed tab counts saved items (9, linked lab/lecture included) while the rail summary says
 "7 sections" (active ones).
+
+## Review 2 fixes (Ross, 2026-12-10)
+
+Files: `src/lib/shortlist.js` (+test), `src/lib/format.js` (+test), `src/data/Shortlist.jsx`, `src/data/Desktop.jsx`,
+`src/pages/ResultsPage.jsx`, `src/pages/ShortlistPage.jsx`, `src/components/shortlist/WeekGrid.jsx`, new
+`WeekGroupSheet.jsx`, `RegisterChecklist.jsx`, `ShortlistRow.jsx`, `desktop/RailRow.jsx`, `desktop/ShortlistRail.jsx`,
+`SectionRow.jsx`, `src/strings/en.js`, `src/styles/app.css`.
+
+1. **One count:** `shortlistCount(items, liveSections)` in src/lib/shortlist.js: saved sections still in the schedule.
+   Used by the header badge and name, the collapsed tab badge and name, both summaries, the save confirmation and every
+   announcement. Finding: the rail summary already counted a linked lecture and lab as 2 (two CRNs to register); the
+   mismatch Ross saw came from sections SRJC cancelled (counted on the badge, not in the summary). Cancelled sections
+   now count nowhere; they stay listed and flagged until removed. Before the data loads, every saved item counts.
+2. **Checklist → week highlight:** hovering a checklist row or focusing its Copy button rings that section's blocks
+   (2 px white gap + 3 px ink ring; Highlight outline in forced colors) and fades the others to 30%. Clears on leave/blur.
+3. **Units on every section:** `formatSectionUnits(section)`: "3 units", ranges as "1–3 units" (126 variable-unit
+   sections), "Noncredit, no units" (0), linked lecture (Banner "0–5") shows the top, "5 units"; linked lab
+   "Lab, units counted with the lecture" (decided: says why there's no number, and matches the totals, which skip labs).
+   Shown in result/detail section rows (start of the detail line), rail rows, shortlist rows, the checklist ("CHEM 3A ·
+   3 units") and the hover preview ("Preview: CHEM 12B, 5 units, …").
+4. **Titles on week blocks:** a title line under the code, one line with ellipsis, when the week is ≥ 420 px wide (≥ 560
+   with a weekend), i.e. a day column of about 76 px, via a container query on `.week`, and the block has room for the
+   extra line (page: 65+ minutes, since the start time stays; rail: 2 lines). Measured: the rail's week is ~373 px at a
+   1700 px window (66 px days: titles would show ~7 letters), ~446 px at 1920, so on the rail titles appear from about
+   1800 px windows, not 1700. Phones (week ~336 px) keep codes only. Merged/side-by-side blocks keep codes only.
+5. **Filter scroll:** the old code kept the course at the top of the view in place (scroll anchoring by hand), which
+   left you deep in the list when Morning was turned off. Now, before any filter change (panel, chips, Clear all,
+   phone sheet, no-results fix) the page notes whether the view is below the top of the results; after it, it scrolls
+   the results heading to just under the search band only in that case. At the top nothing moves. The band's height
+   (chips row appearing/going) is re-read before scrolling, so the heading never ends up under it. Browser scroll
+   anchoring is off (`overflow-anchor: none` on html). Focus stays on the checkbox/tile; chip removal keeps its rule.
+6. **Dead checkboxes:** an unchecked option with 0 gets a hand-drawn dashed box (native checkboxes can't be dashed),
+   2 px #7C8285 (3.8:1). Same as dead tiles, which are dashed (Ross said "dotted"; kept one style). Still focusable,
+   aria-disabled, count text stays.
+7. **Resize:** `html.is-resizing` (set on resize, removed 150 ms after the last one) turns off every transition inside
+   `.desk`, so the rail's width (it grows with the window) and a panel auto-closing at 1280 follow the window at once and
+   the tab never drifts from the panel. Measured during 1920↔1280 resizes: tab stays 6 px in from the panel edge.
+8. **Phone week groups (< 768 px, shortlist page):** `groupCrowded()` merges a run of overlapping blocks into one
+   "⚠ N classes" button (with its time range when tall enough) when it needs 3+ lanes, or 2 lanes under 64 px each
+   (always the case at 390). Tapping opens `WeekGroupSheet`, a small bottom sheet on the filter sheet's pattern (portal,
+   page inert, focus to its title, Tab trapped, Escape/✕/backdrop close, focus back to the block or the page title if the
+   group broke up): code and title, days and times, units, heart to remove (Undo shows on the page). The week drawing
+   stays hidden from screen readers except these buttons. Desktop/tablet grids unchanged.
+
+Verified (Playwright + built-in browser, real data, CHEM 3A, CHEM 12B lecture + lab, ENGL C1000, MATH 25, plus
+ADED 731.2 for a 3-way clash): counts 5 everywhere; highlight on hover/focus and cleared; units; titles at 1280/1920 page
+and 1920 rail; Morning on/off at top (no move) and scrolled (to results top); dashed checkboxes; resizes.
+`npm test` 143 pass, `npm run test:a11y` 35 pass.

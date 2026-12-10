@@ -484,6 +484,9 @@ const en = {
     // Course
     units: (min, max) => (min === max ? `${n(min)} ${plural(min, 'unit', 'units')}` : `${n(min)}–${n(max)} units`),
     noncredit: 'Noncredit · free',
+    // A section's own units (formatSectionUnits)
+    unitsLab: 'Lab, units counted with the lecture',
+    unitsNoncredit: 'Noncredit, no units',
     transfers: (list) => `Transfers to ${list.join(' and ')}`,
     geTag: (area, name) => (name ? `Cal-GETC ${area} · ${name}` : `Cal-GETC ${area}`),
     geNames: {
@@ -554,6 +557,12 @@ const en = {
     weekMore: (count) => `+${n(count)}`, // more classes in one clashing block on the rail's week
     weekItem: (code, time, conflict) => `${code}, ${time}${conflict ? ', time conflict' : ''}`,
     weekFold: (from, to) => `${from}–${to} · nothing saved`,
+    // Phone week: overlapping classes merged into one block that opens a list
+    weekGroup: (count) => `${n(count)} classes`,
+    // starts with the block's visible text ("2 classes 5:00–7:50 PM"), so voice control can use it
+    weekGroupLabel: (count, day, time) => `${n(count)} classes ${time} overlap on ${day}, show them`,
+    weekGroupTitle: (count, day, time) => `${n(count)} classes overlap ${day}, ${time}`,
+    weekGroupClose: 'Close',
     noSetTimesTitle: 'No set meeting times',
     noSetTimesItem: (code, what) => `${code} · ${what}`,
     oneDayTitle: 'One-day meetings',

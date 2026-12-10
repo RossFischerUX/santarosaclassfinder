@@ -63,7 +63,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* No browser scroll anchoring: the results page decides where the view goes after a filter change
+   (ResultsPage.jsx), and anchoring was moving it as the list re-rendered. */
+html { -webkit-text-size-adjust: 100%; overflow-anchor: none; }
 
 body {
   margin: 0;
@@ -620,6 +622,16 @@ html.has-sheet { overflow: hidden; }
 .check-row__hint { font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
 .option-count { flex: none; font-size: var(--text-small-size); color: var(--color-ink-muted); }
 .check-row.is-dead { color: var(--color-ink-muted); cursor: default; }
+/* Same signal as a dead day/time tile: a dashed box (an empty checkbox drawn by hand, since a native
+   one can't be dashed). It stays focusable; the "0" beside it says the same in text. #7C8285 on white
+   is 3.8:1, over the 3:1 a control's edge needs. */
+.check-row.is-dead input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface-raised);
+}
 
 /* ---------- Course cards ---------- */
 .course-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -1256,6 +1268,64 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 /* Course codes break only between subject and number ("NRM" / "72"), never inside a word. */
 .week__code { display: block; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
 .week__time { display: block; font-weight: 600; }
+/* Course titles under the codes once a day column is about 76 px wide (a 420 px week on weekdays,
+   560 px with the weekend): the shortlist page from tablets up, the rail at its widest. Phones and
+   the narrower rail keep codes only. One line, cut with an ellipsis, never past the block. */
+.week { container-type: inline-size; }
+.week__title { display: none; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (min-width: 420px) { .week:not(.week--weekend) .week__title { display: block; } }
+@container (min-width: 560px) { .week__title { display: block; } }
+/* Phone week: a crowded run of overlapping classes is one button (WeekGrid GroupBlock). ⚠ and the
+   words carry the meaning; the amber is extra. */
+.week__group {
+  min-height: 44px;
+  border: 2px solid var(--color-waitlist);
+  font: inherit;
+  font-size: var(--mockup-week-text);
+  line-height: var(--mockup-week-text-line);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.week__group:not(.is-conflict) { border-color: var(--color-accent-ink); }
+.week__group:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; z-index: 3; }
+.week__group .week__code { word-break: normal; }
+/* Its list: a small sheet from the bottom (WeekGroupSheet), the filter sheet's pattern. */
+.mini-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  animation: sheet-up 200ms ease-out;
+}
+.mini-sheet__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+}
+.mini-sheet__title { margin: 0; font-size: var(--mockup-group-title-size); line-height: var(--mockup-group-title-line); font-weight: 800; }
+.mini-sheet__list { margin: 0; padding: 0 0 var(--space-4); list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.mini-sheet__item { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-line); }
+.mini-sheet__body { flex: 1; min-width: 0; }
+.mini-sheet__code { margin: 0; font-size: var(--mockup-row-heading-size); line-height: var(--mockup-row-heading-line); font-weight: 700; }
+.mini-sheet__code a { color: var(--color-ink); }
+.mini-sheet__when { margin: 2px 0 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
+.mini-sheet__units { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
+
+/* A checklist row hovered or focused: its blocks get a thick ring and the rest fade (not color alone). */
+.week__block { transition: opacity 120ms ease-out; }
+.week__grid.has-highlight .week__block:not(.is-highlighted) { opacity: 0.3; }
+.week__block.is-highlighted { z-index: 2; box-shadow: 0 0 0 2px var(--color-surface-raised), 0 0 0 5px var(--color-ink); }
 /* A 50-minute class on the rail's short hours: two tight lines fit its height. */
 .week--compact .week__block.is-short { padding-block: 0; line-height: var(--mockup-week-text); }
 .week--compact .week__block.is-short.is-conflict { border-width: 1px; }
@@ -1380,6 +1450,7 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   .stale-banner { border: 2px solid CanvasText; }
   .week__block, .sl-warning, .save-confirmation, .undo-bar { border: 2px solid CanvasText; }
   .week__block.is-conflict { border-style: dashed; }
+  .week__block.is-highlighted { outline: 4px solid Highlight; outline-offset: 1px; }
   /* Task 9: filled buttons, boxes and counts that relied on a background keep an edge. */
   .filters-button, .show-button, .button--primary { border: 1px solid ButtonText; }
   .no-set-times, .rail__notice, .linked-pair__note, .sl-notice { border: 1px solid CanvasText; }
@@ -1643,6 +1714,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail-row__code a { color: var(--color-ink); text-decoration: none; border-radius: var(--radius-sm); }
   .rail-row__code a:hover { text-decoration: underline; }
   .rail-row__when { margin: 0; display: flex; flex-direction: column; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
+  .rail-row__units { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
   .rail-row__conflict, .rail-row__change { margin: 0; font-size: 12px; line-height: 16px; font-weight: 800; color: var(--color-waitlist); }
   .rail-row.is-cancelled .rail-row__code a, .rail-row.is-cancelled .rail-row__when { text-decoration: line-through; }
   .rail-row .crn-button { margin-left: 0; padding-inline: 6px; }
@@ -1713,6 +1785,9 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
 }
 .week__block--preview.is-short { border-width: 1px !important; }
 .week__body { transition: height 150ms ease-out; }
+
+/* Resizing the window: panels, edge tabs and the week follow the window at once (Desktop.jsx). */
+.is-resizing .desk, .is-resizing .desk * { transition: none !important; }
 
 /* Short windows: the panels stop being sticky and grow with the page. */
 @media (min-width: 900px) and (max-height: 600px) {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   addItems, buildShareHash, conflictMap, emptyStore, findConflicts, itemsFor, layoutDay, makeItem, meetingBlocks,
   overlapPhrase, overlapsBetween, parseShareHash, parseStore, refreshSnapshots, removalGroup, removeCrns, removeWithUndo,
-  restoreItems, sameCrns, saveGroup, sectionChange, unitsTotal, weekBlocks, weekFrame, weekRows, wouldOverlap,
+  groupCrowded, restoreItems, sameCrns, saveGroup, sectionChange, shortlistCount, unitsTotal, weekBlocks, weekFrame, weekRows, wouldOverlap,
 } from './shortlist.js';
 import { termBounds } from './format.js';
 
@@ -166,4 +166,32 @@ test('compact week: a clashing pair is one amber block naming both courses; othe
   assert.equal(out[0].end, 19 * 60 + 50);
   const mon = layoutDayCompact(weekBlocks(['31855', '31487', '31442'].map(entry)).filter((b) => b.day === 'M'));
   assert.deepEqual(mon.map((b) => [b.codes, b.conflict, b.lanes]), [[[entry('31442').code], false, 1]]);
+});
+
+test('one count everywhere: a linked lecture and lab are two sections; a cancelled section is not counted', () => {
+  const items = [item('31296'), item('31354'), item('31297'), { ...item('31297'), crn: '99999' }];
+  assert.equal(shortlistCount(items, byCrn), 3); // CHEM 12B lecture + lab, CHEM 3A; 99999 isn't in the schedule
+  assert.equal(shortlistCount(items, null), 4); // data not loaded yet: every saved item
+  assert.equal(shortlistCount([], byCrn), 0);
+});
+
+test('phone week: 3 overlapping classes become one group block; 2 only when the column is too narrow', () => {
+  const b = (crn, code, start, end, conflict = true) => ({ crn, code, day: 'T', start, end, conflict });
+  const three = [b('1', 'A 1', 540, 600), b('2', 'B 2', 560, 650), b('3', 'C 3', 570, 610), b('4', 'D 4', 720, 770, false)];
+  const out = groupCrowded(three);
+  assert.equal(out.length, 2);
+  assert.deepEqual(
+    { ...out[0] },
+    { group: true, crns: ['1', '2', '3'], codes: ['A 1', 'B 2', 'C 3'], start: 540, end: 650, conflict: true, count: 3, lane: 0, lanes: 1 },
+  );
+  assert.equal(out[1].crn, '4');
+  const two = [b('1', 'A 1', 540, 600), b('2', 'B 2', 560, 650)];
+  assert.equal(groupCrowded(two).length, 2); // wide enough: side by side, as before
+  assert.equal(groupCrowded(two, { tooNarrow: () => true })[0].count, 2);
+  // Real data: ENGL C1000 and MATH 25 clash on Tue and Thu; on a narrow column each day is one group.
+  const blocks = weekBlocks([entry('31855'), entry('31487')]).filter((x) => x.day === 'T');
+  const g = groupCrowded(blocks, { tooNarrow: () => true });
+  assert.equal(g.length, 1);
+  assert.equal(g[0].start, 17 * 60);
+  assert.equal(g[0].end, 19 * 60 + 50);
 });

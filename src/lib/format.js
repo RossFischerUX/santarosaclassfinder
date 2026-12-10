@@ -309,6 +309,21 @@ export function formatUnits(course) {
   return f().units(min, max);
 }
 
+// A section's units, in plain words: "3 units", "1–3 units" (variable: the student picks within the
+// range), "Noncredit" (0 units). Banner gives linked lectures and labs (CHEM 3B, 12B) "0–5": the
+// lecture carries the course's units (the top of the range); the lab says its units count with the
+// lecture, so nobody adds them twice. null when Banner gave no units.
+export function formatSectionUnits(section) {
+  const { min, max } = section.units || {};
+  const linked = /^([AB])\d+$/.exec(section.linked || '');
+  if (linked?.[1] === 'B') return f().unitsLab;
+  if (min == null && max == null) return null;
+  const top = max ?? min;
+  if (top === 0) return f().unitsNoncredit;
+  if (min === 0 && top > 0) return f().units(top, top);
+  return f().units(min ?? top, top);
+}
+
 export function formatTransfer(course) {
   const list = ['UC', 'CSU'].filter((x) => course.transfer?.includes(x));
   return list.length ? f().transfers(list) : null;

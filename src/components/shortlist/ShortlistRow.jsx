@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
-import { formatPlaceParts, formatSectionDates, sectionHeadline, seatText } from '../../lib/format.js';
+import { formatPlaceParts, formatSectionDates, formatSectionUnits, sectionHeadline, seatText } from '../../lib/format.js';
 import { HeartIcon } from '../Icons.jsx';
 import CopyCrn from '../CopyCrn.jsx';
 import SaveHeart from '../SaveHeart.jsx';
@@ -29,7 +29,7 @@ const ShortlistRow = forwardRef(function ShortlistRow(
   const dates = formatSectionDates(section, bounds);
   const change = changeText(entry);
   const conflictId = `row-conflict-${entry.crn}`;
-  const detail = cancelled ? null : [...formatPlaceParts(section), seatText(section)].join(t.format.sep);
+  const detail = cancelled ? null : [formatSectionUnits(section), ...formatPlaceParts(section), seatText(section)].filter(Boolean).join(t.format.sep);
 
   return (
     <li className={`sl-row${cancelled ? ' is-cancelled' : ''}`} ref={ref} tabIndex={-1}>

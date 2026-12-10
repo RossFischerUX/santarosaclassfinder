@@ -38,6 +38,13 @@ export function parseStore(json) {
 export const itemsFor = (store, term) => store.terms[term] ?? [];
 export const crnsOf = (items) => items.map((x) => x.crn);
 
+// The one shortlist count every place shows (header badge, collapsed tab, summaries, the save
+// confirmation, announcements): saved sections still in SRJC's schedule. A linked lecture and lab
+// are two sections (two CRNs to register). A section SRJC cancelled isn't counted; it stays listed,
+// flagged, until removed. live: the term's sections by CRN (a Map or Set), or null while the data
+// isn't loaded (then every saved item counts).
+export const shortlistCount = (items, live) => (live ? items.filter((x) => live.has(x.crn)).length : items.length);
+
 // The parts of a section kept with the saved item. Long text (notes) stays out.
 export function snapshot(section) {
   const { crn, format, campus, instructors, meetings, oneDayMeetings, noSetTime, timesArranged, onlineTiming, units,
@@ -325,7 +332,7 @@ export function weekFrame(blockLists, { minHours = 4 } = {}) {
 }
 
 // The week grid's blocks: each section's weekly meetings, amber where they clash with another
-// listed section. entries: [{ crn, code, section }] -> [{ crn, code, day, start, end, conflict }]
+// listed section. entries: [{ crn, code, title?, section }] -> [{ crn, code, title, day, start, end, conflict }]
 export function weekBlocks(entries) {
   const per = entries.map((e) => ({ e, blocks: weeklyBlocks(e.section) }));
   const out = [];
@@ -334,7 +341,7 @@ export function weekBlocks(entries) {
       const conflict = per.some((o) => o.e.crn !== e.crn && o.blocks.some((x) => clash(b, x)));
       // One block per day and time, even when a section lists the same slot twice.
       if (!out.some((x) => x.crn === e.crn && x.day === b.day && x.start === b.start && x.end === b.end)) {
-        out.push({ crn: e.crn, code: e.code, day: b.day, start: b.start, end: b.end, conflict });
+        out.push({ crn: e.crn, code: e.code, title: e.title ?? null, day: b.day, start: b.start, end: b.end, conflict });
       }
     }
   }
@@ -420,4 +427,43 @@ export function layoutDayCompact(blocks) {
   }
   const plain = blocks.filter((b) => !b.conflict).map((b) => ({ codes: [b.code], crns: [b.crn], start: b.start, end: b.end, conflict: false }));
   return layoutDay([...merged, ...plain]);
+}
+
+// The phone week (shortlist page under 768 px; Ross's review): side-by-side lanes get too thin to
+// read, so a crowded run of overlapping blocks becomes ONE block spanning all of them that opens a
+// list. Crowded: 3+ lanes, or 2 lanes when tooNarrow(lanes) says two codes can't fit side by side.
+// blocks: one day's weekBlocks -> layoutDay's blocks, except crowded runs, which come back as
+// { group: true, crns, codes, start, end, conflict, count, lane: 0, lanes: 1 }.
+export function groupCrowded(blocks, { tooNarrow = () => false } = {}) {
+  const placed = layoutDay(blocks);
+  const out = [];
+  let run = [];
+  let runEnd = -1;
+  const flush = () => {
+    if (!run.length) return;
+    const lanes = run[0].lanes;
+    if (lanes >= 3 || (lanes === 2 && tooNarrow(2))) {
+      const crns = [...new Set(run.map((b) => b.crn))];
+      out.push({
+        group: true,
+        crns,
+        codes: crns.map((crn) => run.find((b) => b.crn === crn).code),
+        start: Math.min(...run.map((b) => b.start)),
+        end: Math.max(...run.map((b) => b.end)),
+        conflict: run.some((b) => b.conflict),
+        count: crns.length,
+        lane: 0,
+        lanes: 1,
+      });
+    } else out.push(...run);
+    run = [];
+  };
+  // layoutDay keeps each overlapping run together and gives its blocks the run's lane count.
+  for (const b of [...placed].sort((x, y) => x.start - y.start || y.end - x.end)) {
+    if (run.length && b.start >= runEnd) flush();
+    run.push(b);
+    runEnd = Math.max(runEnd, b.end);
+  }
+  flush();
+  return out;
 }

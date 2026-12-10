@@ -74,6 +74,8 @@ export default function ShortlistPage() {
   }, [mode, link, index, linkTermOpen, termInfo, sl.items]);
 
   const shared = mode === 'ask' || mode === 'view';
+  // A checklist row hovered or focused: its blocks stand out on the week.
+  const [highlight, setHighlight] = useState(null);
 
   // The address follows your own list (replaceState: no history steps), so copying it shares it.
   const ownCrns = crnsOf(sl.items);
@@ -128,6 +130,8 @@ export default function ShortlistPage() {
     focusAfter.current = next ? next.crn : 'heading';
     setUndo(result);
   };
+  // Removed from the phone week's group list: the list stays open (focus stays in it), Undo shows.
+  const removeFromWeek = (crn) => setUndo(sl.remove(crn));
   const undoRemove = () => {
     sl.restore(undo.removed);
     focusAfter.current = undo.removed[0]?.item.crn ?? 'heading';
@@ -174,7 +178,7 @@ export default function ShortlistPage() {
           <p className="sl-page__summary">
             {t.shortlist.summary({
               termName,
-              sections: active.length,
+              sections: shared ? active.length : sl.count,
               units: units.max > 0 ? t.shortlist.units(units) : null,
               fresh,
             })}
@@ -276,7 +280,7 @@ export default function ShortlistPage() {
                 </section>
               )}
 
-              {active.length > 0 && <WeekGrid entries={active} />}
+              {active.length > 0 && <WeekGrid entries={active} highlight={highlight} onRemove={removeFromWeek} readOnly={shared} />}
 
               <section className="sl-sections" aria-labelledby="your-sections">
                 <h2 className="sl-page__h2" id="your-sections">{t.shortlist.sectionsTitle}</h2>
@@ -304,7 +308,7 @@ export default function ShortlistPage() {
       </div>
       {split && (
         <div className="sl-page__aside">
-          <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} />
+          <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} onHighlight={setHighlight} />
           <div className="sl-share">
             <ShareButton
               url={`${window.location.origin}/shortlist${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}

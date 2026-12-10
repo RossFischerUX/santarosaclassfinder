@@ -1,5 +1,5 @@
 import { t } from '../strings/index.js';
-import { formatSectionDates, sectionDetailLine, sectionHeadline, sectionTags, seatStatus } from '../lib/format.js';
+import { formatSectionDates, formatSectionUnits, sectionDetailLine, sectionHeadline, sectionTags, seatStatus } from '../lib/format.js';
 import { useId } from 'react';
 import { useConflictLine, useShortlist } from '../data/Shortlist.jsx';
 import { saveGroup } from '../lib/shortlist.js';
@@ -45,7 +45,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
             {seats.detail && `${t.format.sep}${seats.detail}`}
           </span>
         </p>
-        <p className="section-row__detail">{sectionDetailLine(section)}</p>
+        <p className="section-row__detail">{[formatSectionUnits(section), sectionDetailLine(section)].filter(Boolean).join(t.format.sep)}</p>
         {dates && <p className="section-row__dates">{dates}</p>}
         {conflict && (
           <p className="conflict-line" id={conflictId}>

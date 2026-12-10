@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
-import { sectionHeadline } from '../../lib/format.js';
+import { formatSectionUnits, sectionHeadline } from '../../lib/format.js';
 import { changeText } from '../shortlist/ShortlistRow.jsx';
 import { HeartIcon } from '../Icons.jsx';
 import CopyCrn from '../CopyCrn.jsx';
@@ -27,6 +27,7 @@ const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemov
             <span key={i}>{line}</span>
           ))}
         </p>
+        {!cancelled && formatSectionUnits(section) && <p className="rail-row__units">{formatSectionUnits(section)}</p>}
         {conflictsWith.length > 0 && (
           <p className="rail-row__conflict" id={conflictId}>
             <span aria-hidden="true">⚠ </span>

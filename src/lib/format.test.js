@@ -9,6 +9,7 @@ import {
   formatShortDate,
   formatTimeRange,
   formatTransfer,
+  formatSectionUnits,
   formatUnits,
   geTags,
   prereqSummary,
@@ -209,4 +210,17 @@ test('headline: a class that meets only on one day shows that day, two blocks jo
   assert.deepEqual(sectionHeadline(s).lines, ['One-day meeting · Sat Apr 10, 8:00–11:50 AM and 12:30–4:20 PM']);
   assert.equal(formatSectionDates(s, bounds), null);
   assert.match(sectionDetailLine(s), /^In person · Santa Rosa, room TBA · /);
+});
+
+test('section units: fixed, variable ranges, linked lecture and lab, noncredit', () => {
+  assert.equal(formatSectionUnits(bySection('31297').section), '3 units'); // CHEM 3A
+  assert.equal(formatSectionUnits(bySection('31296').section), '5 units'); // CHEM 12B lecture, Banner "0–5"
+  assert.equal(formatSectionUnits(bySection('31354').section), 'Lab, units counted with the lecture'); // CHEM 12B lab
+  assert.equal(formatSectionUnits(bySection('31766').section), '1–3 units'); // AGRI 98 directed study
+  assert.equal(formatSectionUnits(bySection('30072').section), '0.5–8 units'); // AGRI 99I work experience
+  assert.equal(formatSectionUnits({ units: { min: 0, max: 0 } }), 'Noncredit, no units');
+  assert.equal(formatSectionUnits({ units: { min: 1, max: 1 } }), '1 unit');
+  assert.equal(formatSectionUnits({}), null);
+  // Every section in the real data says something.
+  for (const c of term.courses) for (const s of c.sections) assert.ok(formatSectionUnits(s), `${c.id} ${s.crn}`);
 });

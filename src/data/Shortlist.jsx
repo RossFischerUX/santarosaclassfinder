@@ -4,7 +4,7 @@ import { formatDays, formatTimeRange } from '../lib/format.js';
 import {
   STORAGE_KEY, addItems, conflictMap, crnsOf, emptyStore, findConflicts, itemsFor, makeItem, minutesToHhmm,
   overlapsBetween, parseStore, refreshSnapshots, removalGroup, removeWithUndo, restoreItems, saveGroup, sectionChange,
-  wouldOverlap,
+  shortlistCount, wouldOverlap,
 } from '../lib/shortlist.js';
 import { useAnnounce } from '../components/Announcer.jsx';
 import { useTermData } from './TermData.jsx';
@@ -104,6 +104,10 @@ export function ShortlistProvider({ children }) {
   const conflicts = useMemo(() => findConflicts(active), [active]);
   const conflictsByCrn = useMemo(() => conflictMap(conflicts), [conflicts]);
   const savedSet = useMemo(() => new Set(crnsOf(items)), [items]);
+  // The one count shown everywhere (src/lib/shortlist.js shortlistCount).
+  const live = liveData ? sectionsByCrn : null;
+  const countOf = useCallback((list) => shortlistCount(list, live), [live]);
+  const count = countOf(items);
 
   // Lists saved for other open terms (the "different term" notice).
   const otherTerms = useMemo(
@@ -123,7 +127,7 @@ export function ShortlistProvider({ children }) {
       const sections = group.crns.map((crn) => course.sections.find((s) => s.crn === crn)).filter(Boolean);
       const next = addItems(getStore(), termCode, sections.map((s) => makeItem(course, s)));
       writeStore(next);
-      const count = itemsFor(next, termCode).length;
+      const count = countOf(itemsFor(next, termCode));
       // Overlaps with what was already saved (not the new lecture/lab with each other).
       const before = active.filter((e) => !group.crns.includes(e.crn));
       const hits = [];
@@ -141,7 +145,7 @@ export function ShortlistProvider({ children }) {
       setConfirmation({ key: Date.now(), count, overlap });
       announce(t.shortlist.announceSaved(course.id, overlap, count));
     },
-    [termCode, active, announce, savedSet],
+    [termCode, active, announce, savedSet, countOf],
   );
 
   // Removes crn and whatever is linked to it. Returns { removed, codes } for Undo.
@@ -153,11 +157,11 @@ export function ShortlistProvider({ children }) {
       const { store: next, removed } = removeWithUndo(current, termCode, crns);
       writeStore(next);
       const codes = [...new Set(removed.map((r) => r.item.code))];
-      if (announceIt) announce(t.shortlist.announceRemoved(codes, itemsFor(next, termCode).length));
+      if (announceIt) announce(t.shortlist.announceRemoved(codes, countOf(itemsFor(next, termCode))));
       setConfirmation(null);
       return { removed, codes };
     },
-    [termCode, announce],
+    [termCode, announce, countOf],
   );
 
   const restore = useCallback(
@@ -165,9 +169,9 @@ export function ShortlistProvider({ children }) {
       if (!termCode || !removed?.length) return;
       const next = restoreItems(getStore(), termCode, removed);
       writeStore(next);
-      announce(t.shortlist.announceRestored([...new Set(removed.map((r) => r.item.code))], itemsFor(next, termCode).length));
+      announce(t.shortlist.announceRestored([...new Set(removed.map((r) => r.item.code))], countOf(itemsFor(next, termCode))));
     },
-    [termCode, announce],
+    [termCode, announce, countOf],
   );
 
   const toggle = useCallback(
@@ -183,11 +187,11 @@ export function ShortlistProvider({ children }) {
       const before = itemsFor(getStore(), termCode).length;
       const next = addItems(getStore(), termCode, found.map(({ course, section }) => makeItem(course, section)));
       writeStore(next);
-      const count = itemsFor(next, termCode).length;
-      announce(t.shortlist.addedShared(count - before, count));
-      return count - before;
+      const added = itemsFor(next, termCode).length - before;
+      announce(t.shortlist.addedShared(added, countOf(itemsFor(next, termCode))));
+      return added;
     },
-    [termCode, sectionsByCrn, announce],
+    [termCode, sectionsByCrn, announce, countOf],
   );
 
   const acknowledgeChanges = useCallback(() => {
@@ -200,10 +204,10 @@ export function ShortlistProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      termCode, items, entries, active, conflicts, conflictsByCrn, otherTerms, count: items.length, liveData, sectionsByCrn,
+      termCode, items, entries, active, conflicts, conflictsByCrn, otherTerms, count, liveData, sectionsByCrn,
       isSaved, save, remove, restore, toggle, addShared, acknowledgeChanges, confirmation, dismissConfirmation,
     }),
-    [termCode, items, entries, active, conflicts, conflictsByCrn, otherTerms, liveData, sectionsByCrn, isSaved, save, remove,
+    [termCode, items, entries, active, conflicts, conflictsByCrn, otherTerms, count, liveData, sectionsByCrn, isSaved, save, remove,
       restore, toggle, addShared, acknowledgeChanges, confirmation, dismissConfirmation],
   );
   return <ShortlistContext.Provider value={value}>{children}</ShortlistContext.Provider>;

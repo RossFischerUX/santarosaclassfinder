@@ -216,9 +216,31 @@ export default function ResultsPage() {
     };
   }, []);
 
+  // After a filter change the results start from the top of the list (Ross's review): when the view
+  // was already below the top of the results, it goes back to the results heading; when the top was
+  // in view, the page doesn't move at all. Measured before the change, applied right after it (before
+  // paint), for every way filters change: the desktop panel, the chips, Clear all, the phone sheet.
+  // Focus stays where it was (the control used, or where the chip code sends it).
+  const toResultsTop = useRef(false);
+  const resultsTop = () => document.querySelector('.result-summary, .no-results') ?? null;
+  const noteScroll = () => {
+    const top = resultsTop();
+    const bandBottom = band.current?.getBoundingClientRect().bottom ?? 0;
+    toResultsTop.current = Boolean(top) && top.getBoundingClientRect().top < bandBottom - 1;
+  };
+  useLayoutEffect(() => {
+    const go = toResultsTop.current;
+    toResultsTop.current = false;
+    if (!go) return;
+    // The chips row may have just changed the band's height: update the padding before scrolling.
+    if (band.current) document.documentElement.style.scrollPaddingTop = `${band.current.offsetHeight + 8}px`;
+    resultsTop()?.scrollIntoView({ block: 'start' });
+  }, [fKey]);
+
   // Focus that has to wait until the new filters are on screen (the control that was used is gone).
   const pendingFocus = useRef(null);
   const setFilters = (f, focus) => {
+    noteScroll();
     pendingFocus.current = focus ?? null;
     state.setFilters(f);
   };
@@ -231,28 +253,15 @@ export default function ResultsPage() {
     focus?.();
   }, [fKey, topicsKey]);
 
-  // Desktop panel: filters apply live. Keep the scroll position if the course at the top of the
-  // view is still listed; otherwise go to the results heading (design/README.md). Focus stays put.
-  const scrollAnchor = useRef(null);
+  // Desktop panel: filters apply live; focus stays on the checkbox or tile that was used.
   const applyLive = (next) => {
-    const bandBottom = band.current?.getBoundingClientRect().bottom ?? 0;
-    const top = [...document.querySelectorAll('.course-card[data-course-id]')].find((el) => el.getBoundingClientRect().bottom > bandBottom + 8);
-    scrollAnchor.current = top ? { id: top.dataset.courseId, y: top.getBoundingClientRect().top } : { id: null };
+    noteScroll();
     state.setFilters(next);
   };
-  useLayoutEffect(() => {
-    const anchor = scrollAnchor.current;
-    scrollAnchor.current = null;
-    if (!anchor) return;
-    const same = anchor.id && document.querySelector(`.course-card[data-course-id="${CSS.escape(anchor.id)}"]`);
-    if (same) {
-      window.scrollBy(0, same.getBoundingClientRect().top - anchor.y);
-      return;
-    }
-    const heading = document.getElementById('results');
-    const bandBottom = band.current?.getBoundingClientRect().bottom ?? 0;
-    if (heading && heading.getBoundingClientRect().top < bandBottom) heading.scrollIntoView({ block: 'start' });
-  }, [fKey]);
+  const applySheet = (next) => {
+    noteScroll();
+    state.setFilters(next);
+  };
 
   // The suggestion outline goes when the no-results state does.
   useEffect(() => {
@@ -262,6 +271,7 @@ export default function ResultsPage() {
   const clearAll = () => setFilters(DEFAULT_FILTERS, focusResults);
   // A no-results suggestion: one change, then focus on the results heading (design/README.md).
   const applyFix = (fix) => {
+    noteScroll();
     pendingFocus.current = focusResults;
     if (fix.topics) state.replaceSearch(fix.topics);
     else state.setFilters(fix.filters);
@@ -360,7 +370,7 @@ export default function ResultsPage() {
           initial={filters}
           hits={results.main}
           options={options}
-          onApply={state.setFilters}
+          onApply={applySheet}
           onClose={() => setSheetOpen(false)}
           returnFocusRef={filtersButton}
         />
