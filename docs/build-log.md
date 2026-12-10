@@ -189,3 +189,81 @@ description; the box was checked by a temporary local override (reverted).
 - Desktop-detail's group headings ("6 fit your filters") and "Show 2 more at set times (outside your filters)" are a
   different model from the phone rule; kept the phone model (checkbox + per-group "Show N more"). Task 8 may revisit.
 - No rendering test for the missing-description state (no JSX test runner); logic tests only.
+
+## Task 6: Shortlist (2026-12-10)
+
+**Built**
+- `src/lib/shortlist.js` (+ 14 tests in `shortlist.test.js` on `data/202730.json`): store shape per term
+  (`localStorage["classfinder.shortlist"] = { v: 1, terms: { "202730": [{ crn, code, title, savedAt, snap }] } }`, where `snap`
+  is a slim copy of the section: times, seats, place, linked code, no notes), add/remove/undo-restore, linked
+  lecture+lab (`saveGroup`, `removalGroup`), conflicts (`meetingBlocks`, `overlapsBetween`, `findConflicts`, `wouldOverlap`,
+  `overlapPhrase`) that compare weekday, time **and** date ranges (one-day meetings by their date), "changed since saved"
+  (`sectionChange`: cancelled / times / seats worse), units total, share hash build/parse, week frame/rows/lanes.
+- `src/data/Shortlist.jsx`: `ShortlistProvider` + `useShortlist()` (localStorage as an external store, follows other tabs,
+  memory fallback when storage is blocked; entries resolved against today's data, else the saved copy, so the page works
+  offline) and `useConflictLine(section)`.
+- `SaveHeart.jsx` (aria-pressed, "Save ENGL C1000, CRN 31855", pop), `SectionRow` (now takes `course`; conflict line with
+  the heart's `aria-describedby`; lecture note), `SaveConfirmation.jsx` (in the header right after the heart),
+  `SiteHeader` (live count, "Shortlist, N sections", badge pop), `SkipLinks` ("Skip to shortlist"; on /shortlist "Skip to
+  registration checklist"), `pages/ShortlistPage.jsx`, `components/shortlist/{WeekGrid,ShortlistRow,RegisterChecklist,ShareButton}.jsx`,
+  `pages/PrivacyPage.jsx`. Strings in `t.shortlist`, `t.privacy`, `t.section`.
+
+**Decisions**
+- Linked lecture + lab (CHEM 3B, 12B): a lab's heart saves the lab and its lecture ("Save CHEM 12B lab, CRN 31354, with its
+  lecture, CRN 31296"). A lecture with several labs has no heart; its row says "To save this lecture, save one of its labs."
+  (or "✓ Saved with its lab (CRN 31354)"). A lecture with exactly one lab shares the pair's heart (none in Spring 2027 data;
+  covered by a test). Removing a lecture removes its saved labs; removing a lab removes the lecture unless another of its
+  labs is still saved. Both CRNs go in the checklist. Units count the lecture only.
+- Conflict lines: saved rows "⚠ Time conflict with MATH 25 (saved)", unsaved rows "⚠ Would overlap ENGL C1000 and MATH 25
+  (saved) on Tue". Page banner per pair: "ENGL C1000 and MATH 25 overlap Tue & Thu, 6:00–6:50 PM, for the whole term."
+  ("from Feb 9 to May 21" when the overlap is part of the term; "on Sat Mar 6" for one-day meetings) + "See other MATH 25
+  sections" (the second of the pair).
+- Save confirmation: shows at every width for now (task 8 moves it beside the rail tab on desktop). Dismissed by the next
+  pointer-down outside it, scroll, Escape, any key while focus is outside it, or route change; never a timer (a 300 ms
+  fallback only finishes the fade-out if the animation can't run). It is not a live region: the save is spoken through the
+  one live region ("Saved PHIL 11. It overlaps … on Tue. 5 sections in your shortlist."). The page reserves 96 px at the
+  bottom while it shows. Removing via a results heart announces "Removed …" and shows no confirmation.
+- Week grid: weekly meetings only; one-day meetings and no-set-time sections are listed under the grid. Runs of 3+ empty hours
+  fold into a "12 PM–5 PM · nothing saved" band (the README gives this for the rail; used on the page too, because a
+  9 AM + evening list was ~11 hours tall on a phone). Sections that share a time sit side by side; amber with ⚠ only when
+  they really clash (dates included). The drawing is `aria-hidden`; a visually hidden by-day list follows it.
+- Rows: conflicts first, then by time. Detail line is the place parts + seat text ("In person · Emeritus Hall 1610, Santa
+  Rosa · Open · 23 seats"); the mockup drops "In person"/campus. No copy button on page rows (the checklist has them);
+  `ShortlistRow` has `showCopy` for the rail. Cancelled rows strike the times, say "Cancelled by SRJC", have a text
+  "Remove" button and are left out of the checklist.
+- Changed sections notice lists cancelled / new times / now full / now waitlist (only changes for the worse; reopening is not
+  news). A "Got it" link updates the saved copies (cancelled ones stay until removed), otherwise the notice would never go away.
+- Remove: "Removed MATH 25 · Undo" sits under "Your sections" (no timer; replaced by the next removal); focus goes to the next
+  row, else the previous, else the H1. Undo puts items back in place and focuses the first restored row.
+- Shared links: if the link's CRNs differ from your list for that term, the H1 reads "Shortlist shared with you" with the
+  "Add to mine" / "Just view" panel (no second heading) and the shared list below, read-only (its hearts save to your list).
+  "Just view" leaves a "You’re viewing a shared shortlist" line with "Add to mine" / "Show my shortlist". The address keeps the
+  shared hash until you choose; in your own view it follows your list via `replaceState` (keeping router state). A link for
+  another open term switches the term; one for a term no longer listed says so. Share button: the share sheet on touch
+  devices, else copies the link ("✓ Link copied", announced).
+- Different-term notice ("You’re looking at Fall 2027…") lists other *open* terms with saved sections; lists for ended terms
+  stay in storage but are not shown.
+- Offline: if classes fail to load, the page shows the saved copies with a note and "Try again" (the error state's promise).
+  If even terms.json fails, the newest saved term is shown.
+- Privacy page: plain text, including the spec's sentence verbatim. It says "no cookies for tracking" (true now; analytics is
+  still an open question in the spec).
+- New `--mockup-*`: week hour 3.5rem, label column 44px, week text 11/13px, checklist CRN 22/28px, checklist number 26px,
+  confirmation shadow, confirmation amber edge #F2B661 (not a token).
+
+**Verified** at 390 px with real CRNs (31855, 31487, 31442, 31244, 32524, 31812, CHEM 12B 31354/31296 and 31358/31356):
+hearts on detail and results, overlap confirmation (matches states.png), conflict lines and describedby, linked save/remove,
+page vs shortlist.png, remove + focus + Undo, shared link (ask → Just view → Add to mine), changed/cancelled notice (by editing
+localStorage: CRN 39999 cancelled, a moved STAT time, CHEM saved as open), Got it, empty state, privacy page, keyboard save
+(Enter) and Tab closing the confirmation. 1280 px renders in the centered column. Different-term notice not seen live (only
+one open term).
+
+**Gaps / for task 8**
+- Rail: reuse `WeekGrid` (add a compact variant: one amber block naming both in a 320 px column; `compact` prop exists but has
+  no styles yet), `ShortlistRow` (`showCopy`), `useShortlist()`; skip link "Skip to shortlist" should target the rail; header
+  heart becomes a button on desktop; move the confirmation beside the rail tab.
+- The linked lecture and its lab can land apart in the time-sorted list (each says which CRN it goes with).
+- No JSX tests (no runner); the logic is tested.
+
+**Questions for Ross**
+- OK that "Got it" clears change notices (except cancelled)? The mockup has no way to dismiss them.
+- Folding empty hours on the phone page too (not only the rail)?

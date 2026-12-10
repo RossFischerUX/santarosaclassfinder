@@ -3,15 +3,27 @@ import { t } from '../strings/index.js';
 
 // Skip links to the landmarks a page has (design/README.md: search, results and shortlist).
 // The results page has a search box and a results heading; other pages skip to main content.
-// The shortlist link joins when the shortlist rail exists (build task 6/8).
+// "Skip to shortlist" goes to the header's shortlist link under 900 px (the shortlist is its own
+// page there); task 8 points it at the rail on desktop. On the shortlist page itself it skips to
+// the registration checklist.
 function targetsFor(pathname) {
   if (pathname === '/') {
     return [
       { id: 'search-input', label: t.skip.search },
       { id: 'results', label: t.skip.results },
+      { id: 'shortlist-link', label: t.skip.shortlist },
     ];
   }
-  return [{ id: 'main', label: t.skip.main }];
+  if (pathname === '/shortlist') {
+    return [
+      { id: 'main', label: t.skip.main },
+      { id: 'register', label: t.skip.register },
+    ];
+  }
+  return [
+    { id: 'main', label: t.skip.main },
+    { id: 'shortlist-link', label: t.skip.shortlist },
+  ];
 }
 
 export default function SkipLinks() {

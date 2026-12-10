@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { TermDataProvider } from './data/TermData.jsx';
 import { AnnouncerProvider } from './components/Announcer.jsx';
+import { ShortlistProvider } from './data/Shortlist.jsx';
 import App from './App.jsx';
 import './styles/app.css';
 
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AnnouncerProvider>
         <TermDataProvider>
-          <App />
+          <ShortlistProvider>
+            <App />
+          </ShortlistProvider>
         </TermDataProvider>
       </AnnouncerProvider>
     </BrowserRouter>

@@ -6,6 +6,8 @@ import SiteFooter from './components/SiteFooter.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import CoursePage from './pages/CoursePage.jsx';
+import ShortlistPage from './pages/ShortlistPage.jsx';
+import PrivacyPage from './pages/PrivacyPage.jsx';
 import SkipLinks from './components/SkipLinks.jsx';
 import BackToResults from './components/BackToResults.jsx';
 import { ChevronLeftIcon } from './components/Icons.jsx';
@@ -33,7 +35,7 @@ function Layout() {
   return (
     <div className="page">
       <SkipLinks />
-      <SiteHeader shortlistCount={0} />
+      <SiteHeader />
       {onCourse && (
         <nav className="back-bar" aria-label={t.course.backNav}>
           <BackToResults className="back-bar__link">
@@ -56,10 +58,10 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<ResultsPage />} />
         <Route path="course/:id" element={<CoursePage />} />
-        <Route path="shortlist" element={<PlaceholderPage title={t.pages.shortlist} />} />
+        <Route path="shortlist" element={<ShortlistPage />} />
         <Route path="about" element={<PlaceholderPage title={t.pages.about} />} />
         <Route path="feedback" element={<PlaceholderPage title={t.pages.feedback} />} />
-        <Route path="privacy" element={<PlaceholderPage title={t.pages.privacy} />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="accessibility" element={<PlaceholderPage title={t.pages.accessibility} />} />
         <Route path="*" element={<PlaceholderPage title={t.pages.notFound} body={t.pages.notFoundBody} />} />
       </Route>

@@ -6,7 +6,8 @@ import SectionRow from './SectionRow.jsx';
 // One group on the course page ("At set times", "No set meeting times"): open sections first, then
 // "Show N more sections (waitlisted or full)". After that tap, focus goes to the first new item
 // (design/README.md, "Announcements, focus").
-export default function SectionGroup({ group, code, bounds }) {
+export default function SectionGroup({ group, course, bounds }) {
+  const code = course.id;
   const [expanded, setExpanded] = useState(false);
   const firstNew = useRef(null);
   const focusNext = useRef(false);
@@ -33,7 +34,7 @@ export default function SectionGroup({ group, code, bounds }) {
           const ref = isFirstNew ? firstNew : undefined;
           if (u.section) {
             return (
-              <SectionRow key={u.crn} section={u.section} code={code} bounds={bounds} full rowRef={ref} focusable={isFirstNew} />
+              <SectionRow key={u.crn} section={u.section} course={course} bounds={bounds} full rowRef={ref} focusable={isFirstNew} />
             );
           }
           return (
@@ -41,7 +42,7 @@ export default function SectionGroup({ group, code, bounds }) {
               <p className="linked-pair__note">{u.labs.length === 1 ? t.course.linkedOne : t.course.linkedMany(u.labs.length)}</p>
               <ul className="linked-pair__list" aria-label={t.course.linkedLabel(code)}>
                 {[u.lecture, ...u.labs].map((s) => (
-                  <SectionRow key={s.crn} section={s} code={code} bounds={bounds} full />
+                  <SectionRow key={s.crn} section={s} course={course} bounds={bounds} full />
                 ))}
               </ul>
             </li>

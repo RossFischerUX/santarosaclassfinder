@@ -58,7 +58,7 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
       </div>
       <ul className="course-card__sections">
         {shown.map((s) => (
-          <SectionRow key={s.crn} section={s} code={course.id} bounds={bounds} />
+          <SectionRow key={s.crn} section={s} course={course} bounds={bounds} />
         ))}
       </ul>
       {total > shown.length && (

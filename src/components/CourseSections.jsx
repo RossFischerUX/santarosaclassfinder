@@ -48,7 +48,7 @@ export default function CourseSections({ course, filters, options, bounds, fresh
       {groups.length === 0 ? (
         <p className="course-sections__none">{t.course.noneFit}</p>
       ) : (
-        groups.map((g) => <SectionGroup key={g.key} group={g} code={course.id} bounds={bounds} />)
+        groups.map((g) => <SectionGroup key={g.key} group={g} course={course} bounds={bounds} />)
       )}
     </section>
   );
