@@ -33,8 +33,15 @@ a task done.
     storage keys keep the name shortlist (changing the storage key would empty saved lists).
   - Vercel Web Analytics (`src/lib/analytics.js`) sends the path only, never the query or hash. Values from the mockups that aren't tokens yet sit in one
     `--mockup-*` block at the top of `src/styles/app.css`.
-  - Vercel project: `santarosaclassfinder` (rossfischeruxs-projects), linked via `.vercel/`.
+  - Vercel project: `santarosaclassfinder` (rossfischeruxs-projects, Pro plan), linked via `.vercel/`. Live at
+    santarosaclassfinder.vercel.app. Every push to `main` deploys to production: put large changes (a redesign)
+    on a branch with a PR so they get a preview deploy first. The firewall's AI-bots rule (deny) is set in Vercel,
+    not in the repo. Don't run `vercel curl --yes` without asking: it creates a protection-bypass token.
 - Repo: github.com/RossFischerUX/santarosaclassfinder. A GitHub Action commits fresh `data/` twice a day, so `git pull` before starting work.
+  - The data job installs no packages and runs `npm run test:pipeline` (scripts/ and tools/ tests only), so those
+    tests must not import site packages. Data commits don't trigger CI.
+  - Tests must not hard-code live values such as seat counts: they change with every refresh. Use made-up
+    sections, or read the count from the data.
 
 ## Rules
 
