@@ -44,8 +44,13 @@
   --mockup-desk-gap: 40px;          /* between the panels and the results (the edge tab sits in it) */
   --mockup-desk-middle-min: 480px;  /* results column never narrower, 900–1279px */
   --mockup-filter-panel: 280px;     /* filter panel width */
-  --mockup-rail: 320px;             /* shortlist rail width */
-  --mockup-tab-width: 32px;         /* edge tab of each panel */
+  /* shortlist rail width: 320 up to 1440px windows, then grows (a third of each extra px) to 480 at 1920,
+     so the rail's week gets room while the results column keeps its 760px cap (after the desktop review) */
+  --mockup-rail: clamp(320px, 320px + (100vw - 1440px) / 3, 480px);
+  --mockup-tab-size: 44px;          /* edge tab of each panel: a square button (after the desktop review) */
+  --mockup-tab-top: 6px;            /* level with the panel title */
+  --mockup-tab-inset: 6px;          /* open: from the panel's inner edge, inside the header */
+  --mockup-tab-edge: 12px;          /* collapsed: from the window edge */
   --mockup-tab-shadow: 0 2px 6px rgb(8 31 64 / 0.08);
   --mockup-panel-title-size: 18px;  /* "Filters", "Your shortlist" in the panels */
   --mockup-rail-hour: 40px;         /* one hour of the rail's week */
@@ -1248,6 +1253,12 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   font-weight: 800;
   overflow: hidden;
 }
+/* Course codes break only between subject and number ("NRM" / "72"), never inside a word. */
+.week__code { display: block; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.week__time { display: block; font-weight: 600; }
+/* A 50-minute class on the rail's short hours: two tight lines fit its height. */
+.week--compact .week__block.is-short { padding-block: 0; line-height: var(--mockup-week-text); }
+.week--compact .week__block.is-short.is-conflict { border-width: 1px; }
 .week__block.is-conflict {
   background: var(--color-waitlist-soft);
   border: 2px solid var(--color-waitlist);
@@ -1481,44 +1492,73 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .side__title { margin: 0; font-size: var(--mockup-panel-title-size); line-height: 24px; font-weight: 800; }
   .side__help { margin: 0; font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
 
-  /* ---- Edge tabs ---- */
+  /* ---- Edge tabs ----
+     One 44 px square per panel (EdgeTab.jsx). Open: a quiet arrow button in the panel header's inner
+     corner (the header keeps room for it). Collapsed: a raised button with the panel's icon and its
+     badges, at the window edge, level with where the header was. It rides with the panel's edge. */
   .edge-tab {
     position: absolute;
-    top: 20px;
-    width: var(--mockup-tab-width);
-    min-height: 72px;
-    padding: 10px 0;
+    z-index: 3;
+    top: var(--mockup-tab-top);
+    width: var(--mockup-tab-size);
+    height: var(--mockup-tab-size);
+    padding: 0;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--space-2);
+    justify-content: center;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-border-strong);
+    border-radius: var(--mockup-radius-control-sm);
     box-shadow: var(--mockup-tab-shadow);
-    color: var(--color-ink);
+    color: var(--color-accent);
     cursor: pointer;
+    transition: left 200ms ease-out, right 200ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
   }
-  .edge-tab--filters { right: calc(-1 * var(--mockup-tab-width)); border-left: 0; border-radius: 0 var(--mockup-radius-control-sm) var(--mockup-radius-control-sm) 0; }
-  .edge-tab--rail { left: calc(-1 * var(--mockup-tab-width)); border-right: 0; border-radius: var(--mockup-radius-control-sm) 0 0 var(--mockup-radius-control-sm); }
-  .edge-tab__arrow { display: flex; color: var(--color-accent); transition: transform 150ms ease-out; }
+  .edge-tab.is-open { background: transparent; border-color: transparent; box-shadow: none; }
+  .edge-tab.is-open:hover { background: var(--color-accent-soft); }
+  .edge-tab:not(.is-open):hover { border-color: var(--color-accent); }
+  /* Open: inside the header's inner corner. Collapsed: at the window edge (the panel has no width and
+     is pulled into the page padding, so its inner edge is the window edge). */
+  .edge-tab--filters { right: var(--mockup-tab-inset); }
+  .edge-tab--rail { left: var(--mockup-tab-inset); }
+  .edge-tab--filters:not(.is-open) { right: calc(-1 * (var(--mockup-tab-size) + var(--mockup-tab-edge))); }
+  .edge-tab--rail:not(.is-open) { left: calc(-1 * (var(--mockup-tab-size) + var(--mockup-tab-edge))); }
+  .side--filters .side__head { padding-right: calc(var(--mockup-tab-size) + var(--mockup-tab-inset) + var(--space-1)); }
+  .side--rail .side__head { padding-left: calc(var(--mockup-tab-size) + var(--mockup-tab-inset) + var(--space-1)); }
+  /* The filter list scrolls under its header, so the arrow never sits over a filter. */
+  .filter-panel .side__head { position: sticky; top: 0; z-index: 1; background: var(--color-surface-raised); }
+  .edge-tab__arrow, .edge-tab__icon { display: flex; transition: transform 150ms ease-out; }
   .edge-tab:hover .edge-tab__arrow.points-left { transform: translateX(-2px); }
   .edge-tab:hover .edge-tab__arrow.points-right { transform: translateX(2px); }
-  .edge-tab__count {
+  /* Badges on the collapsed button's corners: the count (top) and ⚠ for a time conflict (bottom).
+     Both say it in text, not only in color. */
+  .edge-tab__count, .edge-tab__warn {
+    position: absolute;
     min-width: 20px;
     height: 20px;
     padding: 0 5px;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--color-accent);
-    background: var(--color-surface-raised);
-    color: var(--color-accent-ink);
     font-size: 12px;
     line-height: 18px;
     font-weight: 800;
     text-align: center;
   }
+  .edge-tab__count {
+    top: -8px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface-raised);
+    color: var(--color-accent-ink);
+  }
+  .edge-tab--filters .edge-tab__count, .edge-tab--filters .edge-tab__warn { right: -8px; }
+  .edge-tab--rail .edge-tab__count, .edge-tab--rail .edge-tab__warn { left: -8px; }
   .edge-tab__count--filled { background: var(--color-accent); color: var(--color-on-accent); }
-  .edge-tab--rail svg[fill="currentColor"], .edge-tab--rail > svg { color: var(--color-accent); }
-  .edge-tab__warn { font-size: var(--text-label-size); line-height: var(--text-label-size); font-weight: 800; color: var(--color-waitlist); }
+  .edge-tab__warn {
+    bottom: -8px;
+    padding: 0 3px;
+    border: 1px solid var(--color-waitlist);
+    background: var(--color-waitlist-soft);
+    color: var(--color-waitlist);
+  }
   .edge-tab__tip {
     position: absolute;
     top: 50%;
@@ -1612,7 +1652,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
 
   /* The save confirmation beside the collapsed rail's tab, never over the results column. */
   /* Placed from JS (lib/panels.js confirmationPlace); these are the defaults before it measures. */
-  .save-confirmation--rail { left: auto; right: calc(var(--mockup-tab-width) + var(--space-4)); bottom: var(--space-4); width: var(--mockup-rail); max-width: none; margin: 0; }
+  .save-confirmation--rail { left: auto; right: calc(var(--mockup-tab-edge) + var(--space-4)); bottom: var(--space-4); width: var(--mockup-rail); max-width: none; margin: 0; }
   .save-confirmation--rail[style*="left"] { right: auto; }
   /* In a narrow gutter the button goes under the text. */
   .save-confirmation--narrow { flex-direction: column; align-items: flex-start; gap: 0; }
@@ -1671,6 +1711,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   color: var(--color-ink) !important;
   animation: fade-in 100ms ease-out;
 }
+.week__block--preview.is-short { border-width: 1px !important; }
 .week__body { transition: height 150ms ease-out; }
 
 /* Short windows: the panels stop being sticky and grow with the page. */

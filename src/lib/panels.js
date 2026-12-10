@@ -40,7 +40,7 @@ export function setPanel(stored, wide, which, open) {
 // Where the desktop save confirmation goes while the rail is collapsed (design/README.md: beside the
 // shortlist tab, never over the results column). Measured in px from the live layout:
 //   win: window width; main: { left, right } of the results column; filters: { left, width } of the
-//   open filter panel, or null; tab: the edge tab's width; gap: space kept around the box.
+//   open filter panel, or null; tab: the collapsed edge tab's distance from the window's right edge; gap: space kept around the box.
 // -> { side: 'right' | 'left', inset, width, covers } where inset is the distance from that window edge.
 // 1. Beside the tab, in the space right of the results, when at least minWidth fits there.
 // 2. Else over the bottom of the open filter panel (a column the student isn't using at that moment).

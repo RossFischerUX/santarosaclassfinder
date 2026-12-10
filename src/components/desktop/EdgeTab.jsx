@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '../Icons.jsx';
 import { PANEL_IDS, TAB_IDS } from '../../data/Desktop.jsx';
 
-// The one control of a desktop side panel: a tab on the panel's inner edge (design/README.md
-// "Layout rules by width"). A disclosure button (aria-expanded, aria-controls). Its arrow points
-// where the panel will go; collapsed, the tab sits at the window edge, its arrow flips and it shows
-// the panel's count (children). A tooltip ("Hide filters", "Show shortlist") shows on hover and
-// focus; Escape hides it (WCAG 1.4.13). The label carries the count for screen readers.
+// The one control of a desktop side panel (design/README.md "Layout rules by width", revised after
+// Ross's desktop review): a 44 px square button, a disclosure (aria-expanded, aria-controls).
+// Open: just the arrow, in the panel header's inner corner (it points where the panel will go).
+// Collapsed: just the panel's icon with its badges (children), at the window edge, level with where
+// the header was. One element that rides with the panel's edge as it slides, so focus stays on it.
+// The text label is gone, so a tooltip ("Hide filters", "Show shortlist") shows on hover and focus;
+// Escape hides it (WCAG 1.4.13). The accessible name carries the counts.
 export default function EdgeTab({ which, open, onToggle, tip, label, pulse = false, onPulseEnd, children }) {
   const [tipHidden, setTipHidden] = useState(false);
-  // filters: open "<" (panel goes left), collapsed ">"; rail: the mirror.
-  const pointsLeft = which === 'filters' ? open : !open;
+  // filters: open "<" (the panel goes left); rail: open ">".
+  const Arrow = which === 'filters' ? ChevronLeftIcon : ChevronRightIcon;
   return (
     <button
       type="button"
@@ -27,10 +29,13 @@ export default function EdgeTab({ which, open, onToggle, tip, label, pulse = fal
       onMouseLeave={() => setTipHidden(false)}
       onAnimationEnd={onPulseEnd}
     >
-      <span className={`edge-tab__arrow${pointsLeft ? ' points-left' : ' points-right'}`}>
-        {pointsLeft ? <ChevronLeftIcon size={18} /> : <ChevronRightIcon size={18} />}
-      </span>
-      {!open && children}
+      {open ? (
+        <span className={`edge-tab__arrow points-${which === 'filters' ? 'left' : 'right'}`}>
+          <Arrow size={20} />
+        </span>
+      ) : (
+        <span className="edge-tab__icon">{children}</span>
+      )}
       <span className="edge-tab__tip" aria-hidden="true">{tip}</span>
     </button>
   );

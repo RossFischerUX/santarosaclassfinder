@@ -138,8 +138,8 @@ export default function ShortlistRail() {
         pulse={pulse}
         onPulseEnd={() => setPulse(false)}
       >
-        <HeartIcon size={18} filled={sl.count > 0} />
-        <span className="edge-tab__count edge-tab__count--filled">{sl.count}</span>
+        <HeartIcon size={22} filled={sl.count > 0} />
+        {sl.count > 0 && <span className="edge-tab__count edge-tab__count--filled">{sl.count}</span>}
         {conflictCount > 0 && <span className="edge-tab__warn">⚠</span>}
       </EdgeTab>
       {/* Beside the tab, only while the rail is collapsed; when it's open, the rail updating is the feedback. */}

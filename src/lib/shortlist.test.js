@@ -154,15 +154,16 @@ test('week rows: 3+ empty hours fold into one band (CHEM 12B mornings and STAT C
   assert.equal(y(9 * 60 + 30), 0.5);
 });
 
-test('compact week: a clashing pair is one amber block naming both subjects; others keep lanes', async () => {
+test('compact week: a clashing pair is one amber block naming both courses; others keep lanes', async () => {
   const { layoutDayCompact } = await import('./shortlist.js');
   const blocks = weekBlocks(['31855', '31487', '31442'].map(entry)).filter((b) => b.day === 'T');
   const out = layoutDayCompact(blocks);
   assert.equal(out.length, 1);
-  assert.deepEqual(out[0].codes, ['ENGL', 'MATH']);
+  assert.deepEqual(out[0].codes, [entry('31855').code, entry('31487').code].sort());
+  assert.ok(out[0].codes.every((c) => /^[A-Z]+ \S+$/.test(c)), 'subject and number');
   assert.equal(out[0].conflict, true);
   assert.equal(out[0].start, 17 * 60);
   assert.equal(out[0].end, 19 * 60 + 50);
   const mon = layoutDayCompact(weekBlocks(['31855', '31487', '31442'].map(entry)).filter((b) => b.day === 'M'));
-  assert.deepEqual(mon.map((b) => [b.codes, b.conflict, b.lanes]), [[['STAT'], false, 1]]);
+  assert.deepEqual(mon.map((b) => [b.codes, b.conflict, b.lanes]), [[[entry('31442').code], false, 1]]);
 });

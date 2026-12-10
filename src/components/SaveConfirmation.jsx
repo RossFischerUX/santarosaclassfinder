@@ -36,9 +36,13 @@ export default function SaveConfirmation({ onShow }) {
       const main = document.getElementById('main')?.getBoundingClientRect();
       const panel = document.getElementById(PANEL_IDS.filters);
       const filters = panel && panel.closest('.side:not(.is-collapsed)') ? panel.getBoundingClientRect() : null;
-      const tab = document.getElementById(TAB_IDS.rail)?.getBoundingClientRect().width ?? 32;
+      const win = document.documentElement.clientWidth;
+      // The collapsed tab is a small square at the top of the window edge and the box sits at the
+      // bottom, so the box only keeps clear of the tab's edge offset (lined up under it), not its width.
+      const tabRect = document.getElementById(TAB_IDS.rail)?.getBoundingClientRect();
+      const tab = tabRect ? Math.max(0, win - tabRect.right) : 12;
       if (!main) return;
-      setPlace(confirmationPlace({ win: document.documentElement.clientWidth, main, filters, tab, gap: 16 }));
+      setPlace(confirmationPlace({ win, main, filters, tab, gap: 16 }));
     };
     measure();
     // The results column moves while a panel slides; follow it (and window resizes).

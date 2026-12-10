@@ -18,7 +18,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
   const conflict = useConflictLine(section);
   const { isSaved } = useShortlist();
   // Desktop with a mouse: hovering the row (after a short delay) or focusing its heart (at once)
-  // previews it on the rail's week. Off on touch screens and when the rail is closed.
+  // previews it on the rail's week; leaving the row or the heart takes it away. Off on touch screens and when the rail is closed.
   const preview = usePreviewApi();
   const hover = preview?.enabled
     ? { onMouseEnter: () => preview.hover(course, section), onMouseLeave: preview.unhover }
@@ -78,6 +78,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         section={section}
         describedBy={conflict ? conflictId : undefined}
         onFocus={preview?.enabled ? () => preview.show(course, section) : undefined}
+        onBlur={preview?.enabled ? preview.clear : undefined}
       />
     </li>
   );

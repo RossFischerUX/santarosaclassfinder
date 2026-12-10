@@ -15,6 +15,7 @@ export const DESKTOP_QUERY = '(min-width: 900px)';
 export const WIDE_QUERY = '(min-width: 1280px)';
 const HOVER_QUERY = '(hover: hover)';
 const HOVER_DELAY = 150; // ms before a hovered row previews (design/README.md "Motion")
+const LEAVE_GRACE = 120; // ms a preview outlasts the pointer leaving its row (the preview isn't interactive)
 
 export function useMediaQuery(query) {
   return useSyncExternalStore(
@@ -118,9 +119,13 @@ export function DesktopProvider({ children }) {
         cancel();
         timer.current = setTimeout(() => setPreview({ course, section }), HOVER_DELAY);
       },
-      // The pointer left before the delay: nothing changes (a shown preview stays).
-      unhover: cancel,
-      // Keyboard focus on a row's heart: at once.
+      // The pointer left the row: the preview goes after a short grace, so moving straight onto the
+      // next row swaps it without a blank flash (that row's hover cancels this).
+      unhover: () => {
+        cancel();
+        timer.current = setTimeout(() => setPreview(null), LEAVE_GRACE);
+      },
+      // Keyboard focus on a row's heart: at once. Focus leaving it clears at once.
       show: (course, section) => {
         if (!previewOnRef.current) return;
         cancel();

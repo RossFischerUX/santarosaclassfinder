@@ -469,3 +469,34 @@ conflict"; header heart focuses the rail heading. No console errors. `npm test` 
 - 1280 px with filters open: the confirmation sits over the bottom of the filter panel. OK, or prefer it beside the tab over
   the results' edge (the old behaviour)?
 - Course detail now uses the desktop-detail grouping at all widths. OK on phones too?
+
+## Desktop review fixes (Ross, 2026-12-10)
+
+Files: `src/components/desktop/EdgeTab.jsx`, `ShortlistRail.jsx`, `FilterPanel.jsx`, `src/components/shortlist/WeekGrid.jsx`,
+`src/lib/shortlist.js` (+test), `src/data/Desktop.jsx`, `SectionRow.jsx`, `SaveHeart.jsx`, `SaveConfirmation.jsx`,
+`src/lib/panels.js` (comment), `src/strings/en.js`, `src/styles/app.css`, `design/README.md`.
+
+1. **Wider rail:** `--mockup-rail: clamp(320px, 320px + (100vw - 1440px) / 3, 480px)`: 320 up to 1440, 373 at 1600, 480 at
+   1920. The results column keeps its 760 px cap (712 px at 1440 with both open).
+2. **Week blocks name the course** ("NRM 72", "ENGL C1000", the same `course.id` the cards show), on the rail, the shortlist
+   page and the preview. Each code is its own line and may break only between subject and number (`.week__code`,
+   `word-break: keep-all`). A 50-minute class on the rail's short hours gets tight lines (`.is-short`) so both lines fit.
+   A merged clash block shows the codes that fit and "+N" for the rest (the clash is spelled out above the week).
+   The phone grid drops the start time when blocks share a column (as before). Known gap: 3-way clashes on the phone grid
+   are ~15 px lanes, so their codes clip (they did before too; the by-day text list has them).
+3. **Hover preview goes away:** leaving a results row clears the preview after 120 ms; entering the next row cancels that,
+   so moving down the list swaps without a blank flash. The heart's blur clears it; focus shows it; Escape still clears.
+   The preview is not interactive (it's on the rail's week, `aria-hidden`), so there's nothing to move into.
+4. **Edge tabs redesigned:** one 44 px square per panel. Open: just the arrow, quiet, in the header's inner corner (header
+   keeps room for it; the filter panel's header is now sticky so the arrow never covers a filter). Collapsed: raised button
+   at the window edge (12 px in), level with where the header was, with the icon and corner badges (count; ⚠ for conflicts).
+   Tooltip shows the label on hover/focus, Escape hides it. Names unchanged ("Show shortlist, 9 sections, 3 time conflicts").
+   The save confirmation now only keeps clear of the tab's edge offset (the tab is at the top, the box at the bottom), so it
+   sits under the tab at 1280 with filters collapsed instead of jumping to the left gutter.
+   Alternatives considered (not built): a tab straddling the panel border like a sidebar handle; a slim rail of icons
+   (filters, shortlist) that stays when panels collapse, VS Code style.
+
+Verified at 1280/1440/1920 (Playwright, real Spring 2027 data, 9 sections incl. CHEM 3A + 12B and ENGL 50 + C1000):
+screenshots in the scratchpad `review/`. `npm test` 140 pass; `npm run test:a11y` 35 pass.
+Noticed, not changed: the collapsed tab counts saved items (9, linked lab/lecture included) while the rail summary says
+"7 sections" (active ones).

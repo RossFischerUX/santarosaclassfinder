@@ -5,6 +5,20 @@ import { layoutDay, layoutDayCompact, meetingBlocks, minutesToHhmm, weekBlocks, 
 const hhmm = (mins) => minutesToHhmm(mins);
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
+// A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
+// block may break between subject and number, never inside either.
+// warn: ⚠ before the first code (a time conflict). max: codes that fit; the rest become "+2".
+function Codes({ codes, warn = false, max = Infinity }) {
+  const shown = codes.length > max ? codes.slice(0, Math.max(1, max)) : codes;
+  const more = codes.length - shown.length;
+  return shown.map((code, i) => (
+    <span key={code} className="week__code">
+      {warn && i === 0 && '⚠ '}
+      {code}
+      {more > 0 && i === shown.length - 1 && ` ${t.shortlist.weekMore(more)}`}
+    </span>
+  ));
+}
 const hourLabel = (h) => {
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12} ${t.format.meridiem(h % 24 >= 12)}`;
@@ -15,8 +29,8 @@ const hourLabel = (h) => {
 // The drawing is hidden from screen readers; the same facts are listed by day in text right after
 // it. Sections without weekly times and one-day meetings are listed under the grid, not drawn.
 // entries: [{ crn, code, section }].
-// compact (the desktop rail): clashing blocks merge into one amber block naming both subjects, blocks
-// show subjects only, and what isn't drawn is said in one sentence. preview: entries drawn as dashed
+// compact (the desktop rail): clashing blocks merge into one amber block naming both courses, blocks
+// show course codes without times, and what isn't drawn is said in one sentence. preview: entries drawn as dashed
 // blocks on top (a hovered or focused section; hidden from screen readers like the rest of the drawing).
 export default function WeekGrid({ entries, compact = false, preview = [], headingId = 'week-heading' }) {
   const blocks = weekBlocks(entries);
@@ -24,7 +38,14 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   const frame = weekFrame([blocks, previewBlocks]);
   const { rows, height, y } = weekRows(frame, [...blocks, ...previewBlocks]);
   // The narrow rail uses shorter hours when the day is long (desktop-railstates: 8 AM–8 PM).
-  const hourStyle = compact ? { '--mockup-week-hour': height > 6 ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' } : null;
+  const shortHours = compact && height > 6;
+  const hourStyle = compact ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' } : null;
+  // Blocks under 40 minutes tall on the rail's short hours (a 50-minute class) set their two lines
+  // tighter so both fit (.is-short).
+  const isShort = (b) => shortHours && (y(b.end) - y(b.start)) * 60 < 55;
+  // How many course codes fit in a merged (clashing) rail block: two lines each (subject, number)
+  // at 14 px a line (app.css .week--compact .week__block). The clash is named in full above the week.
+  const codesThatFit = (b) => Math.floor(((y(b.end) - y(b.start)) * (shortHours ? 28 : 40) - 6) / 28);
   const oneDay = entries.flatMap((e) =>
     meetingBlocks(e.section).filter((b) => !b.weekly).map((b) => ({ ...b, code: e.code, crn: e.crn })),
   );
@@ -62,7 +83,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                 layoutDayCompact(blocks.filter((b) => b.day === d)).map((b) => (
                   <div
                     key={`${b.crns.join('-')}-${d}-${b.start}`}
-                    className={`week__block${b.conflict ? ' is-conflict' : ''}`}
+                    className={`week__block${b.conflict ? ' is-conflict' : ''}${isShort(b) ? ' is-short' : ''}`}
                     style={{
                       '--day': di,
                       '--lane': b.lane,
@@ -71,8 +92,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                       '--len': y(b.end) - y(b.start) || (b.end - b.start) / 60,
                     }}
                   >
-                    {b.conflict && <span>⚠ </span>}
-                    {b.codes.join(' ')}
+                    <Codes codes={b.codes} warn={b.conflict} max={codesThatFit(b)} />
                   </div>
                 )),
               )}
@@ -89,15 +109,15 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                       '--len': y(b.end) - y(b.start) || (b.end - b.start) / 60,
                     }}
                   >
-                    {b.conflict && <span>⚠ </span>}
-                    {b.lanes > 1 ? b.code.split(' ')[0] : b.code} {clock(b.start)}
+                    <Codes codes={[b.code]} warn={b.conflict} />
+                    {b.lanes === 1 && <span className="week__time">{clock(b.start)}</span>}
                   </div>
                 )),
               )}
               {previewBlocks.map((b) => (
                 <div
                   key={`preview-${b.crn}-${b.day}-${b.start}`}
-                  className="week__block week__block--preview"
+                  className={`week__block week__block--preview${isShort(b) ? ' is-short' : ''}`}
                   style={{
                     '--day': frame.days.indexOf(b.day),
                     '--lane': 0,
@@ -106,7 +126,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                     '--len': y(b.end) - y(b.start) || (b.end - b.start) / 60,
                   }}
                 >
-                  {compact ? b.code.split(' ')[0] : b.code}
+                  <Codes codes={[b.code]} />
                 </div>
               ))}
             </div>

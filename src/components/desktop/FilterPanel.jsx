@@ -39,7 +39,7 @@ export default function FilterPanel({ filters, hits, options, onChange, total, c
         tip={isOpen ? t.panels.hideFilters : t.panels.showFilters}
         label={isOpen ? t.panels.hideFilters : t.panels.showFiltersLabel(chipsCount)}
       >
-        <FilterIcon />
+        <FilterIcon size={22} />
         {chipsCount > 0 && <span className="edge-tab__count">{chipsCount}</span>}
       </EdgeTab>
       <div className="side__clip">

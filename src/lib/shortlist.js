@@ -400,11 +400,11 @@ export function weekRows(frame, blocks, { foldAfter = 3 } = {}) {
 }
 
 // The narrow rail's week (design/README.md "Rules from the desktop review"): blocks that really
-// clash are drawn as one amber block naming every subject in it ("ENGL MATH"), from the earliest
+// clash are drawn as one amber block naming every course in it ("ENGL C1000", "MATH C2000"; subject
+// and number, since students often take several classes in one subject), from the earliest
 // start to the latest end; other blocks keep their own lanes. blocks: one day's weekBlocks.
 // -> [{ codes, crns, start, end, conflict, lane, lanes }]
 export function layoutDayCompact(blocks) {
-  const subject = (code) => code.split(' ')[0];
   const clashing = blocks.filter((b) => b.conflict);
   const merged = [];
   // Group clashing blocks that overlap in time of day into one.
@@ -412,12 +412,12 @@ export function layoutDayCompact(blocks) {
     const last = merged[merged.length - 1];
     if (last && b.start < last.end) {
       last.end = Math.max(last.end, b.end);
-      if (!last.codes.includes(subject(b.code))) last.codes.push(subject(b.code));
+      if (!last.codes.includes(b.code)) last.codes.push(b.code);
       if (!last.crns.includes(b.crn)) last.crns.push(b.crn);
     } else {
-      merged.push({ codes: [subject(b.code)], crns: [b.crn], start: b.start, end: b.end, conflict: true });
+      merged.push({ codes: [b.code], crns: [b.crn], start: b.start, end: b.end, conflict: true });
     }
   }
-  const plain = blocks.filter((b) => !b.conflict).map((b) => ({ codes: [subject(b.code)], crns: [b.crn], start: b.start, end: b.end, conflict: false }));
+  const plain = blocks.filter((b) => !b.conflict).map((b) => ({ codes: [b.code], crns: [b.crn], start: b.start, end: b.end, conflict: false }));
   return layoutDay([...merged, ...plain]);
 }

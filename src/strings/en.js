@@ -551,6 +551,7 @@ const en = {
     weekLabel: 'Your week',
     weekHint: 'Week view. The same sections are listed by day here and below.',
     weekDay: (day, items) => `${day}: ${items.join('; ')}`,
+    weekMore: (count) => `+${n(count)}`, // more classes in one clashing block on the rail's week
     weekItem: (code, time, conflict) => `${code}, ${time}${conflict ? ', time conflict' : ''}`,
     weekFold: (from, to) => `${from}–${to} · nothing saved`,
     noSetTimesTitle: 'No set meeting times',
