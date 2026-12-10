@@ -18,7 +18,7 @@ them; check your UI against the PNGs before calling a task done.
   - Course text: `description`, `srjcNotes`, `recommendedPrep`, `prerequisites` (null = show "None").
   - Section: `meetings` (weekly only, used by day/time filters), `oneDayMeetings` (by date), `noSetTime`,
     `timesArranged`, `instructors` (null = show "Staff"), `sectionNotes` (only on the section it came from).
-  - `data/terms.json` lists current terms with `firstClassDate`/`lastClassDate`. Past terms move to `past`: ended,
+  - `data/terms.json` lists current terms with `termStartDate`/`lastClassDate`. Past terms move to `past`: ended,
     or started while a later term is open (students plan their next term). `--term <code>` still fetches any term.
 - Site skeleton (build task 2) is in the repo root: Vite + React + React Router, `src/`. Search in the browser
   with MiniSearch comes in task 3. `npm run dev`, `npm run build`, `npm test` (pipeline + site tests).
