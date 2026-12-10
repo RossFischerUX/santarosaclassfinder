@@ -31,9 +31,11 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <Link to="/" className="site-header__brand" aria-label={t.header.homeLabel}>
+      <Link to="/" className="site-header__brand">
         <span className="site-header__name">{t.siteName}</span>
+        <span className="visually-hidden">, </span>
         <span className="site-header__unofficial">{t.unofficialLine}</span>
+        <span className="visually-hidden">{t.header.homeSuffix}</span>
       </Link>
       <div className="site-header__actions">
         {termInfo && (

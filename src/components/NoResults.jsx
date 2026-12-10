@@ -11,7 +11,6 @@ function Fix({ fix, onFix, onPreview }) {
       <button
         type="button"
         className="fix"
-        aria-label={w.fixLabel(fix.label, fix.courses, fix.sections, fix.detail)}
         data-group={fix.target.group}
         data-option={fix.target.option ?? undefined}
         onClick={() => onFix(fix)}
@@ -22,10 +21,13 @@ function Fix({ fix, onFix, onPreview }) {
       >
         <span className="fix__text">
           <span className="fix__label">{fix.label}</span>
+          <span className="visually-hidden">{w.fixSep}</span>
           <span className="fix__detail">{fix.detail}</span>
+          <span className="visually-hidden">{w.fixSep}</span>
         </span>
         <span className="fix__count">
           <span className="fix__courses">{w.courses(fix.courses)}</span>
+          <span className="visually-hidden">, </span>
           <span className="fix__sections">{w.sections(fix.sections)}</span>
         </span>
       </button>

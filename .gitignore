@@ -6,3 +6,5 @@ dist/
 .vercel
 src/styles/tokens.css
 design/compare/
+test-results/
+playwright-report/

@@ -38,7 +38,8 @@ const en = {
   },
 
   header: {
-    homeLabel: 'Class Finder, home',
+    // Visually hidden after the visible name and unofficial line (WCAG 2.5.3: the name starts with the visible text).
+    homeSuffix: ', home',
     termLabel: 'Term',
     shortlistLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}`,
     // Desktop: the heart opens the shortlist rail (or moves focus to it).
@@ -348,9 +349,9 @@ const en = {
     preview: (codes, more) => `${codes.join(', ')}${more ? `, and ${n(more)} more` : ''}`,
     courses: (x) => `${n(x)} ${plural(x, 'course', 'courses')}`,
     sections: (x) => `${n(x)} ${plural(x, 'section', 'sections')}`,
-    // Read as one button name: "Remove “5 PM or later” (Days & times): 3 courses, 3 sections. ART 19, …"
-    fixLabel: (label, courses, sections, detail) =>
-      `${label}: ${n(courses)} ${plural(courses, 'course', 'courses')}, ${n(sections)} ${plural(sections, 'section', 'sections')}. ${detail}`,
+    // The button's name is its visible text in reading order (WCAG 2.5.3), with hidden full stops between the
+    // parts: "Remove “5 PM or later” (Days & times). ART 19, …. 3 courses, 3 sections"
+    fixSep: '. ',
     noHelp: (labels) => `Removing ${labels.map((x) => `“${x}”`).join(' or ')} alone still shows nothing.`,
     clearAll: 'Clear all filters',
     clearKeeps: (topics) => `Keeps your search: ${topics.map((x) => `“${x}”`).join(', ')}.`,
