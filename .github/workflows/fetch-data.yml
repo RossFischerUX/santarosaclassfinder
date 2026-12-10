@@ -1,0 +1,39 @@
+name: Fetch class schedule
+
+on:
+  schedule:
+    # 6:17 and 14:17 UTC (about 10 AM and 6 PM Pacific). Off the hour to spread load.
+    - cron: '17 6,14 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150 # first --details run is long; later runs use the cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
+      - name: Fetch open terms
+        run: npm run fetch -- --details
+      - name: Commit data if it changed
+        run: |
+          git config user.name "schedule-bot"
+          git config user.email "schedule-bot@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update class data $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

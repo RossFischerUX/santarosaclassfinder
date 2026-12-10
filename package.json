@@ -1,0 +1,15 @@
+{
+  "name": "srjc-class-search",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial, student-friendly search for Santa Rosa Junior College classes",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node scripts/fetch-schedule.mjs",
+    "fetch:term": "node scripts/fetch-schedule.mjs --term",
+    "test": "node --test scripts/test/*.test.mjs"
+  }
+}
