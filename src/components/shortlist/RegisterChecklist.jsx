@@ -35,10 +35,11 @@ export default function RegisterChecklist({ entries, conflicted, termName, rowPr
   return (
     <section className="checklist" aria-labelledby="register" >
       <h2 className="sl-page__h2" id="register" tabIndex={-1}>{t.shortlist.registerTitle}</h2>
-      <a href={t.links.bearCubHubRegister} rel="noopener" className="button button--primary checklist__open">
+      {/* A new tab, so the schedule and its Copy buttons stay open beside Bear Cub Hub while registering. */}
+      <a href={t.links.bearCubHubRegister} target="_blank" rel="noopener noreferrer" className="button button--primary checklist__open">
         <span>
           {t.shortlist.openRegistration}
-          <span className="visually-hidden">{t.shortlist.openRegistrationHidden} {t.footer.externalHint}</span>
+          <span className="visually-hidden">{t.shortlist.openRegistrationHidden} {t.footer.newTabHint}</span>
           <span aria-hidden="true">&nbsp;↗</span>
         </span>
       </a>

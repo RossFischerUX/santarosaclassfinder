@@ -103,6 +103,7 @@ const en = {
     register: 'Register in Bear Cub Hub',
     schedule: 'SRJC Schedule of Classes',
     externalHint: '(another site)',
+    newTabHint: '(opens in a new tab)',
   },
 
   search: {
