@@ -76,17 +76,22 @@ export function createBannerClient({
 
     /** Every section in a term, paged. Calls onPage(count, total) after each page. */
     async getSections(term, { pageSize = 100, onPage = () => {} } = {}) {
-      cookies.clear();
-      const sid = `srjc${Date.now()}`;
+      let sid;
       // Open a fresh session the way a browser does, then clear any earlier search.
-      await request('term/termSelection?mode=search');
-      await request('classSearch/resetDataForm', { method: 'POST' });
-      await request('term/search?mode=search', {
-        method: 'POST',
-        form: { term, studyPath: '', studyPathText: '', startDatepicker: '', endDatepicker: '', uniqueSessionId: sid },
-      });
+      const openSession = async () => {
+        cookies.clear();
+        sid = `srjc${Date.now()}`;
+        await request('term/termSelection?mode=search');
+        await request('classSearch/resetDataForm', { method: 'POST' });
+        await request('term/search?mode=search', {
+          method: 'POST',
+          form: { term, studyPath: '', studyPathText: '', startDatepicker: '', endDatepicker: '', uniqueSessionId: sid },
+        });
+      };
+      await openSession();
       const sections = [];
       let total = Infinity;
+      let sessionRetries = 2; // for the whole term, so a broken search can't loop
       for (let offset = 0; offset < total; offset += pageSize) {
         const q = new URLSearchParams({
           txt_term: term,
@@ -99,7 +104,15 @@ export function createBannerClient({
           sortDirection: 'asc',
         });
         const page = await json(`searchResults/searchResults?${q}`);
-        if (!page.success) throw new Error(`Search failed for term ${term} at offset ${offset}`);
+        if (!page.success) {
+          // Banner sometimes drops a search session partway through a term. Start a new one and ask again.
+          if (sessionRetries-- <= 0) throw new Error(`Search failed for term ${term} at offset ${offset}`);
+          log(`  search session lost at offset ${offset}; opening a new one`);
+          await sleep(delayMs * 10);
+          await openSession();
+          offset -= pageSize;
+          continue;
+        }
         total = page.totalCount;
         const rows = page.data ?? [];
         const wrong = rows.find((r) => r.term !== term);

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createBannerClient } from '../lib/banner.mjs';
 
 // A fake Banner that, like the real one, ties the chosen term to the session cookie.
-function fakeBanner({ total = 250, failOnce = false } = {}) {
+function fakeBanner({ total = 250, failOnce = false, dropSessionAt = [] } = {}) {
+  const drops = [...dropSessionAt];
   const sessions = new Map();
   let n = 0;
   let failed = false;
@@ -42,6 +43,11 @@ function fakeBanner({ total = 250, failOnce = false } = {}) {
       if (!term) return reply(200, { success: false, totalCount: 0, data: null });
       const q = new URL('http://x/' + path).searchParams;
       const off = Number(q.get('pageOffset'));
+      if (drops[0] === off) {
+        drops.shift();
+        sessions.set(cookie, null); // the server forgets this session's term
+        return reply(200, { success: false, totalCount: 0, data: null });
+      }
       const size = Number(q.get('pageMaxSize'));
       const data = Array.from({ length: Math.max(0, Math.min(size, total - off)) }, (_, i) => ({
         term, courseReferenceNumber: String(30000 + off + i), subject: 'X', courseNumber: '1',
@@ -90,4 +96,19 @@ test('course details come back as plain text', async () => {
   assert.equal(d.description, 'An intro course.');
   assert.equal(d.prerequisites, 'None.');
   assert.equal(d.crn, '30000', 'kept so section notes land on the right section');
+});
+
+test('a session Banner drops partway through is reopened and the page asked again', async () => {
+  const { fetchImpl, calls } = fakeBanner({ total: 250, dropSessionAt: [200] });
+  const client = createBannerClient({ fetchImpl, delayMs: 0 });
+  const rows = await client.getSections('202730');
+  assert.equal(rows.length, 250);
+  assert.equal(new Set(rows.map((r) => r.courseReferenceNumber)).size, 250, 'no page twice, none missing');
+  assert.equal(calls.filter((c) => c.startsWith('GET term/termSelection')).length, 2);
+});
+
+test('a search that keeps failing still stops', async () => {
+  const { fetchImpl } = fakeBanner({ total: 250, dropSessionAt: [100, 100, 100] });
+  const client = createBannerClient({ fetchImpl, delayMs: 0 });
+  await assert.rejects(client.getSections('202730'), /Search failed for term 202730 at offset 100/);
 });
