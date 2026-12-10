@@ -4,6 +4,7 @@ import { t } from '../strings/index.js';
 import { DEFAULT_FILTERS, applyFilters, dayTimeActive, filterCounts } from '../lib/filters.js';
 import { useAnnounce } from './Announcer.jsx';
 import FilterGroups from './FilterGroups.jsx';
+import { CloseIcon } from './Icons.jsx';
 
 const ANIMATION_MS = 200;
 const COUNT_ANNOUNCE_DELAY = 500; // after the last filter change (design/README.md)
@@ -102,14 +103,11 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
               {t.filters.clearAll}
             </button>
             <button type="button" className="filter-sheet__close" aria-label={t.filters.close} onClick={() => finish(false)}>
-              <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <CloseIcon size={22} />
             </button>
           </div>
         </div>
         <div className="filter-sheet__body">
-          <p className="filter-sheet__help">{t.filters.countsHelp}</p>
           <FilterGroups filters={draft} counts={counts} options={options} onChange={setDraft} total={totals.sections} />
         </div>
         <div className="filter-sheet__footer">

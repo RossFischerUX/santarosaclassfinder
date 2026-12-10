@@ -88,7 +88,7 @@ function Tile({ checked, onToggle, label, srLabel, hint, count, size, target }) 
         ) : label}
       </span>
       <span className="tile__hint">
-        <span aria-hidden="true">{hint ? `${hint}${t.format.sep}${shown}` : shown}</span>
+        <span aria-hidden="true">{hint && `${hint}${t.format.sep}`}<span className="tile__count">{shown}</span></span>
         <span className="visually-hidden">
           {hint ? `, ${hint}` : ''}
           {`, ${adds ? t.filters.addSr(value) : t.filters.countSr(value)}`}

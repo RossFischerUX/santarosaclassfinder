@@ -46,7 +46,6 @@ export default function FilterPanel({ filters, hits, options, onChange, total, c
         <aside ref={asideRef} id={PANEL_IDS.filters} className="side__panel filter-panel" aria-labelledby={HEADING_IDS.filters}>
           <div className="side__head">
             <h2 className="side__title" id={HEADING_IDS.filters} tabIndex={-1}>{t.filters.title}</h2>
-            <p className="side__help">{t.filters.countsHelp}</p>
           </div>
           <FilterGroups filters={filters} counts={counts} options={options} onChange={onChange} total={total} highlight={highlight} />
         </aside>

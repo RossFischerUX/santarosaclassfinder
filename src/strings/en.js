@@ -178,7 +178,6 @@ const en = {
     close: 'Close without applying',
     clearAll: 'Clear all',
     clearAllFilters: 'Clear all filters',
-    countsHelp: '“+12” means a choice would add 12 sections; a plain number is how many are in your results now.',
     // Visible count and what a screen reader hears instead
     number: (x) => n(x),
     add: (x) => `+${n(x)}`,

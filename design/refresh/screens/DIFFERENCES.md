@@ -55,3 +55,18 @@ screenshots are in git history.
     mixed meeting kinds; the mockups have no such case.
   - One-day-only sections (ADED 730) show "One-day meeting" in the time column and the dates line
     in bold in the details.
+
+## Step 4d: filter sheet and desktop filter panel
+
+- Done: sheet header with a serif 24 px "Filters" and a 2 px navy rule; serif 19 px group headings;
+  square tiles (1.5 px navy outline, `action` fill when picked, no check mark, dashed `box` outline
+  and muted text at zero, still focusable with `aria-disabled`); days four to a row, Morning /
+  Afternoon / Evening full width with their definitions; counts in serif numbers; drawn 22 px
+  checkboxes (native ones come back in Windows high contrast so the check stays visible). Desktop
+  panel 260 px, schedule panel 360 px at 1280, columns 24 px apart, 2 px navy rule under each panel
+  title. The counts explanation ("“+12” means…") is removed (README copy change).
+- Differences:
+  - The sheet keeps "Clear all" in its header (the mockup shows only the close button).
+  - The panels' hide arrows stay 44 px squares (the mockup draws 40 px) for the 44 px tap targets.
+  - Zero-count options show "+0" where the mockup shows "0": the app's existing count rule
+    (unchecked options always show "+N").

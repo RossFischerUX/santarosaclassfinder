@@ -7,16 +7,15 @@
  */
 :root {
   --mockup-on-ink-muted: #C9D3E3;   /* header subtitle, footer text (refresh mockups) */
+  /* The drawn check inside a checked box (icons/check.svg, stroke white). */
+  --mockup-check-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --mockup-on-dark-edge: rgb(255 255 255 / 0.75); /* term select outline on the navy header (refresh mockups) */
   --mockup-content-max: 680px;      /* phone layout column, centered (tablet-results) */
   --mockup-content-max-desktop: 760px; /* results column at 900px+, at most (desktop-collapsed) */
-  --mockup-card-title-size: 17px;   /* course code and title on cards (title token is 20/26 600) */
-  --mockup-card-title-line: 22px;
   --mockup-row-heading-size: 15px;  /* section row days and time (heading token is 16/22 600) */
   --mockup-row-heading-line: 20px;
   --mockup-count-size: 15px;        /* "16 courses · 16 sections" */
   --mockup-backdrop: rgb(8 31 64 / 0.45); /* behind the tablet filter drawer: ink at 45% (no mockup; task 4) */
-  --mockup-sheet-title-size: 20px;  /* "Filters" in the sheet: title token size, 800 weight (filters.html) */
   --mockup-group-title-size: 17px;  /* filter group headings, "Show N courses" (filters.html) */
   --mockup-group-title-line: 22px;
   --mockup-drawer-width: 420px;     /* tablet filter drawer (600–899 px); no tablet sheet mockup */
@@ -39,18 +38,17 @@
   --mockup-fix-min-height: 64px;    /* one-change suggestion buttons (noresults.html) */
   /* Desktop layout (task 8; desktop-*.html) */
   --mockup-desk-max: 1232px;        /* widest content: 1280 window minus 24px page padding each side */
-  --mockup-desk-gap: 40px;          /* between the panels and the results (the edge tab sits in it) */
+  --mockup-desk-gap: 24px;          /* between the panels and the results (refresh: columns 24 px apart) */
   --mockup-desk-middle-min: 480px;  /* results column never narrower, 900–1279px */
-  --mockup-filter-panel: 280px;     /* filter panel width */
+  --mockup-filter-panel: 260px;     /* filter panel width (refresh) */
   /* shortlist rail width: 320 up to 1440px windows, then grows (a third of each extra px) to 480 at 1920,
      so the rail's week gets room while the results column keeps its 760px cap (after the desktop review) */
-  --mockup-rail: clamp(320px, 320px + (100vw - 1440px) / 3, 480px);
+  --mockup-rail: clamp(360px, 360px + (100vw - 1440px) / 3, 480px); /* 360 px at 1280 (refresh) */
   --mockup-tab-size: 44px;          /* edge tab of each panel: a square button (after the desktop review) */
   --mockup-tab-top: 6px;            /* level with the panel title */
   --mockup-tab-inset: 6px;          /* open: from the panel's inner edge, inside the header */
   --mockup-tab-edge: 12px;          /* collapsed: from the window edge */
   --mockup-tab-shadow: 0 2px 6px rgb(8 31 64 / 0.08);
-  --mockup-panel-title-size: 18px;  /* "Filters", "Your shortlist" in the panels */
   --mockup-rail-hour: 40px;         /* one hour of the rail's week */
   --mockup-rail-hour-short: 28px;   /* when the rail's week covers more than 6 hours (desktop-railstates) */
   --mockup-rail-list-min: 150px;    /* the rail's list keeps about three rows before the rail itself scrolls */
@@ -470,10 +468,10 @@ html.has-sheet { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-rule);
+  padding: 6px 6px 6px var(--space-4);
+  border-bottom: 2px solid var(--color-ink);
 }
-.filter-sheet__title { margin: 0; font-size: var(--mockup-sheet-title-size); line-height: var(--text-course-title-line); font-weight: 800; }
+.filter-sheet__title { margin: 0; font-family: var(--font-serif); font-size: 24px; line-height: 30px; font-weight: 700; }
 .filter-sheet__actions { display: flex; align-items: center; gap: var(--space-1); }
 .filter-sheet__clear {
   height: 44px;
@@ -482,16 +480,17 @@ html.has-sheet { overflow: hidden; }
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-action);
-  font-size: var(--mockup-count-size);
+  font-size: 15px;
   font-weight: 700;
+  text-decoration: underline;
   cursor: pointer;
 }
 .filter-sheet__close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
@@ -500,13 +499,6 @@ html.has-sheet { overflow: hidden; }
 }
 .filter-sheet__clear:hover, .filter-sheet__close:hover { background: var(--color-page); }
 .filter-sheet__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
-.filter-sheet__help {
-  margin: 0;
-  padding: var(--space-3) var(--space-4) 0;
-  font-size: var(--text-caption-size);
-  line-height: var(--text-caption-line);
-  color: var(--color-ink-muted);
-}
 .filter-sheet__footer {
   flex: none;
   padding: var(--space-3) var(--space-4) 20px;
@@ -527,21 +519,21 @@ html.has-sheet { overflow: hidden; }
   cursor: pointer;
 }
 .show-button:hover { background: var(--color-action-ink); }
-.show-button__main { font-size: var(--mockup-group-title-size); line-height: var(--mockup-group-title-line); font-weight: 700; }
-.show-button__sub { font-size: 12px; line-height: 16px; color: var(--color-action-soft); }
+.show-button__main { font-size: 17px; line-height: 22px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.show-button__sub { font-size: 12px; line-height: 16px; color: var(--color-action-soft); font-variant-numeric: tabular-nums lining-nums; }
 
 /* Tablets: the same dialog as a drawer from the right. */
 @media (min-width: 600px) {
   .filter-sheet {
     left: auto;
     width: min(var(--mockup-drawer-width), 100%);
-    border-left: 1px solid var(--color-rule);
+    border-left: 1px solid var(--color-box);
     animation-name: sheet-in-side;
   }
   .sheet-layer.is-closing .filter-sheet { animation-name: sheet-out-side; }
 }
 
-/* ---------- Filter groups (shared with the desktop panel, task 8) ---------- */
+/* ---------- Filter groups (the sheet and the desktop panel) ---------- */
 .filter-group { border-bottom: 1px solid var(--color-rule); }
 .filter-group__heading { margin: 0; }
 .filter-group__heading button {
@@ -551,7 +543,7 @@ html.has-sheet { overflow: hidden; }
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 52px;
-  padding: 14px var(--space-4);
+  padding: var(--space-1) var(--space-4);
   border: 0;
   background: transparent;
   color: var(--color-ink);
@@ -561,82 +553,91 @@ html.has-sheet { overflow: hidden; }
 .filter-group__heading button:hover { background: var(--color-page); }
 .filter-group__heading button:focus-visible { outline-offset: -3px; }
 .filter-group__titles { display: flex; flex-direction: column; min-width: 0; }
-.filter-group__title { font-size: var(--mockup-group-title-size); line-height: var(--mockup-group-title-line); font-weight: 700; }
-.filter-group__summary { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 400; color: var(--color-ink-muted); }
+.filter-group__title {
+  font-family: var(--text-group-family);
+  font-size: var(--text-group-size);
+  line-height: var(--text-group-line);
+  font-weight: var(--text-group-weight);
+}
+.filter-group__summary { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 400; color: var(--color-ink-muted); }
 .filter-group__summary.is-selected { color: var(--color-action-ink); font-weight: 700; }
 .filter-group__chevron { flex: none; display: flex; transition: transform 200ms ease-out; }
 .filter-group__chevron.is-open { transform: rotate(180deg); }
-.filter-group__panel { padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.filter-group__panel { padding: 0 var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
 .filter-group__panel[hidden] { display: none; }
 .filter-group__panel:has(> .check-row) { gap: 0; }
 .filter-group__intro, .filter-group__note { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
-.filter-group__switch { align-self: flex-start; min-height: 44px; font-size: var(--text-small-size); text-align: left; }
+.filter-group__switch { align-self: flex-start; min-height: 44px; font-size: 15px; text-align: left; }
 
 .tile-set, .check-set { margin: 0; padding: 0; border: 0; min-width: 0; }
-.tile-set legend, .check-set legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 700; }
+.tile-set legend, .check-set legend { padding: 0; margin-bottom: 6px; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 700; }
 .check-set legend { margin: var(--space-2) 0 0; }
-.tile-grid { display: grid; gap: var(--space-1); }
-.tile-grid--days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.tile-grid--times { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* Square tiles: days four to a row; Morning, Afternoon, Evening full width with their definitions. */
+.tile-grid { display: grid; gap: 6px; }
+.tile-grid--days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile-grid--times { grid-template-columns: 1fr; }
 .tile {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   min-height: 52px;
-  padding: var(--space-1) 2px;
+  padding: var(--space-1);
   border-radius: var(--radius);
-  border: 1px solid var(--color-ink);
+  border: 1.5px solid var(--color-ink);
   background: var(--color-surface);
   color: var(--color-ink);
   text-align: center;
   cursor: pointer;
 }
-.tile--time { min-height: 60px; }
 .tile input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: inherit; }
-.tile__label { font-size: var(--text-small-size); line-height: 18px; font-weight: 700; }
-.tile__hint { font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
-.tile.is-on { border: 2px solid var(--color-action); background: var(--color-action); color: var(--color-surface); }
+.tile__label { font-size: 15px; line-height: 19px; font-weight: 700; }
+.tile__hint { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); font-variant-numeric: tabular-nums lining-nums; }
+/* Selected: action fill, white text, no check mark. */
+.tile.is-on { border-color: var(--color-action); background: var(--color-action); color: var(--color-surface); }
 .tile.is-on .tile__hint { color: var(--color-action-soft); }
 .tile:hover:not(.is-on):not(.is-dead) { background: var(--color-action-soft); }
 .tile:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.tile.is-dead { border-style: dashed; color: var(--color-ink-muted); cursor: default; }
+/* Zero results: dashed outline, muted text, still focusable (aria-disabled). */
+.tile.is-dead { border-style: dashed; border-color: var(--color-box); color: var(--color-ink-muted); cursor: default; }
 
-.filter-single { padding: var(--space-1) var(--space-4); border-bottom: 1px solid var(--color-rule); }
+.filter-single { padding: 6px var(--space-4); border-bottom: 1px solid var(--color-rule); }
 .check-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-height: 48px;
-  padding: var(--space-1) 0;
-  font-size: var(--mockup-count-size);
-  line-height: 20px;
+  padding: 2px 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
   cursor: pointer;
 }
+/* Drawn checkbox: 22 px square, 2 px navy border; checked = action fill with a white drawn check. */
 .check-row input {
   flex: none;
+  appearance: none;
+  -webkit-appearance: none;
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--color-action);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   cursor: inherit;
+}
+.check-row input:checked {
+  border-color: var(--color-action);
+  background: var(--color-action) var(--mockup-check-white) center / 16px no-repeat;
 }
 .check-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .check-row__hint { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); }
 .option-count { flex: none; font-size: var(--text-small-size); color: var(--color-ink-muted); }
 .check-row.is-dead { color: var(--color-ink-muted); cursor: default; }
-/* Same signal as a dead day/time tile: a dashed box (an empty checkbox drawn by hand, since a native
-   one can't be dashed). It stays focusable; the "0" beside it says the same in text. #7C8285 on white
-   is 3.8:1, over the 3:1 a control's edge needs. */
-.check-row.is-dead input {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 2px dashed var(--color-ink);
-  border-radius: 4px;
-  background: var(--color-surface);
-}
+/* Same signal as a dead day/time tile: a dashed box. It stays focusable (aria-disabled); the "0"
+   beside it says the same in text. */
+.check-row.is-dead input:not(:checked) { border-style: dashed; border-color: var(--color-box); }
 
 /* ---------- Numbers: serif, tabular, lining (design/refresh "Type") ---------- */
 .num, .time-col__start, .time-col__end, .course-card__codeline, .crn-button__crn, .checklist__crn, .option-count, .tile__count {
@@ -1511,6 +1512,8 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   .shortlist-link__badge { border: 1px solid CanvasText; }
   /* Picked day and time tiles keep a thicker border so the state survives (spec v2). */
   .tile.is-on { border: 4px solid Highlight; }
+  /* The drawn checkbox's white check would vanish on a forced background: use the native one. */
+  .check-row input { appearance: auto; -webkit-appearance: auto; }
   .filters-button__count, .filter-chip { border: 1px solid CanvasText; }
   .status, .topic-chip { border: 1px solid CanvasText; }
   .stale-banner { border: 2px solid CanvasText; }
@@ -1616,7 +1619,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-surface);
-    border: 1px solid var(--color-rule);
+    border: 1px solid var(--color-box);
     border-radius: var(--radius);
     transition: opacity 120ms ease-out;
   }
@@ -1625,13 +1628,15 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   /* Hidden (and out of the tab order) once the slide has finished. */
   .side.is-collapsed .side__panel { opacity: 0; visibility: hidden; transition: opacity 120ms ease-out, visibility 0s linear 200ms; }
   .side__head {
-    padding: 14px var(--space-4) 10px;
-    border-bottom: 1px solid var(--color-rule);
+    min-height: 60px;
+    padding: var(--space-2) var(--space-4);
+    justify-content: center;
+    border-bottom: 2px solid var(--color-ink);
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
-  .side__title { margin: 0; font-size: var(--mockup-panel-title-size); line-height: 24px; font-weight: 800; }
+  .side__title { margin: 0; font-family: var(--text-course-title-family); font-size: var(--text-course-title-size); line-height: var(--text-course-title-line); font-weight: var(--text-course-title-weight); }
   .side__help { margin: 0; font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); }
 
   /* ---- Edge tabs ----
@@ -1649,7 +1654,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
     align-items: center;
     justify-content: center;
     background: var(--color-surface);
-    border: 1px solid var(--color-ink);
+    border: 1.5px solid var(--color-ink);
     border-radius: var(--radius);
     box-shadow: var(--mockup-tab-shadow);
     color: var(--color-action);
@@ -1725,8 +1730,6 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .edge-tab.is-pulsing { animation: tab-pulse 600ms ease-out 1; }
 
   /* ---- Filter panel ---- */
-  .filter-panel .tile-grid--days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .filter-panel .tile-grid--times { grid-template-columns: 1fr; gap: var(--space-1); }
   .filter-panel .filter-group:last-child { border-bottom: 0; }
 
   /* ---- Shortlist rail ---- */

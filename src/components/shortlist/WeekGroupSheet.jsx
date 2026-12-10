@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
 import { formatSectionUnits, sectionHeadline } from '../../lib/format.js';
-import { HeartIcon, WarningIcon } from '../Icons.jsx';
+import { CloseIcon, HeartIcon, WarningIcon } from '../Icons.jsx';
 import SaveHeart from '../SaveHeart.jsx';
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -66,9 +66,7 @@ export default function WeekGroupSheet({ title, entries, onClose, onRemove, read
             {title}
           </h2>
           <button type="button" className="filter-sheet__close" aria-label={t.shortlist.weekGroupClose} onClick={onClose}>
-            <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <CloseIcon size={22} />
           </button>
         </div>
         <ul className="mini-sheet__list">
