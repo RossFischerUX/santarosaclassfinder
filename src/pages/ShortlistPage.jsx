@@ -12,6 +12,7 @@ import {
 } from '../lib/shortlist.js';
 import { LoadingState } from '../components/LoadStates.jsx';
 import StaleBanner from '../components/StaleBanner.jsx';
+import { useWeekHighlight } from '../components/shortlist/useWeekHighlight.js';
 import WeekGrid from '../components/shortlist/WeekGrid.jsx';
 import ShortlistRow from '../components/shortlist/ShortlistRow.jsx';
 import RegisterChecklist from '../components/shortlist/RegisterChecklist.jsx';
@@ -74,7 +75,7 @@ export default function ShortlistPage() {
 
   const shared = mode === 'ask' || mode === 'view';
   // A checklist row hovered or focused: its blocks stand out on the week.
-  const [highlight, setHighlight] = useState(null);
+  const { highlight, rowProps } = useWeekHighlight();
 
   // The address follows your own list (replaceState: no history steps), so copying it shares it.
   const ownCrns = crnsOf(sl.items);
@@ -307,7 +308,7 @@ export default function ShortlistPage() {
       </div>
       {split && (
         <div className="sl-page__aside">
-          <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} onHighlight={setHighlight} />
+          <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} rowProps={rowProps} />
           <div className="sl-share">
             <ShareButton
               url={`${window.location.origin}/shortlist${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}

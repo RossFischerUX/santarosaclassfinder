@@ -10,14 +10,14 @@ import CopyCrn from '../CopyCrn.jsx';
 // code links to its page; every meeting pattern with start and end times; any overlap named in
 // text; what changed since saving. The CRN copies; the filled heart removes (with Undo). A
 // cancelled section has no copy button, only "Remove", so a dead CRN can't be pasted.
-const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemove }, ref) {
+const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemove, ...rowEvents }, ref) {
   const { section, code, cancelled } = entry;
   const { lines } = sectionHeadline(section, { maxTimed: Infinity, maxOneDayDates: 2 });
   const change = changeText(entry);
   const conflictId = `rail-conflict-${entry.crn}`;
 
   return (
-    <li className={`rail-row${cancelled ? ' is-cancelled' : ''}`} ref={ref} tabIndex={-1}>
+    <li className={`rail-row${cancelled ? ' is-cancelled' : ''}`} ref={ref} tabIndex={-1} {...rowEvents}>
       <div className="rail-row__body">
         <h3 className="rail-row__code">
           <Link to={`/course/${encodeURIComponent(code)}`}>{code}</Link>

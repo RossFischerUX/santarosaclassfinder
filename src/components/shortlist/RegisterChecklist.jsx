@@ -27,11 +27,9 @@ function CopyButton({ crn, code }) {
 // "Register in Bear Cub Hub": the button, Banner's steps, then each CRN numbered with its own Copy
 // button that ticks it off (Banner takes one CRN per box). Cancelled sections aren't listed.
 // entries: [{ crn, code, section }], conflicted: Set of CRNs.
-// onHighlight(crn | null): a row hovered or holding focus (its Copy button) shows that section on the
-// week above; leaving or blurring the row clears it.
-export default function RegisterChecklist({ entries, conflicted, termName, onHighlight }) {
-  const on = (crn) => () => onHighlight?.(crn);
-  const off = () => onHighlight?.(null);
+// rowProps(crn): useWeekHighlight's handlers; a row hovered or holding focus (its Copy button) shows
+// that section on the week above.
+export default function RegisterChecklist({ entries, conflicted, termName, rowProps }) {
   return (
     <section className="checklist" aria-labelledby="register" >
       <h2 className="sl-page__h2" id="register" tabIndex={-1}>{t.shortlist.registerTitle}</h2>
@@ -52,7 +50,7 @@ export default function RegisterChecklist({ entries, conflicted, termName, onHig
       {entries.length > 0 && (
         <ol className="checklist__crns" aria-label={t.shortlist.crnListLabel}>
           {entries.map((e, i) => (
-            <li key={e.crn} onMouseEnter={on(e.crn)} onMouseLeave={off} onFocus={on(e.crn)} onBlur={off}>
+            <li key={e.crn} {...rowProps?.(e.crn)}>
               <span className="checklist__num" aria-hidden="true">{i + 1}</span>
               <span className="checklist__what">
                 <span className="checklist__crn">{e.crn}</span>

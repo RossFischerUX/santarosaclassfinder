@@ -61,7 +61,8 @@ const hourLabel = (h) => {
 // show course codes without times, and what isn't drawn is said in one sentence. preview: entries drawn as dashed
 // blocks on top (a hovered or focused section; hidden from screen readers like the rest of the drawing).
 // highlight: a CRN whose blocks stand out (ring) while the others dim: the shortlist page's checklist
-// row being hovered or focused. Never color alone: the ring is thick and the rest fade.
+// row or the rail row being hovered or focused (useWeekHighlight). Never color alone: the ring is thick and
+// the rest fade; a preview block (dashed) stays as it is, so a rail highlight and a results preview can show together.
 // Titles: a block names its course under the code when the week is wide enough (CSS container query
 // on .week: about 76 px a day) and the block is tall enough for one more line; phones and the
 // narrow rail keep codes only.

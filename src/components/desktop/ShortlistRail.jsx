@@ -11,6 +11,7 @@ import { overlapPhrase, saveGroup, unitsTotal, weekBlocks, wouldOverlap } from '
 import { HeartIcon } from '../Icons.jsx';
 import StaleBanner from '../StaleBanner.jsx';
 import SaveConfirmation from '../SaveConfirmation.jsx';
+import { useWeekHighlight } from '../shortlist/useWeekHighlight.js';
 import WeekGrid from '../shortlist/WeekGrid.jsx';
 import EdgeTab from './EdgeTab.jsx';
 import RailRow from './RailRow.jsx';
@@ -54,6 +55,8 @@ export default function ShortlistRail() {
   const termName = termInfo?.description ?? '';
   const bounds = useMemo(() => (sl.liveData ? termBounds(sl.liveData.courses) : null), [sl.liveData]);
   const pv = usePreviewEntries(isOpen ? preview : null, sl.isSaved, sl.active);
+  // Hovering a row, or focus inside it, rings that section's blocks on the week (as the shortlist page's checklist does).
+  const { highlight, rowProps } = useWeekHighlight();
 
   // Conflicting sections first, then by time.
   const ordered = useMemo(
@@ -185,7 +188,7 @@ export default function ShortlistRail() {
                   {t.rail.conflictText(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}
                 </p>
               ))}
-              <WeekGrid entries={sl.active} compact preview={pv?.entries ?? []} headingId="rail-week-heading" />
+              <WeekGrid entries={sl.active} compact preview={pv?.entries ?? []} highlight={highlight} headingId="rail-week-heading" />
               {pv && (
                 <p className="rail__preview" aria-hidden="true">
                   <strong>{pv.strong}</strong> {pv.rest}
@@ -201,6 +204,7 @@ export default function ShortlistRail() {
                       entry={e}
                       conflictsWith={(sl.conflictsByCrn.get(e.crn) ?? []).map((o) => o.code)}
                       onRemove={removeRow}
+                      {...rowProps(e.crn)}
                     />
                   ))}
                 </ul>

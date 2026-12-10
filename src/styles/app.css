@@ -686,6 +686,17 @@ html.has-sheet { overflow: hidden; }
 .course-card__meta { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 .course-card__prereq { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; color: var(--color-waitlist); }
 .course-card__sections { list-style: none; margin: 0; padding: 0; }
+/* Sections sit under their course: indented one step past the header's text (24 px on phones, 32 px
+   from 600 px) with a quiet guide line down their left edge (an inset shadow, so the hover preview's
+   accent bar replaces it). "See all N sections" lines up with them. */
+.course-card__sections, .course-card__all { margin-left: var(--space-3); }
+.course-card__sections > .section-row,
+.course-card__all { box-shadow: inset 2px 0 0 var(--color-line); }
+.course-card__sections > .section-row { padding-left: var(--space-3); }
+@media (min-width: 600px) {
+  .course-card__sections, .course-card__all { margin-left: var(--space-4); }
+  .course-card__sections > .section-row { padding-left: var(--space-4); }
+}
 .course-card__all {
   display: flex;
   align-items: center;
@@ -1327,9 +1338,9 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 .mini-sheet__when { margin: 2px 0 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
 .mini-sheet__units { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 
-/* A checklist row hovered or focused: its blocks get a thick ring and the rest fade (not color alone). */
+/* A checklist or rail row hovered or focused: its blocks get a thick ring and the rest fade (not color alone). */
 .week__block { transition: opacity 120ms ease-out; }
-.week__grid.has-highlight .week__block:not(.is-highlighted) { opacity: 0.3; }
+.week__grid.has-highlight .week__block:not(.is-highlighted):not(.week__block--preview) { opacity: 0.3; }
 .week__block.is-highlighted { z-index: 2; box-shadow: 0 0 0 2px var(--color-surface-raised), 0 0 0 5px var(--color-ink); }
 /* A 50-minute class on the rail's short hours: two tight lines fit its height. */
 .week--compact .week__block.is-short { padding-block: 0; line-height: var(--mockup-week-text); }

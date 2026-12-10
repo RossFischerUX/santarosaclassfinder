@@ -80,7 +80,7 @@ const en = {
     moreBelow: (count) => `${n(count)} more below ↓`,
     open: 'Open shortlist and register',
     savedNote: 'Saved in this browser. Saving doesn’t register you or hold a seat.',
-    emptyTitle: 'Nothing saved yet',
+    emptyTitle: 'Nothing stashed yet',
     emptyBody: 'Save a section with ♡ to see it on your week. Time conflicts show up here as you go.',
     changed: (count) => `${n(count)} saved ${plural(count, 'section', 'sections')} changed:`,
     showShortlist: 'Show shortlist',
@@ -604,7 +604,7 @@ const en = {
     sharedOtherTerm: 'This shortlist is for a term that isn’t in the schedule anymore.',
     notInSchedule: 'Not in this term’s schedule',
     // Empty
-    emptyTitle: 'Your shortlist is empty',
+    emptyTitle: 'Nothing stashed yet',
     emptyBody: 'Tap the heart on any section to save it here. You’ll see your week, any time conflicts, and the CRNs to register with.',
     findClasses: 'Find classes',
     // Registration checklist

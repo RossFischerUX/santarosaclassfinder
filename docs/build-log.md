@@ -567,3 +567,30 @@ apple-touch-icon.png, icon-192/512.png, og-image.png, mark-white.svg, mark-navy.
   site plugin only touches /data/. All icons, manifest and og image return 200 in dev; no 4xx on any page.
 - Open question: the brand README pairs the mark with "Nothing stashed yet"; the built copy is "Your shortlist is empty"
   (page) and "Nothing saved yet" (rail). Copy not changed; say if you want "Nothing stashed yet".
+
+## Review 3 fixes (Ross, 2026-12-10)
+
+Files: `src/strings/en.js`, new `src/components/shortlist/useWeekHighlight.js`, `RegisterChecklist.jsx`, `ShortlistPage.jsx`,
+`desktop/ShortlistRail.jsx`, `desktop/RailRow.jsx`, `WeekGrid.jsx` (comment), `src/styles/app.css`.
+
+1. **Empty states:** page and rail headings are both "Nothing stashed yet" (brand README); the lines under them unchanged.
+2. **Rail highlight:** `useWeekHighlight()` is the one mechanism, used by the checklist and the rail: highlight = the
+   hovered row, else the row holding focus. Hover and focus are tracked apart, and blur inside the same row is ignored,
+   so Tab from Copy to the heart keeps the ring (measured: no frame without it), and the pointer leaving doesn't drop a
+   focus highlight. Rail rows pass the handlers through `RailRow` to its `<li>`. Merged clash blocks ring when they
+   contain the CRN. Preview blocks (dashed) never fade, so a rail highlight and a results preview show together
+   (verified at 1920: focus in a rail row + hover a MATH row = ring + 4 preview blocks).
+   Noticed: when a preview leaves while the pointer is already on the rail list, the preview line and week shrink, the
+   list moves up, and the highlight follows the row now under the pointer (no blank frame). Option if it bothers you:
+   keep a preview alive while the pointer is on the rail.
+3. **Units in results:** already shown on this branch at the start of each section row's detail line ("3 units · In
+   person · …"), at 390 and 1280; checked CHEM 12B ("5 units", "Lab, units counted with the lecture"), ADED ("Noncredit,
+   no units"), AGRI 56 ("2–4 units"). `main` has no results page yet, so production/main can't show them. No change.
+4. **Indent:** section rows and "See all N sections" sit under the course header, indented: 12 px margin + 12 px padding
+   on phones (text 24 px in vs the header's 16), 16 + 16 from 600 px (32 px). A 2 px `--color-line` guide down their left
+   edge (inset shadow, so the desktop hover preview's 4 px accent bar replaces it). Hearts stay 44 px, 5 px from the card
+   edge; no overflow at 390. Course page not changed: its rows sit under group headings in their own band, not a course
+   header.
+
+Verified with Playwright and real Spring 2027 data at 390x844, 1280x800, 1920x1080. `npm test` 143 pass, build ok,
+`npm run test:a11y` 35 pass.
