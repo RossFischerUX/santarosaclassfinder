@@ -5,6 +5,10 @@ current SRJC student. The product spec is exported to `docs/spec.md` (the live c
 "SRJC class search: product spec"). Treat it as the source of truth for goals, scope and decisions,
 especially "Design rules after review (v2)", "Edge cases from the real data" and "Build plan".
 
+Designs are in `design/` (see `design/README.md`): `tokens.json` is the only source for colors, type,
+spacing and radius, and `design/screens/` has each v2 screen as a PNG and a static HTML mockup. Match
+them; check your UI against the PNGs before calling a task done.
+
 ## Current state
 
 - `scripts/` is the data pipeline: Banner Self-Service public class search -> `data/<term>.json`.
