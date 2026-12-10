@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { TermDataProvider } from './data/TermData.jsx';
 import { AnnouncerProvider } from './components/Announcer.jsx';
 import { ShortlistProvider } from './data/Shortlist.jsx';
+import { DesktopProvider } from './data/Desktop.jsx';
 import App from './App.jsx';
 import './styles/app.css';
 
@@ -13,7 +14,9 @@ createRoot(document.getElementById('root')).render(
       <AnnouncerProvider>
         <TermDataProvider>
           <ShortlistProvider>
-            <App />
+            <DesktopProvider>
+              <App />
+            </DesktopProvider>
           </ShortlistProvider>
         </TermDataProvider>
       </AnnouncerProvider>

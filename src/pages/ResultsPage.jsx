@@ -31,6 +31,8 @@ import NoResults from '../components/NoResults.jsx';
 import { explainNoMatches, explainNoResults } from '../lib/noResults.js';
 import { useAnnounce } from '../components/Announcer.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
+import { useDesktop } from '../data/Desktop.jsx';
+import FilterPanel from '../components/desktop/FilterPanel.jsx';
 
 const TYPING_ANNOUNCE_DELAY = 800; // after typing stops (design/README.md)
 const FILTER_ANNOUNCE_DELAY = 500; // after the last filter change
@@ -105,6 +107,9 @@ export default function ResultsPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const filtersButton = useRef(null);
   const band = useRef(null);
+  const { desktop } = useDesktop();
+  // A no-results suggestion hovered or focused: the panel outlines the filter it changes.
+  const [suggest, setSuggest] = useState(null);
   useDocumentTitle(null);
 
   // The index is only needed once someone searches. Build it in idle time after the list shows (or
@@ -218,6 +223,34 @@ export default function ResultsPage() {
     focus?.();
   }, [fKey, topicsKey]);
 
+  // Desktop panel: filters apply live. Keep the scroll position if the course at the top of the
+  // view is still listed; otherwise go to the results heading (design/README.md). Focus stays put.
+  const scrollAnchor = useRef(null);
+  const applyLive = (next) => {
+    const bandBottom = band.current?.getBoundingClientRect().bottom ?? 0;
+    const top = [...document.querySelectorAll('.course-card[data-course-id]')].find((el) => el.getBoundingClientRect().bottom > bandBottom + 8);
+    scrollAnchor.current = top ? { id: top.dataset.courseId, y: top.getBoundingClientRect().top } : { id: null };
+    state.setFilters(next);
+  };
+  useLayoutEffect(() => {
+    const anchor = scrollAnchor.current;
+    scrollAnchor.current = null;
+    if (!anchor) return;
+    const same = anchor.id && document.querySelector(`.course-card[data-course-id="${CSS.escape(anchor.id)}"]`);
+    if (same) {
+      window.scrollBy(0, same.getBoundingClientRect().top - anchor.y);
+      return;
+    }
+    const heading = document.getElementById('results');
+    const bandBottom = band.current?.getBoundingClientRect().bottom ?? 0;
+    if (heading && heading.getBoundingClientRect().top < bandBottom) heading.scrollIntoView({ block: 'start' });
+  }, [fKey]);
+
+  // The suggestion outline goes when the no-results state does.
+  useEffect(() => {
+    if (!nothingShown) setSuggest(null);
+  }, [nothingShown]);
+
   const clearAll = () => setFilters(DEFAULT_FILTERS, focusResults);
   // A no-results suggestion: one change, then focus on the results heading (design/README.md).
   const applyFix = (fix) => {
@@ -261,7 +294,7 @@ export default function ResultsPage() {
         {termName ? (searching ? t.results.searchHeading(termName) : t.results.heading(termName)) : t.siteName}
       </h1>
       <div className="search-band" ref={band}>
-        <SearchBox topics={state.topics} draft={state.draft} onChange={state.updateSearch} after={filtersButtonEl} />
+        <SearchBox topics={state.topics} draft={state.draft} onChange={state.updateSearch} after={desktop ? null : filtersButtonEl} />
         <AppliedFilters chips={chips} filters={filters} onChange={setFilters} onClearAll={clearAll} />
       </div>
       {status === 'loading' && <LoadingState termName={termName} />}
@@ -277,6 +310,7 @@ export default function ResultsPage() {
               onFix={applyFix}
               onClearAll={clearAll}
               onClearSearch={clearSearch}
+              onPreview={desktop ? setSuggest : undefined}
             />
           ) : (
             <>
@@ -302,7 +336,18 @@ export default function ResultsPage() {
           )}
         </>
       )}
-      {sheetOpen && results && (
+      {desktop && results && options && (
+        <FilterPanel
+          filters={filters}
+          hits={results.main}
+          options={options}
+          onChange={applyLive}
+          total={filtered?.totals.sections ?? 0}
+          chipsCount={chips.length}
+          highlight={nothingShown ? suggest : null}
+        />
+      )}
+      {sheetOpen && !desktop && results && (
         <FilterSheet
           initial={filters}
           hits={results.main}

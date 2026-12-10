@@ -3,6 +3,7 @@ import { formatSectionDates, sectionDetailLine, sectionHeadline, sectionTags, se
 import { useId } from 'react';
 import { useConflictLine, useShortlist } from '../data/Shortlist.jsx';
 import { saveGroup } from '../lib/shortlist.js';
+import { usePreviewApi } from '../data/Desktop.jsx';
 import CopyCrn from './CopyCrn.jsx';
 import SaveHeart from './SaveHeart.jsx';
 
@@ -16,6 +17,12 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
   const conflictId = useId();
   const conflict = useConflictLine(section);
   const { isSaved } = useShortlist();
+  // Desktop with a mouse: hovering the row (after a short delay) or focusing its heart (at once)
+  // previews it on the rail's week. Off on touch screens and when the rail is closed.
+  const preview = usePreviewApi();
+  const hover = preview?.enabled
+    ? { onMouseEnter: () => preview.hover(course, section), onMouseLeave: preview.unhover }
+    : null;
   const group = saveGroup(course.sections, section);
   const { lines, moreTimes } = sectionHeadline(section, full ? { maxTimed: Infinity, maxOneDayDates: Infinity } : { maxTimed });
   const seats = seatStatus(section);
@@ -23,7 +30,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
   const tags = sectionTags(section);
 
   return (
-    <li className="section-row" ref={rowRef} tabIndex={focusable ? -1 : undefined}>
+    <li className={`section-row${hover ? ' can-preview' : ''}`} ref={rowRef} tabIndex={focusable ? -1 : undefined} {...hover}>
       <div className="section-row__body">
         {full && section.title && <p className="section-row__topic">{t.course.sectionTopic(section.title)}</p>}
         <p className="section-row__when">
@@ -66,7 +73,12 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
           <CopyCrn crn={section.crn} code={code} />
         </div>
       </div>
-      <SaveHeart course={course} section={section} describedBy={conflict ? conflictId : undefined} />
+      <SaveHeart
+        course={course}
+        section={section}
+        describedBy={conflict ? conflictId : undefined}
+        onFocus={preview?.enabled ? () => preview.show(course, section) : undefined}
+      />
     </li>
   );
 }

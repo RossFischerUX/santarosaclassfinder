@@ -162,8 +162,12 @@ export default function ShortlistPage() {
     </p>
   );
 
+  // Desktop: the checklist sits beside the week and list (desktop-shortlist); phones: below them.
+  const split = !waiting && !empty;
+
   return (
-    <div className="sl-page">
+    <div className={`sl-page${split ? ' sl-page--split' : ''}`}>
+      <div className="sl-page__main">
       <div className="sl-page__head">
         <h1 className="sl-page__title" ref={headingRef} tabIndex={-1}>{shared ? t.shortlist.sharedTitle : t.shortlist.title}</h1>
         {!empty && !waiting && (
@@ -293,19 +297,23 @@ export default function ShortlistPage() {
                 </ul>
               </section>
 
-              <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} />
-
-              <div className="sl-share">
-                <ShareButton
-                  url={`${window.location.origin}/shortlist${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
-                  termName={termName}
-                />
-                {!shared && <p className="sl-share__note">{t.shortlist.savedHere(termName)}</p>}
-                <p className="sl-share__note">{t.shortlist.notRegistered}</p>
-              </div>
             </>
           )}
         </>
+      )}
+      </div>
+      {split && (
+        <div className="sl-page__aside">
+          <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} />
+          <div className="sl-share">
+            <ShareButton
+              url={`${window.location.origin}/shortlist${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
+              termName={termName}
+            />
+            {!shared && <p className="sl-share__note">{t.shortlist.savedHere(termName)}</p>}
+            <p className="sl-share__note">{t.shortlist.notRegistered}</p>
+          </div>
+        </div>
       )}
     </div>
   );

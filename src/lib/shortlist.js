@@ -398,3 +398,26 @@ export function weekRows(frame, blocks, { foldAfter = 3 } = {}) {
   };
   return { rows, height: at, y };
 }
+
+// The narrow rail's week (design/README.md "Rules from the desktop review"): blocks that really
+// clash are drawn as one amber block naming every subject in it ("ENGL MATH"), from the earliest
+// start to the latest end; other blocks keep their own lanes. blocks: one day's weekBlocks.
+// -> [{ codes, crns, start, end, conflict, lane, lanes }]
+export function layoutDayCompact(blocks) {
+  const subject = (code) => code.split(' ')[0];
+  const clashing = blocks.filter((b) => b.conflict);
+  const merged = [];
+  // Group clashing blocks that overlap in time of day into one.
+  for (const b of [...clashing].sort((x, y) => x.start - y.start)) {
+    const last = merged[merged.length - 1];
+    if (last && b.start < last.end) {
+      last.end = Math.max(last.end, b.end);
+      if (!last.codes.includes(subject(b.code))) last.codes.push(subject(b.code));
+      if (!last.crns.includes(b.crn)) last.crns.push(b.crn);
+    } else {
+      merged.push({ codes: [subject(b.code)], crns: [b.crn], start: b.start, end: b.end, conflict: true });
+    }
+  }
+  const plain = blocks.filter((b) => !b.conflict).map((b) => ({ codes: [subject(b.code)], crns: [b.crn], start: b.start, end: b.end, conflict: false }));
+  return layoutDay([...merged, ...plain]);
+}

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import { t } from '../strings/index.js';
 import {
   DAYS,
@@ -19,6 +19,17 @@ import { ChevronDownIcon } from './Icons.jsx';
 // filterCounts(). Used by the phone sheet (applies on "Show N") and later by the desktop panel
 // (applies live, build task 8). Checkboxes only: nothing here applies anything by itself.
 
+// The no-results suggestion being hovered or focused ({ group, option }, src/lib/noResults.js):
+// the desktop panel draws a dashed outline and a "Suggested change" label on that control.
+const HighlightContext = createContext(null);
+const useSuggested = (group, option) => {
+  const h = useContext(HighlightContext);
+  return !!h && h.group === group && (option === undefined || h.option === option);
+};
+function SuggestedLabel({ on }) {
+  return on ? <span className="suggest-label" aria-hidden="true">{t.panels.suggested}</span> : null;
+}
+
 const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
 // "+66" / "9" on screen; "adds 66 sections" / "9 sections" for screen readers.
@@ -36,10 +47,12 @@ function OptionCount({ count }) {
 // A checked option can always be unchecked.
 const isDead = (checked, count) => !checked && countValue(count).value === 0;
 
-function CheckRow({ checked, onToggle, label, hint, count, sub }) {
+function CheckRow({ checked, onToggle, label, hint, count, sub, target }) {
   const dead = isDead(checked, count);
+  const suggested = useSuggested(target?.[0], target?.[1]) && !!target;
   return (
-    <label className={`check-row${dead ? ' is-dead' : ''}`}>
+    <label className={`check-row${dead ? ' is-dead' : ''}${suggested ? ' is-suggested' : ''}`}>
+      <SuggestedLabel on={suggested} />
       <input
         type="checkbox"
         checked={checked}
@@ -56,13 +69,15 @@ function CheckRow({ checked, onToggle, label, hint, count, sub }) {
   );
 }
 
-function Tile({ checked, onToggle, label, srLabel, hint, count, size }) {
+function Tile({ checked, onToggle, label, srLabel, hint, count, size, target }) {
   const dead = isDead(checked, count);
+  const suggested = useSuggested(target?.[0], target?.[1]) && !!target;
   const { value, adds } = countValue(count);
   // Picked tiles show no "+N"; the plain number is how many of the results meet then.
   const shown = adds ? t.filters.add(value) : t.filters.number(value);
   return (
-    <label className={`tile tile--${size}${checked ? ' is-on' : ''}${dead ? ' is-dead' : ''}`}>
+    <label className={`tile tile--${size}${checked ? ' is-on' : ''}${dead ? ' is-dead' : ''}${suggested ? ' is-suggested' : ''}`}>
+      <SuggestedLabel on={suggested} />
       <input type="checkbox" checked={checked} aria-disabled={dead || undefined} onChange={() => !dead && onToggle()} />
       <span className="tile__label">
         {srLabel ? (
@@ -85,11 +100,15 @@ function Tile({ checked, onToggle, label, srLabel, hint, count, size }) {
 
 // A group whose heading is a disclosure button (<h3><button aria-expanded aria-controls>). When
 // collapsed, the summary line says what is selected.
-export function FilterGroup({ heading, summary, selected, defaultOpen = false, children }) {
+export function FilterGroup({ heading, summary, selected, defaultOpen = false, group, children }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
+  const h = useContext(HighlightContext);
+  // Outline the whole group when the suggestion changes the whole group, or its option is hidden.
+  const suggested = !!h && !!group && h.group === group && (h.option == null || !open);
   return (
-    <section className="filter-group">
+    <section className={`filter-group${suggested ? ' is-suggested' : ''}`}>
+      <SuggestedLabel on={suggested} />
       <h3 className="filter-group__heading">
         <button
           type="button"
@@ -150,14 +169,17 @@ function RangePicker({ range, onChange }) {
 
 export function DayTimeGroup({ filters, counts, onChange }) {
   const w = t.filters.dayTime;
+  const daysSuggested = useSuggested('daytime', 'days');
+  const rangeSuggested = useSuggested('daytime', 'range');
   const summary = [
     filters.days.length ? t.filters.chips.days(DAYS.filter((d) => filters.days.includes(d)).map((d) => t.format.days[d])) : null,
     filters.range ? rangeLabel(filters.range) : filters.times.map((k) => t.filters.chips.times[k]).join(', ') || null,
   ].filter(Boolean);
   return (
-    <FilterGroup heading={w.heading} defaultOpen summary={summary.length ? summary.join(t.format.sep) : w.any} selected={summary.length > 0}>
+    <FilterGroup heading={w.heading} group="daytime" defaultOpen summary={summary.length ? summary.join(t.format.sep) : w.any} selected={summary.length > 0}>
       <p className="filter-group__intro">{w.intro}</p>
-      <fieldset className="tile-set">
+      <fieldset className={`tile-set${daysSuggested ? ' is-suggested' : ''}`}>
+        <SuggestedLabel on={daysSuggested} />
         <legend>{w.days}</legend>
         <div className="tile-grid tile-grid--days">
           {DAYS.map((d) => (
@@ -177,7 +199,10 @@ export function DayTimeGroup({ filters, counts, onChange }) {
         <legend>{w.times}</legend>
         {filters.range ? (
           <>
-            <RangePicker range={filters.range} onChange={(range) => onChange({ ...filters, range })} />
+            <div className={rangeSuggested ? 'is-suggested' : undefined}>
+              <SuggestedLabel on={rangeSuggested} />
+              <RangePicker range={filters.range} onChange={(range) => onChange({ ...filters, range })} />
+            </div>
             <p className="filter-group__note">{w.rangeCount(counts.range?.n ?? 0)}</p>
           </>
         ) : (
@@ -191,6 +216,7 @@ export function DayTimeGroup({ filters, counts, onChange }) {
                 label={w.tiles[k].label}
                 hint={w.tiles[k].hint}
                 count={counts.times[k]}
+                target={['daytime', k]}
               />
             ))}
           </div>
@@ -219,6 +245,7 @@ export function OpenSeatsRow({ filters, counts, onChange }) {
         label={w.label}
         sub={filters.open ? w.hides(counts.hidesFull) : w.wouldHide(counts.hidesFull)}
         count={counts.open}
+        target={['open', 'open']}
       />
     </div>
   );
@@ -228,7 +255,7 @@ export function FormatGroup({ filters, counts, onChange }) {
   const all = filters.formats.length === FORMATS.length;
   const names = FORMATS.filter((k) => filters.formats.includes(k)).map((k) => t.filters.formats[k].label);
   return (
-    <FilterGroup heading={t.filters.formatHeading} defaultOpen summary={all ? t.filters.allFormats : names.join(', ') || t.filters.chips.formats([])} selected={!all}>
+    <FilterGroup heading={t.filters.formatHeading} group="formats" defaultOpen summary={all ? t.filters.allFormats : names.join(', ') || t.filters.chips.formats([])} selected={!all}>
       {FORMATS.map((k) => (
         <CheckRow
           key={k}
@@ -237,6 +264,7 @@ export function FormatGroup({ filters, counts, onChange }) {
           label={t.filters.formats[k].label}
           hint={t.filters.formats[k].hint}
           count={counts.formats[k]}
+          target={['formats', k]}
         />
       ))}
     </FilterGroup>
@@ -259,6 +287,7 @@ export function GeGroup({ filters, counts, options, onChange, total }) {
   return (
     <FilterGroup
       heading={t.filters.geHeading}
+      group="ge"
       summary={orSummary(filters.ge, counts.ge, (k) => geLabel(k), total)}
       selected={filters.ge.length > 0}
     >
@@ -272,6 +301,7 @@ export function GeGroup({ filters, counts, options, onChange, total }) {
               onToggle={() => onChange({ ...filters, ge: toggle(filters.ge, k) })}
               label={geLabel(k)}
               count={counts.ge[k] ?? { n: 0 }}
+              target={['ge', k]}
             />
           ))}
         </fieldset>
@@ -283,7 +313,7 @@ export function GeGroup({ filters, counts, options, onChange, total }) {
 export function CampusGroup({ filters, counts, options, onChange, total }) {
   const labelOf = (k) => campusLabel(k, options);
   return (
-    <FilterGroup heading={t.filters.campusHeading} summary={orSummary(filters.campuses, counts.campuses, labelOf, total)} selected={filters.campuses.length > 0}>
+    <FilterGroup heading={t.filters.campusHeading} group="campuses" summary={orSummary(filters.campuses, counts.campuses, labelOf, total)} selected={filters.campuses.length > 0}>
       {options.campuses.map((c) => (
         <CheckRow
           key={c.key}
@@ -291,6 +321,7 @@ export function CampusGroup({ filters, counts, options, onChange, total }) {
           onToggle={() => onChange({ ...filters, campuses: toggle(filters.campuses, c.key) })}
           label={labelOf(c.key)}
           count={counts.campuses[c.key] ?? { n: 0 }}
+          target={['campuses', c.key]}
         />
       ))}
     </FilterGroup>
@@ -302,6 +333,7 @@ export function UnitsGroup({ filters, counts, onChange, total }) {
   return (
     <FilterGroup
       heading={t.filters.unitsHeading}
+      group="units"
       summary={orSummary(filters.units, counts.units, labelOf, total, filters.units.length ? unitsLabel(filters.units) : null)}
       selected={filters.units.length > 0}
     >
@@ -326,18 +358,20 @@ export function MoreGroup({ filters, counts, onChange }) {
     !filters.noncredit && t.filters.chips.noNoncredit,
   ].filter(Boolean);
   return (
-    <FilterGroup heading={t.filters.moreHeading} defaultOpen summary={on.join(', ') || null} selected={on.length > 0}>
+    <FilterGroup heading={t.filters.moreHeading} group="more" defaultOpen summary={on.join(', ') || null} selected={on.length > 0}>
       <CheckRow
         checked={filters.zeroCost}
         onToggle={() => onChange({ ...filters, zeroCost: !filters.zeroCost })}
         label={t.filters.zeroCost}
         count={counts.zeroCost}
+        target={['more', 'zeroCost']}
       />
       <CheckRow
         checked={filters.spanish}
         onToggle={() => onChange({ ...filters, spanish: !filters.spanish })}
         label={t.filters.spanish}
         count={counts.spanish}
+        target={['more', 'spanish']}
       />
       <CheckRow
         checked={filters.noncredit}
@@ -345,14 +379,17 @@ export function MoreGroup({ filters, counts, onChange }) {
         label={t.filters.noncredit.label}
         hint={t.filters.noncredit.hint}
         count={counts.noncredit}
+        target={['more', 'noncredit']}
       />
     </FilterGroup>
   );
 }
 
 // All groups, in order. `total` = sections in the results (for "Selected: … · 131").
-export default function FilterGroups(props) {
+// highlight: the no-results suggestion to outline ({ group, option }), desktop panel only.
+export default function FilterGroups({ highlight = null, ...props }) {
   return (
+    <HighlightContext.Provider value={highlight}>
     <div className="filter-groups">
       <DayTimeGroup {...props} />
       <OpenSeatsRow {...props} />
@@ -362,5 +399,6 @@ export default function FilterGroups(props) {
       <UnitsGroup {...props} />
       <MoreGroup {...props} />
     </div>
+    </HighlightContext.Provider>
   );
 }

@@ -8,7 +8,7 @@
   --mockup-on-ink-muted: #C9D3E3;   /* header subtitle, term border, footer text */
   --mockup-radius-control-sm: 10px; /* term picker */
   --mockup-content-max: 680px;      /* phone layout column, centered (tablet-results) */
-  --mockup-content-max-desktop: 760px; /* results column at 900px+ until task 8 adds the panels (desktop-collapsed) */
+  --mockup-content-max-desktop: 760px; /* results column at 900px+, at most (desktop-collapsed) */
   --mockup-card-title-size: 17px;   /* course code and title on cards (title token is 20/26 600) */
   --mockup-card-title-line: 22px;
   --mockup-row-heading-size: 15px;  /* section row days and time (heading token is 16/22 600) */
@@ -26,7 +26,7 @@
   --mockup-detail-title-line: 32px;
   --mockup-detail-label-col: 112px; /* "Prerequisites" / "Recommended" label column (detail.html) */
   --mockup-detail-info-col: 360px;  /* course info column beside the sections at 900px+ (desktop-detail) */
-  --mockup-content-max-detail: 1000px; /* both detail columns at 900px+, until task 8 adds the rail */
+  --mockup-content-max-detail: 1000px; /* both detail columns at 900px+ with the rail collapsed */
   --mockup-week-hour: 3.5rem;       /* one hour of the shortlist week grid (shortlist.html) */
   --mockup-week-label-col: 44px;    /* hour labels column of the week grid */
   --mockup-week-text: 0.6875rem;    /* hour labels and block text (11px) */
@@ -39,6 +39,21 @@
   --mockup-noresults-title-size: 22px; /* "No sections match all of these" (noresults.html) */
   --mockup-noresults-title-line: 28px;
   --mockup-fix-min-height: 64px;    /* one-change suggestion buttons (noresults.html) */
+  /* Desktop layout (task 8; desktop-*.html) */
+  --mockup-desk-max: 1232px;        /* widest content: 1280 window minus 24px page padding each side */
+  --mockup-desk-gap: 40px;          /* between the panels and the results (the edge tab sits in it) */
+  --mockup-desk-middle-min: 480px;  /* results column never narrower, 900–1279px */
+  --mockup-filter-panel: 280px;     /* filter panel width */
+  --mockup-rail: 320px;             /* shortlist rail width */
+  --mockup-tab-width: 32px;         /* edge tab of each panel */
+  --mockup-tab-shadow: 0 2px 6px rgb(8 31 64 / 0.08);
+  --mockup-panel-title-size: 18px;  /* "Filters", "Your shortlist" in the panels */
+  --mockup-rail-hour: 40px;         /* one hour of the rail's week */
+  --mockup-rail-hour-short: 28px;   /* when the rail's week covers more than 6 hours (desktop-railstates) */
+  --mockup-rail-list-min: 150px;    /* the rail's list keeps about three rows before the rail itself scrolls */
+  --mockup-rail-fade: rgb(255 255 255 / 0); /* top of the fade over a scrolling rail list */
+  --mockup-preview-fill: rgb(255 255 255 / 0.7); /* hover preview block on the rail's week */
+  --mockup-checklist-col: 420px;    /* registration checklist beside the shortlist (desktop-shortlist) */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1003,28 +1018,21 @@ html.has-sheet { overflow: hidden; }
   .course-page__stale { padding: 0; }
   .course-page--plain { padding: 0; }
 }
+/* Course info and sections side by side once the page's own column is wide enough (it narrows when
+   the shortlist rail is open), so a container query rather than a media query. */
 @media (min-width: 900px) {
-  .page__main--course, .back-bar { max-width: calc(var(--mockup-content-max-detail) + 2 * var(--space-4)); }
-  .back-bar { padding-inline: var(--space-3); }
+  .page__main--course { container-type: inline-size; }
+  .course-sections__head { padding-top: 0; }
+}
+@container (min-width: 760px) {
   .course-page:not(.course-page--plain) {
     display: grid;
     grid-template-columns: var(--mockup-detail-info-col) minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--mockup-desk-gap);
     align-items: start;
   }
-  .course-sections__head { padding-top: 0; }
 }
 
-/* Under 900px: phone layout, column held to 680px and centered (tablet-results).
-   900px and up: desktop layout. Build task 8 adds the filter panel and shortlist rail; until then
-   the results column is centered at up to 760px (desktop-collapsed). */
-@media (min-width: 900px) {
-  .site-header { padding-inline: var(--space-6); }
-  .page__main { max-width: calc(var(--mockup-content-max-desktop) + 2 * var(--space-4)); }
-  .site-footer { padding-inline: var(--space-6); }
-  .site-footer > * { max-width: calc(var(--mockup-content-max-desktop) + 2 * var(--space-4)); }
-  .site-footer__links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* ---------- Shortlist: hearts, conflict lines, save confirmation (task 6) ---------- */
 .heart-button.is-saved { color: var(--color-accent); }
@@ -1091,6 +1099,7 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 
 /* ---------- Shortlist page ---------- */
 .sl-page { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-1); }
+.sl-page__main, .sl-page__aside { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .sl-page p { margin: 0; }
 .sl-page__title {
   margin: 0;
@@ -1361,4 +1370,282 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The header heart is a button on desktop pages with the rail (it opens the rail). */
+button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; }
+
+/* ---------- Desktop layout (task 8) ----------
+   Under 900px: phone layout, column held to 680px and centered (tablet-results).
+   900px and up: [filter panel 280] [results] [shortlist rail 320] (desktop-results). Each panel
+   collapses to its edge tab; with both collapsed the results are centered at up to 760px
+   (desktop-collapsed). 900–1279px: one panel open at a time, so the middle never drops below 480px. */
+.desk { flex: 1; display: flex; flex-direction: column; width: 100%; }
+.back-bar--desktop-only { display: none; }
+
+@media (min-width: 900px) {
+  .site-header { padding-inline: var(--space-6); }
+  .site-footer { padding-inline: var(--space-6); }
+  .site-footer > * { max-width: var(--mockup-desk-max); }
+  .site-footer__links { grid-template-columns: repeat(6, auto); justify-content: start; column-gap: var(--space-4); }
+
+  .back-bar { max-width: none; padding: var(--space-3) var(--space-6) 0; }
+  .back-bar--desktop-only { display: block; }
+  .back-bar + .desk { padding-top: var(--space-1); }
+
+  .desk {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--mockup-desk-gap);
+    padding: 20px var(--space-6) var(--space-8);
+  }
+  .desk__slot { display: contents; }
+  .desk > .page__main {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: var(--mockup-content-max-desktop);
+    margin: 0 auto;
+    padding: 0;
+  }
+  .desk.has-filters > .page__main, .desk.has-rail > .page__main { min-width: var(--mockup-desk-middle-min); }
+  .desk > .page__main--course { max-width: var(--mockup-content-max-detail); }
+  .desk > .page__main--shortlist { max-width: var(--mockup-desk-max); }
+
+  /* The search band sits flush with the panels' tops and stays under the window's top edge. */
+  .desk .search-band { margin: -20px 0 0; padding: 20px 0 var(--space-3); border-bottom: 0; }
+
+  /* ---- Side panels ---- */
+  .side {
+    position: sticky;
+    top: var(--space-4);
+    z-index: 2;
+    flex: none;
+    align-self: flex-start;
+    transition: width 200ms ease-out, margin 200ms ease-out;
+  }
+  .side--filters { width: var(--mockup-filter-panel); }
+  .side--rail { width: var(--mockup-rail); }
+  /* Collapsed: no width, pulled into the page padding so the tab sits at the window edge. */
+  .side--filters.is-collapsed { width: 0; margin-left: calc(-1 * var(--space-6)); }
+  .side--rail.is-collapsed { width: 0; margin-right: calc(-1 * var(--space-6)); }
+  .side__clip { overflow: hidden; border-radius: var(--radius-md); }
+  .side--rail .side__clip { display: flex; justify-content: flex-end; }
+  .side__panel {
+    /* Positioned, so visually hidden text inside scrolls and clips with the panel. */
+    position: relative;
+    flex: none;
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    transition: opacity 120ms ease-out;
+  }
+  .side--filters .side__panel { width: var(--mockup-filter-panel); }
+  .side--rail .side__panel { width: var(--mockup-rail); }
+  /* Hidden (and out of the tab order) once the slide has finished. */
+  .side.is-collapsed .side__panel { opacity: 0; visibility: hidden; transition: opacity 120ms ease-out, visibility 0s linear 200ms; }
+  .side__head {
+    padding: 14px var(--space-4) 10px;
+    border-bottom: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .side__title { margin: 0; font-size: var(--mockup-panel-title-size); line-height: 24px; font-weight: 800; }
+  .side__help { margin: 0; font-size: var(--text-label-size); line-height: var(--text-label-line); color: var(--color-ink-muted); }
+
+  /* ---- Edge tabs ---- */
+  .edge-tab {
+    position: absolute;
+    top: 20px;
+    width: var(--mockup-tab-width);
+    min-height: 72px;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--mockup-tab-shadow);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .edge-tab--filters { right: calc(-1 * var(--mockup-tab-width)); border-left: 0; border-radius: 0 var(--mockup-radius-control-sm) var(--mockup-radius-control-sm) 0; }
+  .edge-tab--rail { left: calc(-1 * var(--mockup-tab-width)); border-right: 0; border-radius: var(--mockup-radius-control-sm) 0 0 var(--mockup-radius-control-sm); }
+  .edge-tab__arrow { display: flex; color: var(--color-accent); transition: transform 150ms ease-out; }
+  .edge-tab:hover .edge-tab__arrow.points-left { transform: translateX(-2px); }
+  .edge-tab:hover .edge-tab__arrow.points-right { transform: translateX(2px); }
+  .edge-tab__count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface-raised);
+    color: var(--color-accent-ink);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .edge-tab__count--filled { background: var(--color-accent); color: var(--color-on-accent); }
+  .edge-tab--rail svg[fill="currentColor"], .edge-tab--rail > svg { color: var(--color-accent); }
+  .edge-tab__warn { font-size: var(--text-label-size); line-height: var(--text-label-size); font-weight: 800; color: var(--color-waitlist); }
+  .edge-tab__tip {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-ink);
+    color: var(--color-on-accent);
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-line);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 100ms ease-out;
+  }
+  .edge-tab--filters .edge-tab__tip { left: calc(100% + var(--space-2)); }
+  .edge-tab--rail .edge-tab__tip { right: calc(100% + var(--space-2)); }
+  .edge-tab:hover .edge-tab__tip, .edge-tab:focus-visible .edge-tab__tip { opacity: 1; visibility: visible; }
+  .edge-tab.tip-hidden .edge-tab__tip { visibility: hidden; }
+  .edge-tab.is-pulsing { animation: tab-pulse 600ms ease-out 1; }
+
+  /* ---- Filter panel ---- */
+  .filter-panel .tile-grid--days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filter-panel .tile-grid--times { grid-template-columns: 1fr; gap: var(--space-1); }
+  .filter-panel .filter-group:last-child { border-bottom: 0; }
+
+  /* ---- Shortlist rail ---- */
+  .rail { display: flex; flex-direction: column; }
+  .rail .side__head { flex: none; }
+  .rail__title-link { color: var(--color-ink); text-underline-offset: 3px; border-radius: var(--radius-sm); }
+  .rail__title-link:hover { color: var(--color-accent-ink); }
+  .rail__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: var(--space-3) 14px 14px; }
+  .rail__body > * { flex: none; }
+  .rail__notice, .rail .sl-notice, .rail .stale-banner { margin: 0; padding: 10px var(--space-3); border-radius: var(--mockup-radius-control-sm); font-size: var(--text-label-size); line-height: var(--text-label-line); }
+  .rail__notice { background: var(--color-waitlist-soft); }
+  .rail__notice strong { color: var(--color-waitlist); }
+  .rail .stale-banner__body, .rail .stale-banner__title { font-size: var(--text-label-size); line-height: var(--text-label-line); }
+  .rail .week { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 10px; }
+  .week--compact { --mockup-week-label-col: 40px; }
+  .week--compact .week__head { font-size: 12px; margin-bottom: var(--space-1); }
+  .week--compact .week__body { border-bottom: 1px solid var(--color-line); }
+  .week--compact .week__block { padding: 3px 2px 3px 3px; line-height: 14px; }
+  .week--compact.week--weekend .week__block { padding-inline: 2px; font-size: 10px; line-height: 12px; letter-spacing: -0.02em; }
+  .week__note { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
+  .rail__preview {
+    margin: 0;
+    padding: var(--space-2) 10px;
+    border-radius: var(--space-2);
+    border: 2px dashed var(--color-ink);
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-line);
+    animation: fade-in 100ms ease-out;
+  }
+  .rail__list-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto !important; }
+  .rail__list-wrap.is-long { min-height: var(--mockup-rail-list-min); }
+  .rail__list { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 2px 0 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+  .rail__fade { position: absolute; left: 0; right: var(--space-3); bottom: 0; height: 28px; background: linear-gradient(var(--mockup-rail-fade), var(--color-surface-raised)); pointer-events: none; }
+  .rail__more { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-ink-muted); }
+  .rail__open { min-height: 44px; font-size: var(--mockup-count-size); }
+  .rail__note { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
+  .rail__undo { margin: 0; }
+  .rail__empty { padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; color: var(--color-accent); }
+  .rail__empty-title { margin: 0; font-size: var(--text-heading-size); line-height: var(--text-heading-line); font-weight: 800; color: var(--color-ink); }
+  .rail__empty-body { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
+  /* [code][CRN][♥] / [times, full width][♥] / [overlap, changes] */
+  .rail-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 2px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .rail-row:last-child { border-bottom: 0; }
+  .rail-row__body { display: contents; }
+  .rail-row__body > * { grid-column: 1 / 3; }
+  .rail-row__code { grid-row: 1; grid-column: 1 !important; margin: 0; font-size: var(--text-small-size); line-height: 18px; font-weight: 800; }
+  .rail-row .crn-button { grid-row: 1; grid-column: 2; }
+  .rail-row__remove, .rail-row__remove-text { grid-row: 1 / span 2; grid-column: 3; }
+  .rail-row__code a { color: var(--color-ink); text-decoration: none; border-radius: var(--radius-sm); }
+  .rail-row__code a:hover { text-decoration: underline; }
+  .rail-row__when { margin: 0; display: flex; flex-direction: column; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
+  .rail-row__conflict, .rail-row__change { margin: 0; font-size: 12px; line-height: 16px; font-weight: 800; color: var(--color-waitlist); }
+  .rail-row.is-cancelled .rail-row__code a, .rail-row.is-cancelled .rail-row__when { text-decoration: line-through; }
+  .rail-row .crn-button { margin-left: 0; padding-inline: 6px; }
+  .rail-row__remove { width: 36px; }
+  .rail-row__remove-text { min-height: 44px; }
+  .rail-row.is-cancelled .rail-row__body > * { grid-column: 1 / 3; }
+
+  /* The save confirmation beside the collapsed rail's tab, never over the results column. */
+  .save-confirmation--rail { left: auto; right: calc(var(--mockup-tab-width) + var(--space-4)); bottom: var(--space-4); width: var(--mockup-rail); max-width: none; margin: 0; }
+
+  /* Results rows that preview on the rail when hovered or when their heart has focus. */
+  .section-row.can-preview:hover, .section-row.can-preview:has(.heart-button:focus-visible) {
+    background: var(--color-accent-soft);
+    box-shadow: inset 4px 0 0 var(--color-accent);
+  }
+
+  /* ---- Shortlist page (desktop-shortlist): list and week on the left, checklist beside it ---- */
+  .sl-page--split { display: grid; grid-template-columns: minmax(0, 1fr) var(--mockup-checklist-col); column-gap: var(--space-6); align-items: start; }
+  .sl-page__main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .sl-page--split .sl-page__aside {
+    position: sticky;
+    top: var(--space-4);
+    padding: var(--space-4) 18px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+  .sl-row__body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--space-4); grid-auto-flow: row dense; align-content: start; }
+  .sl-row__title, .sl-row__detail, .sl-row__note, .sl-row__dates { grid-column: 1; }
+  .sl-row__when, .sl-row__conflict, .sl-row__change { grid-column: 2; }
+}
+
+@keyframes tab-pulse {
+  0% { box-shadow: 0 0 0 0 var(--color-accent); }
+  40% { box-shadow: 0 0 0 6px var(--color-accent-soft); }
+  100% { box-shadow: var(--mockup-tab-shadow); }
+}
+
+/* No-results suggestion: the filter it would change, outlined while the suggestion is hovered or
+   focused (desktop-noresults). */
+.is-suggested { position: relative; outline: 2px dashed var(--color-waitlist); outline-offset: 3px; }
+.filter-group.is-suggested { outline-offset: -4px; }
+.suggest-label {
+  position: absolute;
+  top: -11px;
+  right: var(--space-2);
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--color-waitlist);
+  color: var(--color-on-accent);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.filter-group.is-suggested > .suggest-label { top: 2px; }
+.week__block--preview {
+  z-index: 1;
+  background: var(--mockup-preview-fill) !important;
+  border: 2px dashed var(--color-ink) !important;
+  color: var(--color-ink) !important;
+  animation: fade-in 100ms ease-out;
+}
+.week__body { transition: height 150ms ease-out; }
+
+/* Short windows: the panels stop being sticky and grow with the page. */
+@media (min-width: 900px) and (max-height: 600px) {
+  .side, .sl-page--split .sl-page__aside { position: static; }
+  .side__panel { max-height: none; }
 }

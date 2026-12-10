@@ -5,10 +5,12 @@ import { useTermData } from '../data/TermData.jsx';
 import { useShortlist } from '../data/Shortlist.jsx';
 import { ChevronDownIcon, HeartIcon } from './Icons.jsx';
 import SaveConfirmation from './SaveConfirmation.jsx';
+import { PANEL_IDS, useDesktop } from '../data/Desktop.jsx';
 
 export default function SiteHeader() {
   const { index, termInfo, selectTerm } = useTermData();
   const { count } = useShortlist();
+  const { railPage, openRail } = useDesktop();
   const terms = index?.terms ?? [];
   // The count badge pops when a section is added (none with reduced motion).
   const [pop, setPop] = useState(false);
@@ -17,6 +19,15 @@ export default function SiteHeader() {
     if (count > last.current) setPop(true);
     last.current = count;
   }, [count]);
+
+  const heart = (
+    <>
+      <HeartIcon />
+      <span className={`shortlist-link__badge${pop ? ' is-popping' : ''}`} aria-hidden="true" onAnimationEnd={() => setPop(false)}>
+        {count}
+      </span>
+    </>
+  );
 
   return (
     <header className="site-header">
@@ -38,17 +49,25 @@ export default function SiteHeader() {
             <ChevronDownIcon />
           </label>
         )}
-        <Link to="/shortlist" id="shortlist-link" className="shortlist-link" aria-label={t.header.shortlistLabel(count)}>
-          <HeartIcon />
-          <span
-            className={`shortlist-link__badge${pop ? ' is-popping' : ''}`}
-            aria-hidden="true"
-            onAnimationEnd={() => setPop(false)}
+        {railPage ? (
+          // Desktop pages with the rail: the heart opens the rail, or moves focus to it.
+          <button
+            type="button"
+            id="shortlist-link"
+            className="shortlist-link"
+            aria-label={t.header.shortlistPanelLabel(count)}
+            aria-controls={PANEL_IDS.rail}
+            onClick={openRail}
           >
-            {count}
-          </span>
-        </Link>
-        <SaveConfirmation />
+            {heart}
+          </button>
+        ) : (
+          <Link to="/shortlist" id="shortlist-link" className="shortlist-link" aria-label={t.header.shortlistLabel(count)}>
+            {heart}
+          </Link>
+        )}
+        {/* On desktop pages with the rail, the confirmation sits beside the rail's tab instead. */}
+        {!railPage && <SaveConfirmation />}
       </div>
     </header>
   );

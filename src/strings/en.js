@@ -41,6 +41,48 @@ const en = {
     homeLabel: 'Class Finder, home',
     termLabel: 'Term',
     shortlistLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}`,
+    // Desktop: the heart opens the shortlist rail (or moves focus to it).
+    shortlistPanelLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}, go to panel`,
+  },
+
+  // Desktop side panels (900 px and up): the filter panel and the shortlist rail, and their edge tabs.
+  panels: {
+    hideFilters: 'Hide filters',
+    showFilters: 'Show filters',
+    showFiltersLabel: (on) => (on ? `Show filters, ${n(on)} on` : 'Show filters'),
+    hideShortlist: 'Hide shortlist',
+    showShortlist: 'Show shortlist',
+    showShortlistLabel: (count, conflicts) =>
+      `Show shortlist, ${n(count)} ${plural(count, 'section', 'sections')}${conflicts ? `, ${n(conflicts)} time ${plural(conflicts, 'conflict', 'conflicts')}` : ''}`,
+    filtersLabel: 'Filters',
+    suggested: 'Suggested change',
+  },
+
+  rail: {
+    title: 'Your shortlist',
+    summary: (termName, sections, units) =>
+      [termName, `${n(sections)} ${plural(sections, 'section', 'sections')}`, units].filter(Boolean).join(' · '),
+    conflictStrong: 'Time conflict:',
+    conflictText: (a, b, phrases) => `${a} and ${b} overlap ${phrases.join('; ')}.`,
+    notOnGrid: (codes) =>
+      codes.length === 1
+        ? `${codes[0]} has no set meeting times, so it isn’t on the grid.`
+        : `${listAnd(codes)} have no set meeting times, so they aren’t on the grid.`,
+    oneDayOnly: (codes) =>
+      codes.length === 1
+        ? `${codes[0]} meets only on single dates, so it isn’t on the grid.`
+        : `${listAnd(codes)} meet only on single dates, so they aren’t on the grid.`,
+    overlaps: (codes) => `Overlaps ${listAnd(codes)}`,
+    previewStrong: (code, when) => `Preview: ${code}${when ? `, ${when}` : ''}.`,
+    previewOverlap: (codes) => `Would overlap ${listAnd(codes)}.`,
+    previewNoTimes: 'No set meeting times, so it won’t show on the week.',
+    moreBelow: (count) => `${n(count)} more below ↓`,
+    open: 'Open shortlist and register',
+    savedNote: 'Saved in this browser. Saving doesn’t register you or hold a seat.',
+    emptyTitle: 'Nothing saved yet',
+    emptyBody: 'Save a section with ♡ to see it on your week. Time conflicts show up here as you go.',
+    changed: (count) => `${n(count)} saved ${plural(count, 'section', 'sections')} changed:`,
+    showShortlist: 'Show shortlist',
   },
 
   footer: {

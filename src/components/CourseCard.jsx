@@ -30,7 +30,7 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
   const linkState = { from: `${location.pathname}${location.search}` };
 
   return (
-    <article className="course-card" aria-labelledby={headingId}>
+    <article className="course-card" aria-labelledby={headingId} data-course-id={course.id}>
       <div className="course-card__head">
         <h3 className="course-card__title" id={headingId} ref={headingRef} tabIndex={-1}>
           <Link className="course-card__link" to={coursePath(course, linkSearch)} state={linkState}>

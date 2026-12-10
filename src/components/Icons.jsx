@@ -35,3 +35,21 @@ export function ChevronLeftIcon({ size = 22 }) {
     </svg>
   );
 }
+
+export function ChevronRightIcon({ size = 22 }) {
+  return (
+    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+export function FilterIcon({ size = 18 }) {
+  return (
+    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M4 6h16M7 12h10M10 18h4" />
+    </svg>
+  );
+}

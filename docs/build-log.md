@@ -327,3 +327,74 @@ seats + Cal-GETC 1A without a search is *not* zero (EMLS 10, ENGL C1000), so it 
 - Send feedback: there's no public contact address yet, so the page says feedback is coming soon (no form, no mailto).
   What address or tool should it use? The Accessibility page's "Report a problem" points there too.
 - Should "Search all courses, not just “x”" be offered at all, or only when no filter fix exists?
+
+## Task 8: Desktop layout (2026-12-10)
+
+**Built**
+- `src/lib/panels.js` (+ 4 tests): which side panels are open. Defaults: both open from 1280 px; 900–1279 px the rail starts
+  collapsed and opening one closes the other (if both were left open at a wider window, the one opened last wins). Stored in
+  `localStorage["classfinder.panels"]` (a layout preference, not student data). `layoutDayCompact` in `shortlist.js` (+ 1 test):
+  the rail's week draws a clashing pair as one amber block naming both subjects.
+- `src/data/Desktop.jsx`: `DesktopProvider` (in `main.jsx`) with `useDesktop()` (900 px / 1280 px media queries, which page has
+  which panel, open/close with focus handling, header-heart `openRail`, the filter-panel portal slot), `usePreviewApi()` (stable
+  hover/focus/clear functions rows call) and `usePreview()` (only the rail reads it, so hovering doesn't re-render every row).
+- `src/components/desktop/`: `EdgeTab` (disclosure button, aria-expanded/controls, arrow flips, count + ⚠ when collapsed,
+  tooltip on hover/focus that Escape hides, one pulse), `FilterPanel` (portal into the slot before `<main>`, `FilterGroups`
+  applied live, the counts line, no Clear all; scrolls an outlined suggestion into view inside the panel), `ShortlistRail`
+  (title links to /shortlist, summary, stale/different-term/changed notices, one conflict banner per pair, compact week, preview
+  line, "not on the grid" sentence, rows conflicts-first, Remove + Undo, "N more below ↓", Open shortlist and register, the
+  saved-in-this-browser line, empty state), `RailRow`.
+- `App.jsx`: `.desk` row = [filter slot] [main] [rail]; footer content widens to 1232 px. `WeekGrid` gains `compact` and
+  `preview` (dashed blocks on top; the grid stretches, 150 ms). `FilterGroups` takes `highlight` (dashed outline + "Suggested
+  change" label on the exact option, or on the group when it is collapsed or the fix changes the whole group).
+- `SectionRow` previews on hover (150 ms delay) and heart focus (at once), only with `(hover: hover)` and the rail open; the
+  hovered row gets a soft accent background. Escape, leaving the page or closing the rail clears it.
+- Header heart: a button on desktop pages with the rail ("Shortlist, 4 sections, go to panel"), opens the rail or focuses its
+  heading; a link to /shortlist everywhere else. "Skip to shortlist" targets the rail heading (or its tab when collapsed).
+- Save confirmation on desktop rail pages renders right after the rail tab, only while the rail is collapsed, bottom right,
+  with "Show shortlist" (opens the rail). With the rail open there is no box (the rail updating is the feedback).
+- Live filtering keeps the scroll position when the course at the top of the view is still listed, else scrolls to the results
+  heading; focus stays in the panel; counts are announced through the one live region (unchanged).
+- Course detail: rail on the right; info + sections go side by side by a container query (≥ 760 px of page), so they stack when
+  the rail is open at narrow desktop widths. Shortlist page: list and week left, checklist + share in a card beside it (sticky);
+  rows become two columns (course/place | times/conflict); "‹ Back to results" bar shows on desktop only.
+- New `--mockup-*` values (desktop-*.html): desk max 1232, gap 40, middle min 480, panel 280, rail 320, tab 32 + shadow, panel
+  title 18px, rail hour 40/28 px, rail list min 150, fade, preview fill (white 70%), checklist column 420.
+
+**Decisions**
+- **Conflict, for Ross:** focus on panel open/close. Spec "Motion" says focus moves to the panel heading on open and back to the
+  strip on close; design/README.md "Motion" says focus stays on the tab both ways. Followed the spec (README says the spec wins).
+  A panel closed because the other opened sends focus to its tab only if focus was inside it.
+- Rail rows add a filled-heart Remove (README "remove-with-undo on the rail"); the mockup rows have only the copy button. To
+  fit 320 px, a row is [code][CRN][♥] / times on their own full-width line / overlap. Times use the same headline as everywhere
+  ("Tue & Thu · 5:00–6:50 PM"; mockup has no dot).
+- The rail's week uses 40 px hours, 28 px when it covers more than 6 hours; with weekend columns, block text drops to 10 px.
+  When the week is very tall (e.g. 9 AM–8 PM with Saturday), the list keeps ~3 rows and the whole rail scrolls inside itself.
+- The desktop save confirmation sits bottom right beside the collapsed tab; at 1280 px with filters open there isn't room
+  beside the results, so it overlaps the right edge of the results column (the page reserves its height with
+  scroll-padding-bottom, as on phones).
+- Filter groups in the panel keep their disclosure buttons (Days & times, Format, More start open); the mockup shows those three
+  as plain headings. Day tiles are 4 per row, time tiles stacked, as in the mockup.
+- Panel contents get `visibility: hidden` after the 200 ms slide, so a collapsed panel is out of the tab order and the
+  accessibility tree. Visually hidden text inside the scrolling panels needed `position: relative` on the scroller.
+- No cross-fade of results on live filtering (the list re-renders in place); the scroll rule keeps the view steady.
+
+**Verified** (dev server, built-in browser) at 1280×800 (both panels, hover preview PHIL/ETHS, collapsed both vs
+desktop-collapsed, no results "photography" + Tue/Thu + evening + open + no self-paced: Evening tile outlined on hover, course
+detail PSYC C1000 vs desktop-detail, shortlist page vs desktop-shortlist, many saved: "6 more below ↓", empty rail), 1024×768
+(rail collapsed by default; opening it closes filters, focus on its heading, stored), 900×800, 820×1100 (phone layout, Filters
+button, no panels), 390 px (results, sheet button, detail, shortlist page, save confirmation in the header). Keyboard: tab order
+skip links → header → filter tab → panel → results → rail tab → rail; Tab onto a heart previews at once, Escape clears; Enter on a
+heart with the rail collapsed shows the confirmation right after the tab and the tab label "Show shortlist, 5 sections, 1 time
+conflict"; header heart focuses the rail heading. No console errors. `npm test` 138 pass; build OK.
+
+**Gaps**
+- desktop-detail's group headings ("At set times · 6 fit your filters") and "Show 2 more at set times (outside your filters)"
+  still use the task 5 model.
+- Pulse and width animations were checked by eye only; reduced motion relies on the global rule.
+- No visual check under Windows high contrast; edge tabs and dashed outlines use borders/outlines, so they should survive.
+
+**Questions for Ross**
+- Focus on panel open/close (above): spec or README?
+- OK to add Remove (filled heart) to rail rows?
+- The desktop save confirmation over the edge of the results at 1280 px with filters open: acceptable, or move it elsewhere?

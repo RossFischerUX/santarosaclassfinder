@@ -7,7 +7,7 @@ import { HeartIcon } from './Icons.jsx';
 // The heart on a section row. aria-pressed says whether it's saved; the name says what it saves
 // ("Save ENGL C1000, CRN 31855"; a lab names its lecture too). describedBy points at the row's
 // conflict line. A short pop on save (none with reduced motion).
-export default function SaveHeart({ course, section, describedBy }) {
+export default function SaveHeart({ course, section, describedBy, onFocus }) {
   const { isSaved, toggle } = useShortlist();
   const [pop, setPop] = useState(false);
   const group = saveGroup(course.sections, section);
@@ -27,6 +27,7 @@ export default function SaveHeart({ course, section, describedBy }) {
       aria-pressed={saved}
       aria-label={label}
       aria-describedby={describedBy}
+      onFocus={onFocus}
       onClick={() => {
         if (!saved) setPop(true);
         toggle(course, section);

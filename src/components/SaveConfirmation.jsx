@@ -8,7 +8,9 @@ import { useShortlist } from '../data/Shortlist.jsx';
 // and never takes focus. Screen readers hear it through the one live region (Shortlist.jsx), so this
 // box is not a live region itself. It sits in the DOM right after the header's shortlist link, and
 // the page keeps room for it at the bottom while it shows.
-export default function SaveConfirmation() {
+// onShow (desktop, rail collapsed): it sits beside the rail's tab, right after it in the DOM, and its
+// button opens the rail instead of linking to the shortlist page.
+export default function SaveConfirmation({ onShow }) {
   const { confirmation, dismissConfirmation } = useShortlist();
   const [leaving, setLeaving] = useState(false);
   const boxRef = useRef(null);
@@ -54,7 +56,7 @@ export default function SaveConfirmation() {
     <div
       ref={boxRef}
       key={confirmation.key}
-      className={`save-confirmation${overlap ? ' save-confirmation--overlap' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`save-confirmation${onShow ? ' save-confirmation--rail' : ''}${overlap ? ' save-confirmation--overlap' : ''}${leaving ? ' is-leaving' : ''}`}
       onAnimationEnd={() => leaving && dismissConfirmation()}
     >
       <p className="save-confirmation__text">
@@ -70,9 +72,15 @@ export default function SaveConfirmation() {
           </>
         )}
       </p>
-      <Link to="/shortlist" className="save-confirmation__link" aria-label={t.shortlist.viewLabel}>
-        {t.shortlist.view}
-      </Link>
+      {onShow ? (
+        <button type="button" className="link-button save-confirmation__link" onClick={() => { dismissConfirmation(); onShow(); }}>
+          {t.rail.showShortlist}
+        </button>
+      ) : (
+        <Link to="/shortlist" className="save-confirmation__link" aria-label={t.shortlist.viewLabel}>
+          {t.shortlist.view}
+        </Link>
+      )}
     </div>
   );
 }

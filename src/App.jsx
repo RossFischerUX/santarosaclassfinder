@@ -12,12 +12,25 @@ import SkipLinks from './components/SkipLinks.jsx';
 import BackToResults from './components/BackToResults.jsx';
 import { ChevronLeftIcon } from './components/Icons.jsx';
 import { useLoadAnnouncements } from './data/useLoadAnnouncements.js';
+import { useDesktop } from './data/Desktop.jsx';
+import ShortlistRail from './components/desktop/ShortlistRail.jsx';
 
 function Layout() {
   const mainRef = useRef(null);
   const { pathname } = useLocation();
   const navType = useNavigationType();
   const onCourse = pathname.startsWith('/course/');
+  const onShortlist = pathname === '/shortlist';
+  const { railPage, filtersPage, open, setFiltersSlot } = useDesktop();
+  // Desktop (900 px+): [filter panel] [main] [shortlist rail]. The results page fills the filter
+  // slot with a portal; the rail is on the results and course pages.
+  const deskClass = [
+    'desk',
+    filtersPage && 'has-filters',
+    filtersPage && !open.filters && 'filters-collapsed',
+    railPage && 'has-rail',
+    railPage && !open.rail && 'rail-collapsed',
+  ].filter(Boolean).join(' ');
   const first = useRef(true);
   useLoadAnnouncements();
 
@@ -36,17 +49,26 @@ function Layout() {
     <div className="page">
       <SkipLinks />
       <SiteHeader />
-      {onCourse && (
-        <nav className="back-bar" aria-label={t.course.backNav}>
+      {(onCourse || onShortlist) && (
+        <nav className={`back-bar${onShortlist ? ' back-bar--desktop-only' : ''}`} aria-label={t.course.backNav}>
           <BackToResults className="back-bar__link">
             <ChevronLeftIcon size={20} />
             {t.course.backLabel}
           </BackToResults>
         </nav>
       )}
-      <main id="main" ref={mainRef} tabIndex={-1} className={`page__main${onCourse ? ' page__main--course' : ''}`}>
-        <Outlet />
-      </main>
+      <div className={deskClass}>
+        {filtersPage && <div className="desk__slot" ref={setFiltersSlot} />}
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className={`page__main${onCourse ? ' page__main--course' : ''}${onShortlist ? ' page__main--shortlist' : ''}`}
+        >
+          <Outlet />
+        </main>
+        {railPage && <ShortlistRail />}
+      </div>
       <SiteFooter />
     </div>
   );
