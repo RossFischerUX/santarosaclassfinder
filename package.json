@@ -15,6 +15,7 @@
     "fetch": "node scripts/fetch-schedule.mjs",
     "fetch:term": "node scripts/fetch-schedule.mjs --term",
     "test": "node --test \"scripts/test/*.test.mjs\" \"tools/*.test.mjs\" \"src/**/*.test.js\"",
+    "test:pipeline": "node --test \"scripts/test/*.test.mjs\" \"tools/*.test.mjs\"",
     "test:a11y": "vite build && playwright test"
   },
   "dependencies": {

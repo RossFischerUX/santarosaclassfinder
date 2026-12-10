@@ -22,8 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The pipeline's own tests only: the site's tests need npm packages this job doesn't install.
       - name: Run tests
-        run: npm test
+        run: npm run test:pipeline
       - name: Fetch open terms
         run: npm run fetch -- --details
       - name: Commit data if it changed
