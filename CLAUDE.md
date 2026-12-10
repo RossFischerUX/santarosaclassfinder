@@ -18,7 +18,8 @@ them; check your UI against the PNGs before calling a task done.
   - Course text: `description`, `srjcNotes`, `recommendedPrep`, `prerequisites` (null = show "None").
   - Section: `meetings` (weekly only, used by day/time filters), `oneDayMeetings` (by date), `noSetTime`,
     `timesArranged`, `instructors` (null = show "Staff"), `sectionNotes` (only on the section it came from).
-  - `data/terms.json` lists current terms with `lastClassDate`; ended terms move to `ended`.
+  - `data/terms.json` lists current terms with `firstClassDate`/`lastClassDate`. Past terms move to `past`: ended,
+    or started while a later term is open (students plan their next term). `--term <code>` still fetches any term.
 - No frontend yet. Decided: Vite + React static app, search in the browser with MiniSearch, hosted on Vercel.
 - Repo: github.com/RossFischerUX/santarosaclassfinder. A GitHub Action commits fresh `data/` twice a day, so `git pull` before starting work.
 

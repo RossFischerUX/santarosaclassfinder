@@ -43,7 +43,7 @@ Plain, calm and specific, the way one student would explain the schedule to anot
   gradients.
 - **Chips are pills; tags are rectangles.** `radius-pill` belongs only to filter chips (things you
   toggle). Badges and tags use `radius-sm` (things you read).
-- **Focus is visible.** 2px `accent` outline, 2px offset, on every focusable element.
+- **Focus is visible.** 3px `accent` outline, 2px offset, on every focusable element; on `ink` surfaces (header, footer, save confirmation) use `focus-on-dark` (white) instead.
 
 ## Core patterns
 
