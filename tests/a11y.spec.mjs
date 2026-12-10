@@ -61,7 +61,7 @@ const pages = [
   ['course detail ENGL C1000', '/course/ENGL%20C1000'],
   ['course detail ENGL C1000 with filters', '/course/ENGL%20C1000?days=tue,thu&time=evening'],
   ['course detail CHEM 12B', '/course/CHEM%2012B'],
-  ['shortlist empty', '/shortlist'],
+  ['shortlist empty', '/schedule'],
   ['no results (filters)', '/?q=photography&days=tue,thu&time=evening&open=1&format=in-person,hybrid,live'],
   ['no results (typo search)', '/?q=underwater+basket+weaving'],
   ['about', '/about'],
@@ -81,7 +81,7 @@ for (const [name, path] of pages) {
 
 test('shortlist with saved sections', async ({ page }) => {
   await withShortlist(page);
-  await page.goto('/shortlist');
+  await page.goto('/schedule');
   await ready(page);
   await expect(page.locator('main').getByText(/CRN|\d{5}/).first()).toBeVisible();
   await expectNoViolations(page);

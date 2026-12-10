@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         </section>
       ))}
       <p>
-        <Link to="/shortlist">{t.error.openShortlist}</Link>
+        <Link to="/schedule">{t.error.openShortlist}</Link>
       </p>
     </div>
   );

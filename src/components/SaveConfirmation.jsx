@@ -111,7 +111,7 @@ export default function SaveConfirmation({ onShow }) {
           {t.rail.showShortlist}
         </button>
       ) : (
-        <Link to="/shortlist" className="save-confirmation__link" aria-label={t.shortlist.viewLabel}>
+        <Link to="/schedule" className="save-confirmation__link" aria-label={t.shortlist.viewLabel}>
           {t.shortlist.view}
         </Link>
       )}

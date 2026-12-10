@@ -773,7 +773,7 @@ const en = {
     sections: [],
     links: [
       { to: '/', label: 'Search classes' },
-      { to: '/shortlist', label: 'Open your schedule' },
+      { to: '/schedule', label: 'Open your schedule' },
     ],
   },
 

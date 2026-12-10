@@ -14,5 +14,5 @@ test('vercel.json rewrites every app route, and nothing else', () => {
   const paths = [...app.matchAll(/<Route path="([^"*]+)"/g)].map((m) => `/${m[1].replace(':id', 'ENGL%20C1000')}`);
   assert.ok(paths.length >= 6);
   for (const p of paths) assert.ok(rewritten(p), `${p} is not rewritten to the app`);
-  for (const p of ['/nope', '/course', '/course/', '/shortlistx', '/data/202730.json', '/assets/x.js']) assert.ok(!rewritten(p), `${p} should not be rewritten`);
+  for (const p of ['/nope', '/course', '/course/', '/schedulex', '/shortlist', '/data/202730.json', '/assets/x.js']) assert.ok(!rewritten(p), `${p} should not be rewritten`);
 });

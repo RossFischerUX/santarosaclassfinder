@@ -153,7 +153,7 @@ export default function ShortlistRail() {
         <aside id={PANEL_IDS.rail} className="side__panel rail" aria-labelledby={HEADING_IDS.rail}>
           <div className="side__head">
             <h2 className="side__title" id={HEADING_IDS.rail} tabIndex={-1}>
-              <Link to="/shortlist" className="rail__title-link">{t.rail.title}</Link>
+              <Link to="/schedule" className="rail__title-link">{t.rail.title}</Link>
             </h2>
             <p className="side__help">{t.rail.summary(termName, sl.count, units.max > 0 ? t.shortlist.units(units) : null)}</p>
           </div>
@@ -179,7 +179,7 @@ export default function ShortlistRail() {
                 <div className="rail__notice">
                   <strong>{t.rail.changed(changed.length)}</strong>{' '}
                   {changed.map((e) => `${e.code} · ${t.section.crn(e.crn)}`).join(t.format.sep)}.{' '}
-                  <Link to="/shortlist">{t.rail.open}</Link>
+                  <Link to="/schedule">{t.rail.open}</Link>
                 </div>
               )}
               {sl.conflicts.map((c) => (
@@ -211,7 +211,7 @@ export default function ShortlistRail() {
                 {below > 0 && <span className="rail__fade" aria-hidden="true" />}
               </div>
               {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)}</p>}
-              <Link to="/shortlist" className="button button--primary rail__open">{t.rail.open}</Link>
+              <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
               <p className="rail__note">{t.rail.savedNote}</p>
             </div>
           )}

@@ -35,7 +35,7 @@ function linkedNote(entry, all) {
 }
 
 // The shortlist page (build task 6; shortlist.png and the states.png panels). The address keeps
-// the list: /shortlist#term=202730&crns=31855,31487. Opening a link whose CRNs differ from this
+// the list: /schedule#term=202730&crns=31855,31487. Opening a link whose CRNs differ from this
 // browser's list shows that list as "shared with you" and never overwrites your own.
 export default function ShortlistPage() {
   useDocumentTitle(t.shortlist.docTitle);
@@ -81,7 +81,7 @@ export default function ShortlistPage() {
   const ownCrns = crnsOf(sl.items);
   useEffect(() => {
     if (mode !== 'own' || !sl.termCode) return;
-    const url = `/shortlist${buildShareHash(sl.termCode, ownCrns)}`;
+    const url = `/schedule${buildShareHash(sl.termCode, ownCrns)}`;
     if (`${window.location.pathname}${window.location.hash}` !== url) window.history.replaceState(window.history.state, '', url);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, sl.termCode, ownCrns.join(',')]);
@@ -311,7 +311,7 @@ export default function ShortlistPage() {
           <RegisterChecklist entries={ordered.filter((e) => !e.cancelled)} conflicted={new Set(byCrn.keys())} termName={termName} rowProps={rowProps} />
           <div className="sl-share">
             <ShareButton
-              url={`${window.location.origin}/shortlist${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
+              url={`${window.location.origin}/schedule${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
               termName={termName}
             />
             {!shared && <p className="sl-share__note">{t.shortlist.savedHere(termName)}</p>}

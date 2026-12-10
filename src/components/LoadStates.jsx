@@ -24,7 +24,7 @@ export function ErrorState({ error, onRetry }) {
       <p className="error-state__body">{noTerms ? t.error.noTerms : t.error.body}</p>
       <div className="button-row">
         <button type="button" className="button button--primary" onClick={onRetry}>{t.error.retry}</button>
-        <Link to="/shortlist" className="button button--secondary">{t.error.openShortlist}</Link>
+        <Link to="/schedule" className="button button--secondary">{t.error.openShortlist}</Link>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { useConflictLine, useShortlist } from '../data/Shortlist.jsx';
 import { saveGroup } from '../lib/shortlist.js';
 import { usePreviewApi } from '../data/Desktop.jsx';
 import CopyCrn from './CopyCrn.jsx';
+import { keyboardFocus } from '../lib/focus.js';
 import SaveHeart from './SaveHeart.jsx';
 
 // One section, in the fixed order from design-system.md "Section row": days and time, status
@@ -85,7 +86,8 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         course={course}
         section={section}
         describedBy={conflict ? conflictId : undefined}
-        onFocus={preview?.enabled ? () => preview.show(course, section) : undefined}
+        // Keyboard focus only: a mouse click also focuses the heart, and that must not pin the preview.
+        onFocus={preview?.enabled ? (e) => keyboardFocus(e) && preview.show(course, section) : undefined}
         onBlur={preview?.enabled ? preview.clear : undefined}
       />
     </li>

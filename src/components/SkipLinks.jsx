@@ -15,7 +15,7 @@ function targetsFor(pathname, shortlistId) {
       { id: shortlistId, label: t.skip.shortlist },
     ];
   }
-  if (pathname === '/shortlist') {
+  if (pathname === '/schedule') {
     return [
       { id: 'main', label: t.skip.main },
       { id: 'register', label: t.skip.register },

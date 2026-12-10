@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/:page(shortlist|about|feedback|privacy|accessibility)", "destination": "/index.html" },
+    { "source": "/:page(schedule|about|feedback|privacy|accessibility)", "destination": "/index.html" },
     { "source": "/course/:id", "destination": "/index.html" }
   ],
   "headers": [

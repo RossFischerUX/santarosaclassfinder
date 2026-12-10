@@ -291,7 +291,7 @@ export function unitsTotal(sections) {
 }
 
 // ---------- Share links ----------
-// /shortlist#term=202730&crns=31812,30455. After the #, so the CRNs never reach the server's logs.
+// /schedule#term=202730&crns=31812,30455. After the #, so the CRNs never reach the server's logs.
 
 export function buildShareHash(term, crns) {
   return crns.length ? `#term=${term}&crns=${crns.join(',')}` : '';

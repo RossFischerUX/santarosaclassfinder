@@ -57,7 +57,7 @@ export default function SiteHeader() {
         )}
         {/* Desktop pages with the rail: no heart here; the rail (or its tab) shows the shortlist and count. */}
         {!railPage && (
-          <Link to="/shortlist" id="shortlist-link" className="shortlist-link" aria-label={t.header.shortlistLabel(count)}>
+          <Link to="/schedule" id="shortlist-link" className="shortlist-link" aria-label={t.header.shortlistLabel(count)}>
             {heart}
           </Link>
         )}

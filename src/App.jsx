@@ -20,7 +20,7 @@ function Layout() {
   const { pathname } = useLocation();
   const navType = useNavigationType();
   const onCourse = pathname.startsWith('/course/');
-  const onShortlist = pathname === '/shortlist';
+  const onShortlist = pathname === '/schedule';
   const { railPage, filtersPage, open, setFiltersSlot } = useDesktop();
   // Desktop (900 px+): [filter panel] [main] [shortlist rail]. The results page fills the filter
   // slot with a portal; the rail is on the results and course pages.
@@ -80,7 +80,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<ResultsPage />} />
         <Route path="course/:id" element={<CoursePage />} />
-        <Route path="shortlist" element={<ShortlistPage />} />
+        <Route path="schedule" element={<ShortlistPage />} />
         <Route path="about" element={<InfoPage content={t.about} mark />} />
         <Route path="feedback" element={<InfoPage content={t.feedback} />} />
         <Route path="privacy" element={<PrivacyPage />} />
