@@ -179,3 +179,28 @@ test('a term starts when most of its sections start, not with the few that start
   const t = term([row('1', '12/19/2026'), row('2', '01/19/2027'), row('3', '01/19/2027')]);
   assert.equal(t.termStartDate, '2027-01-19');
 });
+
+test('a term found past this run leaves the site list, even with an old entry there', async () => {
+  const { mergeTermLists } = await import('../lib/terms.mjs');
+  const spring = { code: '202730', description: 'Spring 2027', termStartDate: '2027-01-19', lastClassDate: '2027-05-28', file: '202730.json' };
+  const oldFall = { code: '202670', description: 'Fall 2026', firstClassDate: '2026-08-12', lastClassDate: '2026-12-18', file: '202670.json' };
+  const fallPast = { code: '202670', description: 'Fall 2026', termStartDate: '2026-08-17', lastClassDate: '2026-12-18' };
+  const open = [{ code: '202730' }, { code: '202670' }];
+  const codes = (r) => ({ terms: r.terms.map((t) => t.code), past: r.past.map((t) => t.code) });
+
+  const run = mergeTermLists({ index: [spring], past: [fallPast], prior: { terms: [spring, oldFall], past: [] }, singleTerm: false, open, today: '2026-12-10' });
+  assert.deepEqual(codes(run), { terms: ['202730'], past: ['202670'] });
+
+  // The next run skips Fall without a request; it stays in past only.
+  const next = mergeTermLists({ index: [spring], past: [], prior: run, singleTerm: false, open, today: '2026-12-10' });
+  assert.deepEqual(codes(next), { terms: ['202730'], past: ['202670'] });
+
+  // terms.json as the 2026-12-10 run left it: Fall in both lists. The next run fixes it.
+  const both = mergeTermLists({ index: [spring], past: [], prior: { terms: [spring, oldFall], past: [fallPast] }, singleTerm: false, open, today: '2026-12-10' });
+  assert.deepEqual(codes(both), { terms: ['202730'], past: ['202670'] });
+
+  // --term 202670 brings Fall back to the site list and out of past.
+  const fallBack = { ...oldFall, termStartDate: '2026-08-17' };
+  const single = mergeTermLists({ index: [fallBack], past: [], prior: next, singleTerm: true, open, today: '2026-12-10' });
+  assert.deepEqual(codes(single), { terms: ['202730', '202670'], past: [] });
+});

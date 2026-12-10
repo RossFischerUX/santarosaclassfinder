@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createBannerClient } from './lib/banner.mjs';
 import { normalizeTerm } from './lib/normalize.mjs';
-import { planTerms, pacificToday, openTerms, isPast } from './lib/terms.mjs';
+import { planTerms, pacificToday, openTerms, isPast, mergeTermLists } from './lib/terms.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -107,18 +107,7 @@ async function main() {
     log(`  wrote ${termData.counts.courses} courses, ${termData.counts.sections} sections in ${Math.round((Date.now() - started) / 1000)}s`);
   }
 
-  // Keep entries for terms not fetched this run, so a single-term run doesn't drop the others.
-  // A scheduled run drops past terms from the list the site reads.
-  const fresh = (p) => !index.some((i) => i.code === p.code);
-  const byCode = (a, b) => b.code.localeCompare(a.code);
-  const stillOn = (p) => opt('term') || !isPast({ code: p.code, termStartDate: p.termStartDate, lastClassDate: p.lastClassDate, open, today });
-  const terms = [...index, ...prior.terms.filter((p) => fresh(p) && stillOn(p))].sort(byCode);
-  const brief = ({ code, description, termStartDate, lastClassDate }) => ({ code, description, termStartDate, lastClassDate });
-  const pastList = [
-    ...past,
-    ...prior.terms.filter((p) => fresh(p) && !stillOn(p)).map(brief),
-    ...prior.past.filter((p) => fresh(p) && !past.some((e) => e.code === p.code)),
-  ].sort(byCode);
+  const { terms, past: pastList } = mergeTermLists({ index, past, prior, singleTerm: Boolean(opt('term')), open, today });
   await writeJson(
     path.join(OUT, 'terms.json'),
     { updatedAt: new Date().toISOString(), terms, past: pastList },

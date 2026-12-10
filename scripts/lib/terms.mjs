@@ -46,3 +46,31 @@ export function planTerms({ allTerms, termCode, prior = {}, today }) {
   }
   return { fetch, skipped };
 }
+
+/**
+ * The lists terms.json keeps after a run: `terms` for the site, `past` for terms to skip.
+ * Terms not fetched this run keep their entries, so a single-term run doesn't drop the others.
+ * A scheduled run moves past terms out of `terms`; a term is never in both lists.
+ * @param {object[]} index        terms written this run
+ * @param {object[]} past         terms this run found to be past
+ * @param {{terms, past}} prior   the last run's lists
+ * @param {boolean} singleTerm    --term run: leave the other entries as they were
+ */
+export function mergeTermLists({ index, past, prior, singleTerm, open, today }) {
+  const byCode = (a, b) => b.code.localeCompare(a.code);
+  const brief = ({ code, description, termStartDate, lastClassDate }) => ({ code, description, termStartDate, lastClassDate });
+  const written = new Set(index.map((t) => t.code));
+  // Past for this run: found past now, or listed as past last time and not fetched since.
+  const known = new Set([...past, ...prior.past].map((t) => t.code).filter((c) => !written.has(c)));
+  const isPastNow = (p) =>
+    known.has(p.code) || (!singleTerm && isPast({ code: p.code, termStartDate: p.termStartDate, lastClassDate: p.lastClassDate, open, today }));
+
+  const carried = prior.terms.filter((p) => !written.has(p.code));
+  const terms = [...index, ...carried.filter((p) => !isPastNow(p))].sort(byCode);
+  const pastList = [
+    ...past,
+    ...prior.past.filter((p) => !written.has(p.code) && !past.some((e) => e.code === p.code)),
+    ...carried.filter((p) => !known.has(p.code) && isPastNow(p)).map(brief),
+  ].sort(byCode);
+  return { terms, past: pastList };
+}
