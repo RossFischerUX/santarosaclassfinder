@@ -3,17 +3,30 @@
 A free, student-made way to find Santa Rosa Junior College classes. Not affiliated with SRJC.
 Register for classes in Bear Cub Hub.
 
-This repo currently holds the **data pipeline**: a script that copies SRJC's public class schedule
-from Banner Self-Service and writes clean JSON the site will search.
+This repo holds the **data pipeline** (a script that copies SRJC's public class schedule from Banner
+Self-Service and writes clean JSON) and the **site** (a Vite + React app in `src/` that loads that JSON
+in the browser).
+
+## Site
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # dist/, with data/terms.json and open term files copied to dist/data/
+npm test           # pipeline tests + site tests (no network)
+```
+
+Design tokens come from `design/tokens.json`; the build writes `src/styles/tokens.css` from it.
+UI text lives in `src/strings/en.js`. Hosted on Vercel; each push (including the data bot's) rebuilds.
 
 ## Requirements
 
-Node 22 or newer. No packages to install.
+Node 22 or newer. The data scripts need no packages; the site needs `npm install`.
 
 ## Run it
 
 ```sh
-npm test                               # 10 quick tests, no network
+npm test                               # quick tests, no network
 npm run fetch -- --term 202730         # one term (Spring 2027): about 4–6 minutes
 npm run fetch                          # every term still open for registration
 npm run fetch -- --details             # also course descriptions + prerequisites

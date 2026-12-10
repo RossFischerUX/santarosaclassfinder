@@ -19,7 +19,14 @@ them; check your UI against the PNGs before calling a task done.
   - Section: `meetings` (weekly only, used by day/time filters), `oneDayMeetings` (by date), `noSetTime`,
     `timesArranged`, `instructors` (null = show "Staff"), `sectionNotes` (only on the section it came from).
   - `data/terms.json` lists current terms with `lastClassDate`; ended terms move to `ended`.
-- No frontend yet. Decided: Vite + React static app, search in the browser with MiniSearch, hosted on Vercel.
+- Site skeleton (build task 2) is in the repo root: Vite + React + React Router, `src/`. Search in the browser
+  with MiniSearch comes in task 3. `npm run dev`, `npm run build`, `npm test` (pipeline + site tests).
+  - `tools/site-plugin.mjs` writes `src/styles/tokens.css` from `design/tokens.json` (gitignored, never edit)
+    and serves/copies only `data/terms.json` + open term files to `/data/`. `data/details` and `data/raw`
+    are never published. `CLASS_FINDER_DATA_DIR=<dir> npm run dev` previews fixture data (stale, broken).
+  - All UI text is in `src/strings/en.js`. Values from the mockups that aren't tokens yet sit in one
+    `--mockup-*` block at the top of `src/styles/app.css`.
+  - Vercel project: `santarosaclassfinder` (rossfischeruxs-projects), linked via `.vercel/`.
 - Repo: github.com/RossFischerUX/santarosaclassfinder. A GitHub Action commits fresh `data/` twice a day, so `git pull` before starting work.
 
 ## Rules
