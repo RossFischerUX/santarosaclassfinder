@@ -8,6 +8,9 @@ const plural = (x, one, many) => (x === 1 ? one : many);
 // ["ENGL C1000", "MATH 25"] -> "ENGL C1000 and MATH 25"
 const listAnd = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
+// Ross's Google Form for feedback (the Send feedback page).
+const FEEDBACK_FORM = 'https://forms.gle/eJCN5rT8fNH7oSB26';
+
 const BEAR_CUB_HUB_REGISTER =
   'https://experience.elluciancloud.com/sjc155/page/all-accounts/Ellucian/Banner%20in%20Experience/BannerSearchCard/StudentRegistrationSsb%2Fssb%2Fterm%2FtermSelection%3Fmode%3Dregistration';
 
@@ -656,6 +659,12 @@ const en = {
         ],
       },
       {
+        heading: 'Feedback',
+        body: [
+          'The feedback form is a Google Form, so what you send is stored by Google and read only by the student who makes Class Finder. Sending feedback is up to you, and nothing on this site needs it.',
+        ],
+      },
+      {
         heading: 'Where the class data comes from',
         body: ['Class times and seats come from SRJC’s public class schedule, which anyone can look up without signing in.'],
       },
@@ -725,7 +734,7 @@ const en = {
       {
         heading: 'Report a problem',
         body: [
-          'If something is hard to use, we want to know: what page you were on, what you were trying to do, and what device or assistive technology you use. A way to send us a note is coming soon.',
+          'If something is hard to use, we want to know: what page you were on, what you were trying to do, and what device or assistive technology you use. You can tell us through the feedback form.',
           'Problems with Bear Cub Hub or SRJC’s own pages are SRJC’s to fix, so please tell SRJC about those directly.',
         ],
       },
@@ -735,17 +744,18 @@ const en = {
 
   feedback: {
     title: 'Send feedback',
-    intro: 'A way to send feedback is coming soon.',
+    intro: 'Tell us what’s broken, confusing or missing, or what helped. It takes a minute and doesn’t need an account.',
     sections: [
       {
-        heading: 'What’s next',
+        heading: 'How it works',
         body: [
-          'We’re setting up a simple way to tell us what’s broken, confusing or missing. It won’t need an account.',
-          'Until then, if a class’s times or seats look wrong here, check Bear Cub Hub or SRJC’s Schedule of Classes. They are always right.',
+          'The feedback form is a Google Form. It goes to the student who makes Class Finder. Please don’t include your student ID or password.',
+          'If a class’s times or seats look wrong here, check Bear Cub Hub or SRJC’s Schedule of Classes. They are always right. Problems with Bear Cub Hub itself are SRJC’s to fix.',
         ],
       },
     ],
     links: [
+      { href: FEEDBACK_FORM, label: 'Open the feedback form' },
       { href: 'https://classes.santarosa.edu/', label: 'SRJC Schedule of Classes' },
       { to: '/', label: 'Back to classes' },
     ],
