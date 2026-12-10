@@ -14,14 +14,18 @@
     "tokens": "node tools/tokens.mjs",
     "fetch": "node scripts/fetch-schedule.mjs",
     "fetch:term": "node scripts/fetch-schedule.mjs --term",
-    "test": "node --test \"scripts/test/*.test.mjs\" \"tools/*.test.mjs\" \"src/**/*.test.js\""
+    "test": "node --test \"scripts/test/*.test.mjs\" \"tools/*.test.mjs\" \"src/**/*.test.js\"",
+    "test:a11y": "vite build && playwright test"
   },
   "dependencies": {
+    "minisearch": "^7.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.2"
   }

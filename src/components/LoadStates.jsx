@@ -3,7 +3,7 @@ import { t } from '../strings/index.js';
 
 export function LoadingState({ termName }) {
   return (
-    <div className="loading" role="status">
+    <div className="loading">
       <p className="loading__text">{termName ? t.loading.term(termName) : t.loading.termsIndex}</p>
       {[0, 1].map((i) => (
         <div className="skeleton-card" aria-hidden="true" key={i}>
@@ -19,7 +19,7 @@ export function LoadingState({ termName }) {
 export function ErrorState({ error, onRetry }) {
   const noTerms = error?.kind === 'no-terms';
   return (
-    <div className="error-state" role="alert">
+    <div className="error-state">
       <h2 className="error-state__title">{t.error.title}</h2>
       <p className="error-state__body">{noTerms ? t.error.noTerms : t.error.body}</p>
       <div className="button-row">

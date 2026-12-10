@@ -1,0 +1,35 @@
+name: CI
+
+# Tests, build and the axe accessibility checks on every pull request and push to main.
+# (Data commits from fetch-data.yml use GITHUB_TOKEN, so they don't start this workflow.)
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility checks (axe, WCAG 2.2 AA)
+        run: npm run test:a11y

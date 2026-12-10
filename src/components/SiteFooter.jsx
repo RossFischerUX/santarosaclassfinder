@@ -3,18 +3,7 @@ import { t } from '../strings/index.js';
 import { useTermData } from '../data/TermData.jsx';
 import { updateParts } from '../lib/freshness.js';
 import { useNow } from '../lib/useNow.js';
-
-function External({ href, children }) {
-  return (
-    <a href={href} rel="noopener">
-      <span>
-        {children}
-        <span aria-hidden="true">&nbsp;↗</span>
-        <span className="visually-hidden"> {t.footer.externalHint}</span>
-      </span>
-    </a>
-  );
-}
+import External from './ExternalLink.jsx';
 
 export default function SiteFooter() {
   const { term } = useTermData();
