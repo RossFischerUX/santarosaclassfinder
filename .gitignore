@@ -2,5 +2,7 @@ node_modules/
 data/raw/
 .DS_Store
 .env
+dist/
 .vercel
+src/styles/tokens.css
 design/compare/
