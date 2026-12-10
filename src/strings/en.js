@@ -31,7 +31,7 @@ const en = {
     main: 'Skip to main content',
     search: 'Skip to search',
     results: 'Skip to results',
-    shortlist: 'Skip to shortlist',
+    shortlist: 'Skip to schedule',
     register: 'Skip to registration checklist',
   },
 
@@ -44,7 +44,7 @@ const en = {
     // Visually hidden after the visible name and unofficial line (WCAG 2.5.3: the name starts with the visible text).
     homeSuffix: ', home',
     termLabel: 'Term',
-    shortlistLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}`,
+    shortlistLabel: (count) => `Schedule, ${n(count)} ${plural(count, 'section', 'sections')}`,
     // Desktop: the heart opens the shortlist rail (or moves focus to it).
   },
 
@@ -53,16 +53,16 @@ const en = {
     hideFilters: 'Hide filters',
     showFilters: 'Show filters',
     showFiltersLabel: (on) => (on ? `Show filters, ${n(on)} on` : 'Show filters'),
-    hideShortlist: 'Hide shortlist',
-    showShortlist: 'Show shortlist',
+    hideShortlist: 'Hide schedule',
+    showShortlist: 'Show schedule',
     showShortlistLabel: (count, conflicts) =>
-      `Show shortlist, ${n(count)} ${plural(count, 'section', 'sections')}${conflicts ? `, ${n(conflicts)} time ${plural(conflicts, 'conflict', 'conflicts')}` : ''}`,
+      `Show schedule, ${n(count)} ${plural(count, 'section', 'sections')}${conflicts ? `, ${n(conflicts)} time ${plural(conflicts, 'conflict', 'conflicts')}` : ''}`,
     filtersLabel: 'Filters',
     suggested: 'Suggested change',
   },
 
   rail: {
-    title: 'Your shortlist',
+    title: 'Your schedule',
     summary: (termName, sections, units) =>
       [termName, `${n(sections)} ${plural(sections, 'section', 'sections')}`, units].filter(Boolean).join(' · '),
     conflictStrong: 'Time conflict:',
@@ -80,12 +80,12 @@ const en = {
     previewOverlap: (codes) => `Would overlap ${listAnd(codes)}.`,
     previewNoTimes: 'No set meeting times, so it won’t show on the week.',
     moreBelow: (count) => `${n(count)} more below ↓`,
-    open: 'Open shortlist and register',
+    open: 'Open schedule and register',
     savedNote: 'Saved in this browser. Saving doesn’t register you or hold a seat.',
     emptyTitle: 'Nothing stashed yet',
     emptyBody: 'Save a section with ♡ to see it on your week. Time conflicts show up here as you go.',
     changed: (count) => `${n(count)} saved ${plural(count, 'section', 'sections')} changed:`,
-    showShortlist: 'Show shortlist',
+    showShortlist: 'Show schedule',
   },
 
   footer: {
@@ -524,28 +524,28 @@ const en = {
 
   error: {
     title: 'Can’t load classes right now',
-    body: 'Check your connection. Your shortlist is saved on this device and still works.',
+    body: 'Check your connection. Your schedule is saved on this device and still works.',
     noTerms: 'No terms are open for registration right now. Check back soon.',
     retry: 'Try again',
-    openShortlist: 'Open shortlist',
+    openShortlist: 'Open schedule',
   },
 
   shortlist: {
-    title: 'Your shortlist',
-    docTitle: 'Your shortlist',
+    title: 'Your schedule',
+    docTitle: 'Your schedule',
     summary: ({ termName, sections, units, fresh }) =>
       [termName, `${n(sections)} ${plural(sections, 'section', 'sections')}`, units, fresh].filter(Boolean).join(' · '),
     units: ({ min, max }) => (min === max ? `${n(min)} ${plural(min, 'unit', 'units')}` : `${n(min)}–${n(max)} units`),
     // Saving and removing (the one live region, and the phone confirmation)
     savedStrong: 'Saved.',
-    savedCount: (count) => `${n(count)} ${plural(count, 'section', 'sections')} in your shortlist.`,
+    savedCount: (count) => `${n(count)} ${plural(count, 'section', 'sections')} in your schedule.`,
     savedOverlap: (codes) => `Saved, but it overlaps ${listAnd(codes)}`,
     view: 'View',
-    viewLabel: 'View your shortlist',
+    viewLabel: 'View your schedule',
     announceSaved: (code, overlap, count) =>
-      `Saved ${code}.${overlap ? ` It overlaps ${listAnd(overlap.codes)} on ${overlap.days}.` : ''} ${n(count)} ${plural(count, 'section', 'sections')} in your shortlist.`,
-    announceRemoved: (codes, count) => `Removed ${listAnd(codes)}. ${n(count)} ${plural(count, 'section', 'sections')} in your shortlist.`,
-    announceRestored: (codes, count) => `Put back ${listAnd(codes)}. ${n(count)} ${plural(count, 'section', 'sections')} in your shortlist.`,
+      `Saved ${code}.${overlap ? ` It overlaps ${listAnd(overlap.codes)} on ${overlap.days}.` : ''} ${n(count)} ${plural(count, 'section', 'sections')} in your schedule.`,
+    announceRemoved: (codes, count) => `Removed ${listAnd(codes)}. ${n(count)} ${plural(count, 'section', 'sections')} in your schedule.`,
+    announceRestored: (codes, count) => `Put back ${listAnd(codes)}. ${n(count)} ${plural(count, 'section', 'sections')} in your schedule.`,
     // Conflicts
     conflictTitle: (count) => (count === 1 ? 'Time conflict' : `${n(count)} time conflicts`),
     conflictPair: (a, b, phrases) => `${a} and ${b} overlap ${phrases.join('; ')}.`,
@@ -572,7 +572,7 @@ const en = {
     oneDayTitle: 'One-day meetings',
     // Rows
     sectionsTitle: 'Your sections',
-    remove: (code, crn) => `Remove ${code}, CRN ${crn}, from shortlist`,
+    remove: (code, crn) => `Remove ${code}, CRN ${crn}, from schedule`,
     removeText: 'Remove',
     removed: (codes) => `Removed ${listAnd(codes)}`,
     undo: 'Undo',
@@ -593,19 +593,19 @@ const en = {
     changedCancelled: (code, crn) => `${code} · CRN ${crn} was cancelled.`,
     changedOk: 'Got it',
     differentTerm: (viewing, count, savedTerm) =>
-      `You’re looking at ${viewing}. Your shortlist has ${n(count)} ${plural(count, 'section', 'sections')} saved for ${savedTerm}.`,
-    openTerm: (savedTerm) => `Open ${savedTerm} shortlist`,
+      `You’re looking at ${viewing}. Your schedule has ${n(count)} ${plural(count, 'section', 'sections')} saved for ${savedTerm}.`,
+    openTerm: (savedTerm) => `Open ${savedTerm} schedule`,
     offline: 'Classes didn’t load, so this is your list as you saved it. Seats and times may have changed.',
     // Shared links
-    sharedTitle: 'Shortlist shared with you',
+    sharedTitle: 'Schedule shared with you',
     sharedBody: (count, termName) =>
-      `${n(count)} ${plural(count, 'section', 'sections')} for ${termName}. Your own shortlist won’t change unless you add these.`,
+      `${n(count)} ${plural(count, 'section', 'sections')} for ${termName}. Your own schedule won’t change unless you add these.`,
     addToMine: 'Add to mine',
     justView: 'Just view',
-    viewingShared: (count) => `You’re viewing a shared shortlist (${n(count)} ${plural(count, 'section', 'sections')}).`,
-    backToMine: 'Show my shortlist',
-    addedShared: (added, count) => `Added ${n(added)} ${plural(added, 'section', 'sections')}. ${n(count)} in your shortlist.`,
-    sharedOtherTerm: 'This shortlist is for a term that isn’t in the schedule anymore.',
+    viewingShared: (count) => `You’re viewing a shared schedule (${n(count)} ${plural(count, 'section', 'sections')}).`,
+    backToMine: 'Show my schedule',
+    addedShared: (added, count) => `Added ${n(added)} ${plural(added, 'section', 'sections')}. ${n(count)} in your schedule.`,
+    sharedOtherTerm: 'This schedule is for a term that SRJC no longer lists.',
     notInSchedule: 'Not in this term’s schedule',
     // Empty
     emptyTitle: 'Nothing stashed yet',
@@ -625,10 +625,10 @@ const en = {
     copy: 'Copy',
     copyLabel: (crn, code) => `Copy CRN ${crn} (${code})`,
     copiedLabel: (crn, code) => `Copied CRN ${crn} (${code})`,
-    share: 'Share shortlist link',
+    share: 'Share schedule link',
     shareCopied: '✓ Link copied',
-    shareAnnounce: 'Link copied. Paste it anywhere to open this shortlist.',
-    shareTitle: (termName) => `My ${termName} shortlist`,
+    shareAnnounce: 'Link copied. Paste it anywhere to open this schedule.',
+    shareTitle: (termName) => `My ${termName} schedule`,
     savedHere: (termName) => `Saved in this browser for ${termName}. Send yourself the link to open it on another device.`,
     notRegistered: 'Saving doesn’t register you or hold a seat.',
   },
@@ -638,11 +638,11 @@ const en = {
     intro: 'Class Finder doesn’t have accounts and doesn’t collect anything about you.',
     sections: [
       {
-        heading: 'Your shortlist',
+        heading: 'Your schedule',
         body: [
-          'Your shortlist is saved only in this browser. If you share it, the CRNs travel inside the link, and anyone with the link can see them.',
+          'Your schedule is saved only in this browser. If you share it, the CRNs travel inside the link, and anyone with the link can see them.',
           'Otherwise it never leaves this browser: it isn’t sent to our server, so we can’t see it.',
-          'It stays until you remove the sections or clear this site’s data in your browser. Another browser or device has its own, separate shortlist.',
+          'It stays until you remove the sections or clear this site’s data in your browser. Another browser or device has its own, separate schedule.',
         ],
       },
       {
@@ -656,6 +656,12 @@ const en = {
         body: [
           'No sign-in, no registration, no cookies for tracking, and no ads. We don’t store names, student ID numbers or anything you type in the search box.',
           'To register, you use SRJC’s own Bear Cub Hub. Class Finder only gives you the CRNs and a link.',
+        ],
+      },
+      {
+        heading: 'Visit counts',
+        body: [
+          'We count visits with Vercel Web Analytics to see whether Class Finder helps: which pages are used and how often a CRN is copied. It uses no cookies and doesn’t identify you. It records the page, not what you searched for or the CRNs in a share link.',
         ],
       },
       {
@@ -681,7 +687,7 @@ const en = {
         heading: 'What it does',
         body: [
           'Search by subject, course number, topic or instructor. Filter by the days and times that fit your week, open seats, format, campus and what a course counts for.',
-          'Save sections to a shortlist to see them on a week grid, spot time conflicts, and get the CRNs you need to register.',
+          'Save sections to your schedule to see them on a week grid, spot time conflicts, and get the CRNs you need to register.',
         ],
       },
       {
@@ -694,7 +700,7 @@ const en = {
       {
         heading: 'Registering',
         body: [
-          'Class Finder can’t register you or hold a seat. When you’re ready, register in Bear Cub Hub with the CRNs from your shortlist.',
+          'Class Finder can’t register you or hold a seat. When you’re ready, register in Bear Cub Hub with the CRNs from your schedule.',
         ],
       },
       {
@@ -767,7 +773,7 @@ const en = {
     sections: [],
     links: [
       { to: '/', label: 'Search classes' },
-      { to: '/shortlist', label: 'Open your shortlist' },
+      { to: '/shortlist', label: 'Open your schedule' },
     ],
   },
 

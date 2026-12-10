@@ -6,7 +6,10 @@ import { AnnouncerProvider } from './components/Announcer.jsx';
 import { ShortlistProvider } from './data/Shortlist.jsx';
 import { DesktopProvider } from './data/Desktop.jsx';
 import App from './App.jsx';
+import { startAnalytics } from './lib/analytics.js';
 import './styles/app.css';
+
+startAnalytics();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

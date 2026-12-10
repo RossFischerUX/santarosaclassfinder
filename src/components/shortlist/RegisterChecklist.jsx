@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { t } from '../../strings/index.js';
 import { formatSectionUnits } from '../../lib/format.js';
 import { copyText, markCopied, useCopied } from '../../lib/copied.js';
+import { trackCrnCopy } from '../../lib/analytics.js';
 import { useAnnounce } from '../Announcer.jsx';
 
 function CopyButton({ crn, code }) {
@@ -15,6 +16,7 @@ function CopyButton({ crn, code }) {
       onClick={async () => {
         if (await copyText(crn)) {
           markCopied(crn);
+          trackCrnCopy('checklist', code);
           announce(t.section.copiedAnnounce(crn));
         }
       }}

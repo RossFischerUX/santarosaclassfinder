@@ -29,7 +29,9 @@ a task done.
   - `tools/site-plugin.mjs` writes `src/styles/tokens.css` from `design/tokens.json` (gitignored, never edit)
     and serves/copies only `data/terms.json` + open term files to `/data/`. `data/details` and `data/raw`
     are never published. `CLASS_FINDER_DATA_DIR=<dir> npm run dev` previews fixture data (stale, broken).
-  - All UI text is in `src/strings/en.js`. Values from the mockups that aren't tokens yet sit in one
+  - All UI text is in `src/strings/en.js`. The UI calls the saved list "Your schedule"; code, storage keys and the
+    `/shortlist` URL keep the name shortlist (shared links must keep working).
+  - Vercel Web Analytics (`src/lib/analytics.js`) sends the path only, never the query or hash. Values from the mockups that aren't tokens yet sit in one
     `--mockup-*` block at the top of `src/styles/app.css`.
   - Vercel project: `santarosaclassfinder` (rossfischeruxs-projects), linked via `.vercel/`.
 - Repo: github.com/RossFischerUX/santarosaclassfinder. A GitHub Action commits fresh `data/` twice a day, so `git pull` before starting work.

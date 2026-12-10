@@ -1,5 +1,6 @@
 import { t } from '../strings/index.js';
 import { copyText, markCopied, useCopied } from '../lib/copied.js';
+import { trackCrnCopy } from '../lib/analytics.js';
 import { useAnnounce } from './Announcer.jsx';
 import { CopyIcon } from './Icons.jsx';
 
@@ -12,6 +13,7 @@ export default function CopyCrn({ crn, code }) {
   const onClick = async () => {
     if (await copyText(crn)) {
       markCopied(crn);
+      trackCrnCopy('section', code);
       announce(t.section.copiedAnnounce(crn));
     }
   };

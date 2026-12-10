@@ -108,7 +108,7 @@ test('save confirmation showing', async ({ page }, info) => {
   await ready(page);
   if (info.project.name === 'desktop') {
     // The confirmation shows beside the rail tab only while the rail is collapsed.
-    await page.getByRole('button', { name: /^Hide shortlist/ }).click();
+    await page.getByRole('button', { name: /^Hide schedule/ }).click();
   }
   await page.getByRole('button', { name: /^Save ENGL C1000/ }).first().click();
   await expect(page.locator('.save-confirmation')).toBeVisible();
