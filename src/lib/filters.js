@@ -412,8 +412,11 @@ export function filterChips(F, options) {
   }
   if (F.open) chips.push({ key: 'open', label: w.open, clear: (x) => ({ ...x, open: false }) });
   if (!sameSet(F.formats, FORMATS)) {
+    // One or two left out reads shorter as what's gone ("No self-paced online", noresults.png).
+    const left = FORMATS.filter((k) => !F.formats.includes(k));
     const names = FORMATS.filter((k) => F.formats.includes(k)).map((k) => t.filters.formats[k].label);
-    chips.push({ key: 'formats', label: w.formats(names), clear: (x) => ({ ...x, formats: FORMATS }) });
+    const label = F.formats.length && left.length <= 2 ? w.formatsExcept(left.map((k) => w.formatShort[k])) : w.formats(names);
+    chips.push({ key: 'formats', label, clear: (x) => ({ ...x, formats: FORMATS }) });
   }
   for (const k of F.ge) chips.push({ key: `ge-${k}`, label: w.ge(k, geLabel(k)), clear: (x) => ({ ...x, ge: x.ge.filter((y) => y !== k) }) });
   for (const k of F.campuses) {

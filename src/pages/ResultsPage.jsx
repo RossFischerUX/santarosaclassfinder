@@ -27,6 +27,8 @@ import AppliedFilters from '../components/AppliedFilters.jsx';
 import FilterSheet from '../components/FilterSheet.jsx';
 import NoSetTimesBox from '../components/NoSetTimesBox.jsx';
 import SortSelect from '../components/SortSelect.jsx';
+import NoResults from '../components/NoResults.jsx';
+import { explainNoMatches, explainNoResults } from '../lib/noResults.js';
 import { useAnnounce } from '../components/Announcer.jsx';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 
@@ -72,9 +74,18 @@ function useResultsState() {
     write({ q: next }, { replace: !push && q !== '' });
   };
 
+  // Replace the whole search at once (a no-results fix, Clear search): one history step.
+  const replaceSearch = (topics, nextFilters) => {
+    setBox({ topics, draft: '' });
+    const next = topics.join(', ');
+    written.current = next;
+    write(nextFilters ? { q: next, filters: nextFilters } : { q: next });
+  };
+
   return {
     ...box,
     q,
+    replaceSearch,
     filters,
     sort,
     updateSearch,
@@ -153,6 +164,16 @@ export default function ResultsPage() {
   const listKey = `${topicsKey}|${fKey}|${state.sort}`;
   const searching = deferredTopics.length > 0;
   const searchFoundNothing = searching && results?.main.length === 0;
+  const nothingShown = Boolean(filtered) && (searchFoundNothing || filtered.totals.sections === 0);
+
+  // What didn't match and the one-change fixes (src/lib/noResults.js), only when nothing shows.
+  const noResults = useMemo(() => {
+    if (!nothingShown) return null;
+    if (searchFoundNothing) {
+      return explainNoMatches({ topics: deferredTopics, filters, search: (topics) => searchCourses(index, topics).main });
+    }
+    return explainNoResults({ hits: results.main, allHits: allCourses, filters, options, topics: deferredTopics });
+  }, [nothingShown, searchFoundNothing, deferredTopics, filters, index, results, allCourses, options]);
 
   // Read the count (only the count) once typing or filter changes settle; not on first load (the
   // load message covers that).
@@ -188,13 +209,26 @@ export default function ResultsPage() {
     pendingFocus.current = focus ?? null;
     state.setFilters(f);
   };
+  const focusResults = () => document.getElementById('results')?.focus();
+  // Runs once the change is on screen: filters apply at once, a new search after the deferred
+  // render (topicsKey), so the heading being focused is the one that stays.
   useEffect(() => {
     const focus = pendingFocus.current;
     pendingFocus.current = null;
     focus?.();
-  }, [fKey]);
+  }, [fKey, topicsKey]);
 
-  const clearAll = () => setFilters(DEFAULT_FILTERS, () => document.getElementById('results')?.focus());
+  const clearAll = () => setFilters(DEFAULT_FILTERS, focusResults);
+  // A no-results suggestion: one change, then focus on the results heading (design/README.md).
+  const applyFix = (fix) => {
+    pendingFocus.current = focusResults;
+    if (fix.topics) state.replaceSearch(fix.topics);
+    else state.setFilters(fix.filters);
+  };
+  const clearSearch = () => {
+    pendingFocus.current = focusResults;
+    state.replaceSearch([], DEFAULT_FILTERS);
+  };
 
   const fresh = term ? ageParts(term.fetchedAt, now) : null;
   const labelFor = (hit) => {
@@ -235,36 +269,30 @@ export default function ResultsPage() {
       {status === 'ready' && filtered && (
         <>
           {isStale(term.fetchedAt, now) && <StaleBanner fetchedAt={term.fetchedAt} now={now} />}
-          <div className="result-summary">
-            <div className="result-summary__text">
-              <h2 className="result-count" id="results" tabIndex={-1}>{countsText}</h2>
-              <p className="result-count__fresh">
-                {deferredTopics.length > 1 && !results.onlyDescription && chips.length === 0
-                  ? `${t.results.topicCounts(results.perTopic)}${t.format.sep}${t.results.seatsAsOfLower(fresh)}`
-                  : t.results.seatsAsOf(fresh)}
-              </p>
-            </div>
-            <SortSelect value={state.sort} searching={searching} onChange={state.setSort} />
-          </div>
-          {searchFoundNothing ? (
-            // The full no-results page (which topic to drop, one-change fixes) is build task 7.
-            <div className="no-matches">
-              <p className="no-matches__title">{t.results.noMatches(deferredTopics)}</p>
-              <p>{t.results.noMatchesHint}</p>
-            </div>
-          ) : filtered.totals.sections === 0 ? (
-            // Minimal for now; task 7 names the filter to loosen. Clear all is here and in the chips.
-            <div className="no-matches">
-              <p className="no-matches__title">{t.filters.noResults}</p>
-              <p>{t.filters.noResultsHint}</p>
-              <p>
-                <button type="button" className="button button--secondary no-matches__clear" onClick={clearAll}>
-                  {t.filters.clearAllFilters}
-                </button>
-              </p>
-            </div>
+          {noResults ? (
+            <NoResults
+              info={noResults}
+              topics={deferredTopics}
+              hasFilters={chips.length > 0}
+              onFix={applyFix}
+              onClearAll={clearAll}
+              onClearSearch={clearSearch}
+            />
           ) : (
-            <CourseList key={listKey} hits={filtered.main} bounds={bounds} labelFor={labelFor} linkSearch={linkSearch} />
+            <>
+              <div className="result-summary">
+                <div className="result-summary__text">
+                  <h2 className="result-count" id="results" tabIndex={-1}>{countsText}</h2>
+                  <p className="result-count__fresh">
+                    {deferredTopics.length > 1 && !results.onlyDescription && chips.length === 0
+                      ? `${t.results.topicCounts(results.perTopic)}${t.format.sep}${t.results.seatsAsOfLower(fresh)}`
+                      : t.results.seatsAsOf(fresh)}
+                  </p>
+                </div>
+                <SortSelect value={state.sort} searching={searching} onChange={state.setSort} />
+              </div>
+              <CourseList key={listKey} hits={filtered.main} bounds={bounds} labelFor={labelFor} linkSearch={linkSearch} />
+            </>
           )}
           {filtered.noSetTimes.length > 0 && (
             <NoSetTimesBox key={`n-${listKey}`} hits={filtered.noSetTimes} box={filtered.box} bounds={bounds} linkSearch={linkSearch} />

@@ -93,7 +93,6 @@ const en = {
     descriptionShow: (count) => `Show ${n(count)} ${plural(count, 'course', 'courses')}`,
     courseName: (code, title, noncredit) => `${code} · ${title}${noncredit ? ' (noncredit)' : ''}`,
     noMatches: (topics) => `No courses match ${topics.map((x) => `“${x}”`).join(' or ')}.`,
-    noMatchesHint: 'Check the spelling, try a shorter word, or remove a topic.',
     counts: ({ courses, sections }) =>
       `${n(courses)} ${plural(courses, 'course', 'courses')} · ${n(sections)} ${plural(sections, 'section', 'sections')}`,
     seatsAsOf: ({ unit, n: x }) => {
@@ -206,6 +205,15 @@ const en = {
       times: { morning: 'Before noon', afternoon: 'Noon–5 PM', evening: '5 PM or later' },
       open: 'Open seats',
       formats: (names) => (names.length ? `Format: ${names.join(', ')}` : 'No formats'),
+      formatsExcept: (names) => `No ${names.join(' or ')}`,
+      formatShort: {
+        'in-person': 'in-person',
+        hybrid: 'hybrid',
+        live: 'live online',
+        'self-paced': 'self-paced online',
+        hyflex: 'HyFlex',
+        arranged: 'times arranged',
+      },
       ge: (key, label) => (key === 'uc' || key === 'csu' ? label : `Counts for ${label.replace(/^Any /, '').replace(/ area$/, '')}`),
       zeroCost: 'Zero textbook cost',
       spanish: 'Taught in Spanish',
@@ -229,7 +237,87 @@ const en = {
       listHeading: 'Sections with no set meeting times',
     },
     noResults: 'No sections match your filters.',
-    noResultsHint: 'Remove a filter or clear them all. Your search topics stay.',
+  },
+
+  // No results (noresults.png; src/lib/noResults.js)
+  noResults: {
+    headingAll: 'No sections match all of these',
+    headingOne: 'No sections match this',
+    tryOne: 'Try one change:',
+    noSingleFix: 'No single change brings sections back. Clear the filters to start over.',
+    // "Photography courses" / "Courses matching “art” or “music”"
+    subject: (topics) =>
+      topics.length === 1
+        ? `${topics[0].charAt(0).toUpperCase()}${topics[0].slice(1)} courses`
+        : `Courses matching ${topics.map((x) => `“${x}”`).join(' or ')}`,
+    groupNames: {
+      daytime: 'Days & times',
+      open: 'Open seats only',
+      formats: 'Format',
+      ge: 'Counts for',
+      campuses: 'Campus',
+      units: 'Units',
+      more: 'More',
+    },
+    when: {
+      plural: { morning: 'mornings', afternoon: 'afternoons', evening: 'evenings' },
+      single: { morning: 'morning', afternoon: 'afternoon', evening: 'evening' },
+      // ("Tue & Thu", ["evening"]) -> "Tue & Thu evenings"; (null, ["evening"]) -> "evenings";
+      // ("Tue & Thu", []) -> "a Tue & Thu week"
+      tiles: (days, times) => {
+        const w = en.noResults.when;
+        if (!times.length) return `a ${days} week`;
+        const list = times.map((k) => w.plural[k]).join(' or ');
+        return days ? `${days} ${list}` : list;
+      },
+      range: (days, range) => (days ? `${days}, ${range}` : range),
+    },
+    // What didn't match. subject is "Photography courses" or null (no search).
+    why: {
+      daytime: (s, when) => (s ? `${s} don’t fit ${when} this term.` : `No sections fit ${when} this term.`),
+      open: (s) => (s ? `${s} are all full or waitlisted right now.` : 'Every section is full or waitlisted right now.'),
+      formats: (s, names) => (s ? `${s} aren’t offered as ${names.join(', ')}.` : `No sections are offered as ${names.join(', ')}.`),
+      ge: (s, names) => (s ? `${s} don’t count for ${names.join(' or ')}.` : `No sections count for ${names.join(' or ')}.`),
+      campuses: (s, names) => (s ? `${s} aren’t offered at ${names.join(' or ')}.` : `No sections at ${names.join(' or ')}.`),
+      units: (s, label) => (s ? `${s} aren’t ${label}.` : `No sections are ${label}.`),
+      zeroCost: (s) => (s ? `${s} don’t have zero textbook cost.` : 'No sections have zero textbook cost.'),
+      spanish: (s) => (s ? `${s} aren’t taught in Spanish.` : 'No sections are taught in Spanish.'),
+      noncredit: (s) => (s ? `${s} are all noncredit.` : 'Every section is noncredit.'),
+    },
+    together: (topics, total, name, removed) =>
+      `${topics ? `There ${plural(total, 'is', 'are')} ${n(total)} ${topics.map((x) => `“${x}”`).join(' or ')} ${plural(total, 'section', 'sections')}, but none fit` : 'No section fits'} all your filters together. “${name}” rules out the most: ${n(removed)} of ${n(total)} sections.`,
+    // Suggestions: each names the filter it changes (design/README.md "No results").
+    remove: (label, group) => `Remove “${label}”${group && !label.startsWith(group) ? ` (${group})` : ''}`,
+    removeAll: (labels, group) => `Remove ${listAnd(labels.map((x) => `“${x}”`))}${group ? ` (${group})` : ''}`,
+    include: (format) =>
+      `${{
+        'in-person': 'Include in-person sections',
+        hybrid: 'Include hybrid',
+        live: 'Include live online',
+        'self-paced': 'Include self-paced online',
+        hyflex: 'Include HyFlex',
+        arranged: 'Include times arranged with instructor',
+      }[format]} (Format)`,
+    allFormats: 'Allow every format (Format)',
+    searchAll: (topics) => `Search all courses, not just ${topics.map((x) => `“${x}”`).join(' or ')}`,
+    searchAllDetail: 'Keeps your filters',
+    searchWord: (word) => `Search for “${word}” instead`,
+    fitsSchedule: 'No set times, so they fit your schedule',
+    preview: (codes, more) => `${codes.join(', ')}${more ? `, and ${n(more)} more` : ''}`,
+    courses: (x) => `${n(x)} ${plural(x, 'course', 'courses')}`,
+    sections: (x) => `${n(x)} ${plural(x, 'section', 'sections')}`,
+    // Read as one button name: "Remove “5 PM or later” (Days & times): 3 courses, 3 sections. ART 19, …"
+    fixLabel: (label, courses, sections, detail) =>
+      `${label}: ${n(courses)} ${plural(courses, 'course', 'courses')}, ${n(sections)} ${plural(sections, 'section', 'sections')}. ${detail}`,
+    noHelp: (labels) => `Removing ${labels.map((x) => `“${x}”`).join(' or ')} alone still shows nothing.`,
+    clearAll: 'Clear all filters',
+    clearKeeps: (topics) => `Keeps your search: ${topics.map((x) => `“${x}”`).join(', ')}.`,
+    // A search that matched nothing at all
+    searchHeading: (topics) => `No courses match ${topics.map((x) => `“${x}”`).join(' or ')}`,
+    searchHint: 'Check the spelling, or search by subject (like “art” or “biology”) or course number (like “ENGL C1000”).',
+    wordsPrompt: 'Or search for one of your words:',
+    clearSearch: 'Clear search',
+    clearSearchAndFilters: 'Clear search and filters',
   },
 
   sort: {
@@ -511,16 +599,103 @@ const en = {
     ],
   },
 
-  pages: {
-    shortlist: 'Shortlist',
-    about: 'About Class Finder',
-    feedback: 'Send feedback',
-    privacy: 'Privacy',
-    accessibility: 'Accessibility',
-    notFound: 'Page not found',
-    comingSoon: 'This page is coming soon.',
-    notFoundBody: 'There’s no page at this address.',
-    backToClasses: 'Back to classes',
+  // Short pages linked from the footer, in the same shape as privacy: title, intro, sections, links.
+  // links: { to } is a page on this site; { href } is another site.
+  about: {
+    title: 'About Class Finder',
+    intro: 'Class Finder is a free, unofficial way to search Santa Rosa Junior College classes and plan your week.',
+    sections: [
+      {
+        heading: 'What it does',
+        body: [
+          'Search by subject, course number, topic or instructor. Filter by the days and times that fit your week, open seats, format, campus and what a course counts for.',
+          'Save sections to a shortlist to see them on a week grid, spot time conflicts, and get the CRNs you need to register.',
+        ],
+      },
+      {
+        heading: 'Where the class data comes from',
+        body: [
+          'Class times, seats and course details come from SRJC’s public class schedule, the same one anyone can look up without signing in.',
+          'Class Finder copies it twice a day, so seat counts can be a few hours behind. Bear Cub Hub always has the latest.',
+        ],
+      },
+      {
+        heading: 'Registering',
+        body: [
+          'Class Finder can’t register you or hold a seat. When you’re ready, register in Bear Cub Hub with the CRNs from your shortlist.',
+        ],
+      },
+      {
+        heading: 'Not made by SRJC',
+        body: [
+          'Class Finder is an unofficial community project. It is not made or endorsed by Santa Rosa Junior College. If anything here doesn’t match SRJC’s schedule, SRJC’s schedule is right.',
+        ],
+      },
+    ],
+    links: [
+      { href: BEAR_CUB_HUB_REGISTER, label: 'Register in Bear Cub Hub' },
+      { href: 'https://classes.santarosa.edu/', label: 'SRJC Schedule of Classes' },
+      { to: '/privacy', label: 'Privacy' },
+    ],
+  },
+
+  accessibility: {
+    title: 'Accessibility',
+    intro: 'Class Finder should work for everyone, including people who use a screen reader, a keyboard, zoom or voice control. Our goal is to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.',
+    sections: [
+      {
+        heading: 'What we’ve done',
+        body: [
+          'Everything works with a keyboard, and the control you’re on always has a clear outline.',
+          'Screen readers hear result counts, saves and copies as they happen, without losing their place on the page.',
+          'Text and controls meet AA color contrast, and seat status and time conflicts are always written out, never shown by color alone.',
+          'Pages work on small phone screens and at 200% zoom. Animations are skipped if your device asks for less motion.',
+          'The words are plain: a course is what you take, a section is one offering of it with its own CRN, days and times.',
+        ],
+      },
+      {
+        heading: 'What we’re still checking',
+        body: [
+          'We haven’t finished testing with screen reader users or running automated checks on every page. Some things may still be hard to use.',
+        ],
+      },
+      {
+        heading: 'Report a problem',
+        body: [
+          'If something is hard to use, we want to know: what page you were on, what you were trying to do, and what device or assistive technology you use. A way to send us a note is coming soon.',
+          'Problems with Bear Cub Hub or SRJC’s own pages are SRJC’s to fix, so please tell SRJC about those directly.',
+        ],
+      },
+    ],
+    links: [{ to: '/feedback', label: 'Send feedback' }],
+  },
+
+  feedback: {
+    title: 'Send feedback',
+    intro: 'A way to send feedback is coming soon.',
+    sections: [
+      {
+        heading: 'What’s next',
+        body: [
+          'We’re setting up a simple way to tell us what’s broken, confusing or missing. It won’t need an account.',
+          'Until then, if a class’s times or seats look wrong here, check Bear Cub Hub or SRJC’s Schedule of Classes. They are always right.',
+        ],
+      },
+    ],
+    links: [
+      { href: 'https://classes.santarosa.edu/', label: 'SRJC Schedule of Classes' },
+      { to: '/', label: 'Back to classes' },
+    ],
+  },
+
+  notFound: {
+    title: 'Page not found',
+    intro: 'There’s no page at this address. The link may be old or have a typo.',
+    sections: [],
+    links: [
+      { to: '/', label: 'Search classes' },
+      { to: '/shortlist', label: 'Open your shortlist' },
+    ],
   },
 
   docTitle: (page) => (page ? `${page} · Class Finder (unofficial)` : 'Class Finder (unofficial): SRJC class search'),

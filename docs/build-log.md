@@ -267,3 +267,63 @@ one open term).
 **Questions for Ross**
 - OK that "Got it" clears change notices (except cancelled)? The mockup has no way to dismiss them.
 - Folding empty hours on the phone page too (not only the rail)?
+
+## Task 7: No results and other states (2026-12-10)
+
+**Built**
+- `src/lib/noResults.js` (+ 11 tests in `noResults.test.js` on `data/202730.json`):
+  - `explainNoResults({ hits, allHits, filters, options, topics })`: what didn't match, one-change fixes with counts, removals
+    that don't help, and `rankBlockers` (active filter groups ordered by how many sections each turns away).
+  - `explainNoMatches({ topics, search, filters })`: a search that found nothing; offers single words from a several-word
+    topic that do match ("Search for “basket” instead · 7 courses").
+- `src/components/NoResults.jsx`: both variants per noresults.png. Its heading is `h2#results`, so fixes, Clear all and
+  Clear search send focus to the results heading like everywhere else; the count is spoken by the existing one live region.
+- `src/pages/InfoPage.jsx` replaces `PlaceholderPage` (deleted): About, Accessibility, Send feedback and a real 404 page
+  (`*` route: "Page not found" with "Search classes" / "Open your shortlist"). Text in `t.about`, `t.accessibility`,
+  `t.feedback`, `t.notFound` (same shape as `t.privacy`); `t.pages` removed.
+- Format chip reads "No self-paced online" when one or two formats are left out (noresults.png), else "Format: …" as before.
+
+**How fixes are found**
+- Candidates: each applied-filter chip removed; each left-out format put back ("Include self-paced online (Format)"); "Allow
+  every format" when 2+ are out; for groups with several OR picks (time tiles, Counts for, Campus) the whole group cleared,
+  since removing one pick only narrows. Each is run through `applyFilters`; those returning sections are ranked by courses,
+  then sections; up to 4 shown. Duplicates (same resulting filters) dropped.
+- "Search all courses, not just “photography”" (keeps filters) is offered last, after the fixes that keep the search, even
+  when it brings back more: dropping the topic changes what the student is looking for.
+- Plain-words reason: the filter that removed the most and by itself leaves nothing ("Photography courses don’t fit Tue & Thu
+  evenings this term."; for days/times this means no section *with set times* fits). If no one filter explains it: "There are
+  9 “photography” sections, but none fit all your filters together. “Counts for” rules out the most: 8 of 9 sections."
+- Counts on each suggestion show both words (bold "3 courses", small "3 sections"); the mockup shows only sections.
+
+**For task 8 (hand-off)**
+- Every fix has `target: { group, option }` (documented at the top of `noResults.js`), also rendered as `data-group` /
+  `data-option` on the button. `NoResults` takes an optional `onPreview(target | null)`, called on hover/focus and
+  leave/blur. Task 8 only needs to keep that target in state and draw the dashed outline + "Suggested change" label on the
+  matching panel control. Groups: daytime, open, formats, ge, campuses, units, more, search.
+
+**States reviewed against states.png**
+- Loading, can't load (Try again / Open shortlist), stale banner, empty shortlist, changed/different-term/shared shortlist,
+  save confirmation and description-not-available already matched; no changes. Stale banner keeps its "Open Bear Cub Hub ↗"
+  link (not in the mockup; useful) and says "Tuesday at 6:17 AM" (the shared update phrase).
+- Live regions: still only the Announcer (checked in the browser: one `aria-live` element). Async announcements: load
+  progress/result/error once (useLoadAnnouncements), counts after filters/typing, saves, copies. Zero results announce
+  "No sections match your filters." / "No courses match “…”."
+
+**Typo search:** heading "No courses match “underwater basket weaving”", hint to check spelling or search by subject/number,
+word fixes, and "Clear search" (or "Clear search and filters" when filters are on; one history step). Decided over a plain
+"Clear all" label because it says what it clears.
+
+**Verified** at 390 px: photography + Tue/Thu + 5 PM or later + Open seats + no self-paced (matches noresults.png: same two
+fixes, "Removing “Only Tue, Thu” or “Open seats” alone still shows nothing."), fix click → URL, focus on heading, count
+announced; Back + Clear all filters keeps `?q=photography`; underwater basket weaving with and without Cal-GETC 1A; Cal-GETC 2
++ Spanish (no search); loading skeleton; 404; Accessibility. 1280 px renders in the centered column. Tue/Thu + 5 PM + Open
+seats + Cal-GETC 1A without a search is *not* zero (EMLS 10, ENGL C1000), so it shows results.
+
+**Gaps**
+- A client-side 404 still returns HTTP 200 (Vercel rewrites every path to index.html). Fine for users; crawlers see 200.
+- No JSX tests (no runner); the logic is tested.
+
+**Questions for Ross**
+- Send feedback: there's no public contact address yet, so the page says feedback is coming soon (no form, no mailto).
+  What address or tool should it use? The Accessibility page's "Report a problem" points there too.
+- Should "Search all courses, not just “x”" be offered at all, or only when no filter fix exists?

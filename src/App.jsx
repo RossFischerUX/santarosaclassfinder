@@ -4,7 +4,7 @@ import { t } from './strings/index.js';
 import SiteHeader from './components/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import InfoPage from './pages/InfoPage.jsx';
 import CoursePage from './pages/CoursePage.jsx';
 import ShortlistPage from './pages/ShortlistPage.jsx';
 import PrivacyPage from './pages/PrivacyPage.jsx';
@@ -59,11 +59,11 @@ export default function App() {
         <Route index element={<ResultsPage />} />
         <Route path="course/:id" element={<CoursePage />} />
         <Route path="shortlist" element={<ShortlistPage />} />
-        <Route path="about" element={<PlaceholderPage title={t.pages.about} />} />
-        <Route path="feedback" element={<PlaceholderPage title={t.pages.feedback} />} />
+        <Route path="about" element={<InfoPage content={t.about} />} />
+        <Route path="feedback" element={<InfoPage content={t.feedback} />} />
         <Route path="privacy" element={<PrivacyPage />} />
-        <Route path="accessibility" element={<PlaceholderPage title={t.pages.accessibility} />} />
-        <Route path="*" element={<PlaceholderPage title={t.pages.notFound} body={t.pages.notFoundBody} />} />
+        <Route path="accessibility" element={<InfoPage content={t.accessibility} />} />
+        <Route path="*" element={<InfoPage content={t.notFound} />} />
       </Route>
     </Routes>
   );

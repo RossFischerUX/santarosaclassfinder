@@ -279,3 +279,10 @@ test('counting is fast enough to run on every change', () => {
   assert.ok(ms < 50, `${ms.toFixed(1)} ms`);
   console.log(`# filterCounts over ${total} sections: ${ms.toFixed(1)} ms`);
 });
+
+test('format chip: one or two left out reads as what is gone', () => {
+  const label = (formats) => filterChips(F({ formats }), null).find((c) => c.key === 'formats').label;
+  assert.equal(label(FORMATS.filter((k) => k !== 'self-paced')), 'No self-paced online');
+  assert.equal(label(['in-person', 'hybrid', 'hyflex', 'arranged']), 'No live online or self-paced online');
+  assert.equal(label(['in-person']), 'Format: In person');
+});
