@@ -5,12 +5,12 @@ import { useTermData } from '../data/TermData.jsx';
 import { useShortlist } from '../data/Shortlist.jsx';
 import { ChevronDownIcon, HeartIcon } from './Icons.jsx';
 import SaveConfirmation from './SaveConfirmation.jsx';
-import { PANEL_IDS, useDesktop } from '../data/Desktop.jsx';
+import { useDesktop } from '../data/Desktop.jsx';
 
 export default function SiteHeader() {
   const { index, termInfo, selectTerm } = useTermData();
   const { count } = useShortlist();
-  const { railPage, openRail } = useDesktop();
+  const { railPage } = useDesktop();
   const terms = index?.terms ?? [];
   // The count badge pops when a section is added (none with reduced motion).
   const [pop, setPop] = useState(false);
@@ -55,19 +55,8 @@ export default function SiteHeader() {
             <ChevronDownIcon />
           </label>
         )}
-        {railPage ? (
-          // Desktop pages with the rail: the heart opens the rail, or moves focus to it.
-          <button
-            type="button"
-            id="shortlist-link"
-            className="shortlist-link"
-            aria-label={t.header.shortlistPanelLabel(count)}
-            aria-controls={PANEL_IDS.rail}
-            onClick={openRail}
-          >
-            {heart}
-          </button>
-        ) : (
+        {/* Desktop pages with the rail: no heart here; the rail (or its tab) shows the shortlist and count. */}
+        {!railPage && (
           <Link to="/shortlist" id="shortlist-link" className="shortlist-link" aria-label={t.header.shortlistLabel(count)}>
             {heart}
           </Link>

@@ -43,7 +43,6 @@ const en = {
     termLabel: 'Term',
     shortlistLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}`,
     // Desktop: the heart opens the shortlist rail (or moves focus to it).
-    shortlistPanelLabel: (count) => `Shortlist, ${n(count)} ${plural(count, 'section', 'sections')}, go to panel`,
   },
 
   // Desktop side panels (900 px and up): the filter panel and the shortlist rail, and their edge tabs.

@@ -22,6 +22,7 @@ const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemov
         <h3 className="rail-row__code">
           <Link to={`/course/${encodeURIComponent(code)}`}>{code}</Link>
         </h3>
+        {entry.title && <p className="rail-row__title">{entry.title}</p>}
         <p className="rail-row__when">
           {lines.map((line, i) => (
             <span key={i}>{line}</span>
