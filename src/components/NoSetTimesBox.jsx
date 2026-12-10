@@ -6,13 +6,14 @@ import CourseList from './CourseList.jsx';
 // sections without set weekly times (self-paced online, arranged with the instructor, one-day only)
 // wait here instead of mixing into the timed results. "Fit your schedule" is said only of
 // self-paced online sections. The button shows them as cards right below.
-export default function NoSetTimesBox({ hits, box, bounds, linkSearch }) {
+export default function NoSetTimesBox({ hits, box, bounds, linkSearch, fade = false }) {
   const [open, setOpen] = useState(false);
+  const [fadeIn] = useState(fade);
   const w = t.filters.noSetTimes;
   const onlySelfPaced = box.selfPaced === box.sections;
   return (
     <>
-      <section className="no-set-times" aria-labelledby="no-set-times-heading">
+      <section className={`no-set-times${fadeIn ? ' results-fade' : ''}`} aria-labelledby="no-set-times-heading">
         <h2 className="no-set-times__title" id="no-set-times-heading">{w.heading(box.sections)}</h2>
         <p className="no-set-times__body">{onlySelfPaced ? w.selfPacedOnly(box.courses) : w.mixed(box)}</p>
         <button

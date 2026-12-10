@@ -405,7 +405,16 @@ const en = {
     noneFit: 'No sections of this course fit your filters. Uncheck the box above to see them all.',
     groups: { setTimes: 'At set times', noSetTimes: 'No set meeting times' },
     groupHeading: (label, count) => `${label} · ${n(count)}`,
+    groupHeadingFit: (label, count) => `${label} · ${n(count)} ${plural(count, 'fits', 'fit')} your filters`,
     showMore: (x) => `Show ${n(x)} more ${plural(x, 'section', 'sections')} (waitlisted or full)`,
+    // With "Only sections that fit" on, a group's button also holds the sections outside the filters
+    // (desktop-detail.png): "Show 2 more at set times (outside your filters)".
+    groupWhere: { setTimes: 'at set times', noSetTimes: 'with no set times' },
+    showMoreOutside: (x, where, closed, outside) =>
+      `Show ${n(x)} more ${where} (${[
+        outside && (closed ? `${n(outside)} outside your filters` : 'outside your filters'),
+        closed && `${n(closed)} waitlisted or full`,
+      ].filter(Boolean).join(', ')})`,
     linkedOne: 'Take these together: a lecture and its lab. Saving one saves both.',
     linkedMany: (labs) => `Take these together: the lecture and one of its ${n(labs)} labs. Saving a lab saves the lecture too.`,
     linkedLabel: (code) => `${code} lecture and lab, taken together`,

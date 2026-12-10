@@ -16,7 +16,8 @@ export default function CourseSections({ course, filters, options, bounds, fresh
   const seats = seatSummary(course.sections);
   const total = course.sections.length;
   const chips = result.filtersOn ? filterChips(filters, options).map((c) => c.label).join(t.format.sep) : '';
-  const groups = result.groups.filter((g) => g.count > 0);
+  const groups = result.groups.filter((g) => g.count > 0 || g.more.length > 0);
+  const noneFit = result.groups.every((g) => g.count === 0);
 
   const toggle = (e) => {
     const next = e.target.checked;
@@ -45,11 +46,10 @@ export default function CourseSections({ course, filters, options, bounds, fresh
           </div>
         )}
       </div>
-      {groups.length === 0 ? (
-        <p className="course-sections__none">{t.course.noneFit}</p>
-      ) : (
-        groups.map((g) => <SectionGroup key={g.key} group={g} course={course} bounds={bounds} />)
-      )}
+      {noneFit && <p className="course-sections__none">{t.course.noneFit}</p>}
+      {groups.map((g) => (
+        <SectionGroup key={g.key} group={g} course={course} bounds={bounds} onlyFit={result.onlyFit} />
+      ))}
     </section>
   );
 }

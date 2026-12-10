@@ -398,3 +398,74 @@ conflict"; header heart focuses the rail heading. No console errors. `npm test` 
 - Focus on panel open/close (above): spec or README?
 - OK to add Remove (filled heart) to rail rows?
 - The desktop save confirmation over the edge of the results at 1280 px with filters open: acceptable, or move it elsewhere?
+
+## Task 9: Accessibility pass (2026-12-10)
+
+**Built**
+- `npm run test:a11y` (`playwright.config.mjs`, `tests/a11y.spec.mjs`): builds, serves `dist/` with `vite preview` (port 4179),
+  runs axe-core (`wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`) at 390×844 and 1280×800 on: results (empty, search + filters,
+  with saved sections), filter sheet open (phone), course detail (ENGL C1000 with/without filters, CHEM 12B), shortlist with
+  seeded saved sections (built from today's data via `makeItem`) and empty, both no-results variants, About, Privacy,
+  Accessibility, Feedback, 404, and the save confirmation showing. Plus: exactly one live region; nothing animates under
+  reduced motion. Waits for animations to finish before measuring contrast. New devDependencies: `@playwright/test`,
+  `@axe-core/playwright` (the standard pair; dev only, nothing ships). `npm test` is unchanged (node --test only).
+- `.github/workflows/ci.yml`: pull requests and pushes to main → Node 22, `npm ci`, `npm test`, `npm run build`, Playwright
+  Chromium, `npm run test:a11y`. fetch-data.yml untouched (its GITHUB_TOKEN commits don't start CI).
+
+**axe found and fixed** (only one rule failed, on every page): `label-content-name-mismatch` (2.5.3).
+- Header home link had `aria-label="Class Finder, home"` hiding the visible "Unofficial community project"; now the name is the
+  visible text plus hidden ", home". No-results fix buttons had a reordered `aria-label`; now the name is the visible text in
+  reading order with hidden full stops between parts (`t.noResults.fixSep`; `fixLabel` removed).
+- After that: 35 checks pass, 0 violations, at both sizes.
+
+**Manual review fixes**
+- 44 px targets: CRN copy buttons (32 px), chip ✕ (32 px), filter chips (36 px) and text-style buttons (22 px) get an invisible
+  44 px hit area (`::after`), no visual change. Changed-sections link and "Got it" and the shortlist notice buttons → 44 px.
+- Filter group disclosure names read "Counts for, Transfers to CSU 49 · …" (hidden comma; was "Counts forTransfers…").
+- Forced colors: filled buttons (Filters, Show N, primary), the no-set-times box, rail notices, linked-pair note, shortlist
+  notices, tab and checklist counts, the footer and the hovered preview row now keep an edge. Checked with Playwright
+  `forcedColors: 'active'`: picked tiles show the 4 px border, badges/chips/tags keep edges.
+
+**Gaps from earlier tasks**
+1. Desktop save confirmation never covers the results now when there's any other room. `confirmationPlace` in `lib/panels.js`
+   (+ tests) measures the live layout: beside the tab when ≥190 px is free right of the results (narrow widths stack the
+   button under the text); else over the bottom of the open filter panel (1280 px with filters open lands here); else left of
+   the results. Re-measured on resize, `#main` resize and panel transitions. Still right after the rail tab in the DOM (it
+   closes on the next key anyway, so the visual/DOM mismatch when it sits on the left isn't reachable by Tab).
+   **Limitation:** 900–~1300 px with *both* panels collapsed has no free column; there it still sits beside the tab over the
+   results' right edge (page keeps `scroll-padding-bottom`, closes on next key/tap). The caller's "within the rail's column"
+   idea doesn't fit: a collapsed rail is 0 px wide.
+2. Course detail now follows desktop-detail.png at every width (no spec conflict: the checkbox stays, spec only requires it):
+   group headings "At set times · 6 fit your filters" while "Only sections that fit" is on; each group's "Show N more"
+   also holds that group's sections outside the filters: "Show 2 more at set times (outside your filters)", mixed →
+   "(1 outside your filters, 7 waitlisted or full)"; only closed → the old "(waitlisted or full)". A group with 0 fitting
+   sections shows its heading and button. Kept our hint "26 sections don't fit: Only Tue, Thu · …" over the mockup's
+   "· 10 more don't" (it names the filters). `detailGroups` returns `onlyFit`, `closed`, `outsideCount` (+1 test).
+3. Results cross-fade on filter/sort changes (opacity 0.25→1, 200 ms, `.results-fade`), not on typing; none with reduced
+   motion. Opacity only, so the scroll rule from task 8 is unaffected.
+4. 404 still returns HTTP 200 on Vercel. Left as a known limitation: the fix (rewrite only the known routes, ship a copy of
+   index.html as `404.html`) means listing every route in vercel.json and can't be tested here without the Vercel CLI.
+
+**Verified by hand** (dev server, built-in browser + Playwright) — checklist
+- [x] Tab order at 1280: skip links → header (white rings) → filters tab → panel → search → sort → cards (link, CRN, heart) →
+  rail tab → rail. At 390: skip links → header → search → Filters → cards. Rings 3 px everywhere; focus-on-dark on ink.
+- [x] Filter sheet: focus to title, Shift+Tab wraps to "Show N", Escape closes, focus back on Filters; page `inert`.
+- [x] Escape closes the save confirmation and edge-tab tooltip; live filtering keeps focus on the checkbox.
+- [x] Focus after controls disappear: course "Show N more" → first new row; shortlist Remove → next row + "Removed PSYC 9 · Undo".
+- [x] Live region (one): "4 courses · 7 sections" after a panel filter; "Saved PSYC C1000. 1 section in your shortlist.";
+  "Removed PSYC 9. 3 sections in your shortlist."
+- [x] Headings: H1 first in `<main>` on every page. On desktop results the filter panel's "Filters" H2 comes before main's H1 in
+  the document (the panel is a named `aside` before `<main>`); acceptable, noted for the SR test.
+- [x] Landmarks: banner, Filters/Your shortlist asides, main, search form (`role=search`), back-bar nav, Site nav, contentinfo.
+- [x] Icon buttons all have names; aria-pressed (hearts), aria-expanded/controls (edge tabs, filter groups, no-set-times box).
+- [x] Reflow: no horizontal scroll at 320 px on 11 pages (and at 1280). 200% zoom of 1280 = 640 px = phone layout.
+- [x] Reduced motion: emulated; 0 elements with a transition or animation left. Forced colors: emulated, screenshot checked.
+- **Needs Ross with a real screen reader (VoiceOver on iPhone + Mac, NVDA on Windows):** count announcements while typing and
+  filtering (timing, no double reads); save/overlap sentences; filter tiles read as checkboxes with "adds 66 sections";
+  sheet as a modal (VoiceOver rotor stays inside); edge tab state changes; the week grid's hidden by-day list; the course
+  "Show N more" focus landing; the copy "✓ Copied" name change; 0-count options read as dimmed; Windows High Contrast for real.
+
+**Questions for Ross**
+- 1280 px with filters open: the confirmation sits over the bottom of the filter panel. OK, or prefer it beside the tab over
+  the results' edge (the old behaviour)?
+- Course detail now uses the desktop-detail grouping at all widths. OK on phones too?

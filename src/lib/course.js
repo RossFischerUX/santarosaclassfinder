@@ -95,14 +95,23 @@ export function detailGroups(course, F, { onlyFit = true } = {}) {
   const all = sectionUnits(course.sections);
   let shownSections = 0;
   const listed = [];
+  // With "only sections that fit" on: units that don't fit at all. Each group offers them after its
+  // own fitting sections ("Show 2 more at set times (outside your filters)", desktop-detail.png).
+  const outside = [];
   for (const u of all) {
     let unit = u;
     if (filtersOn && onlyFit) {
       if (u.section) {
-        if (!fits(u.section)) continue;
+        if (!fits(u.section)) {
+          outside.push(u);
+          continue;
+        }
       } else {
         const labs = u.labs.filter(fits);
-        if (!fits(u.lecture) || !labs.length) continue;
+        if (!fits(u.lecture) || !labs.length) {
+          outside.push(u);
+          continue;
+        }
         unit = { ...u, labs };
       }
     }
@@ -124,17 +133,21 @@ export function detailGroups(course, F, { onlyFit = true } = {}) {
 
   const timed = (u) => sectionFacts(course, lead(u)).timed.length > 0;
   const byTime = (a, b) => compareSections(lead(a), lead(b));
+  // Each group: open (shown first), more (behind its "Show N more" button), count (sections that
+  // fit, or all of them without filters), closed / outsideCount (what "more" holds, for its label).
   const groups = [
-    { key: 'setTimes', units: listed.filter(timed) },
-    { key: 'noSetTimes', units: listed.filter((u) => !timed(u)) },
-  ].map(({ key, units }) => {
-    const sorted = [...units].sort(byTime);
+    { key: 'setTimes', test: timed },
+    { key: 'noSetTimes', test: (u) => !timed(u) },
+  ].map(({ key, test }) => {
+    const sorted = listed.filter(test).sort(byTime);
+    const away = outside.filter(test).sort(byTime);
     const open = sorted.filter(unitOpen);
     const rest = sorted.filter((u) => !unitOpen(u));
-    const count = units.reduce((n, u) => n + unitSections(u).length, 0);
-    return open.length ? { key, open, more: rest, count } : { key, open: rest, more: [], count };
+    const count = sectionsIn(sorted);
+    const [shown, more] = open.length ? [open, rest] : [rest, []];
+    return { key, open: shown, more: [...more, ...away], count, closed: sectionsIn(more), outsideCount: sectionsIn(away) };
   });
-  return { filtersOn, notFitting, shownSections, groups };
+  return { filtersOn, onlyFit: filtersOn && onlyFit, notFitting, shownSections, groups };
 }
 
 // Number of sections in a list of units (for "Show 7 more sections").

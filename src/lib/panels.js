@@ -36,3 +36,22 @@ export function setPanel(stored, wide, which, open) {
   if (open && !wide) next[OTHER[which]] = false;
   return next;
 }
+
+// Where the desktop save confirmation goes while the rail is collapsed (design/README.md: beside the
+// shortlist tab, never over the results column). Measured in px from the live layout:
+//   win: window width; main: { left, right } of the results column; filters: { left, width } of the
+//   open filter panel, or null; tab: the edge tab's width; gap: space kept around the box.
+// -> { side: 'right' | 'left', inset, width, covers } where inset is the distance from that window edge.
+// 1. Beside the tab, in the space right of the results, when at least minWidth fits there.
+// 2. Else over the bottom of the open filter panel (a column the student isn't using at that moment).
+// 3. Else in the space left of the results.
+// 4. Else (narrow desktop with both panels collapsed) nowhere is free: beside the tab, over the results'
+//    edge (covers: true). The page keeps room for it at the bottom, and the next key or tap closes it.
+export function confirmationPlace({ win, main, filters, tab, gap, maxWidth = 320, minWidth = 190 }) {
+  const right = win - main.right - tab - 2 * gap;
+  if (right >= minWidth) return { side: 'right', inset: tab + gap, width: Math.min(maxWidth, right), covers: false };
+  if (filters) return { side: 'left', inset: filters.left, width: filters.width, covers: false };
+  const left = main.left - 2 * gap;
+  if (left >= minWidth) return { side: 'left', inset: gap, width: Math.min(maxWidth, left), covers: false };
+  return { side: 'right', inset: tab + gap, width: Math.min(maxWidth, win - tab - 2 * gap), covers: true };
+}

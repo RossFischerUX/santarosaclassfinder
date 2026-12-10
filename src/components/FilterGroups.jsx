@@ -119,6 +119,7 @@ export function FilterGroup({ heading, summary, selected, defaultOpen = false, g
         >
           <span className="filter-group__titles">
             <span className="filter-group__title">{heading}</span>
+            {!open && summary && <span className="visually-hidden">, </span>}
             {!open && summary && (
               <span className={`filter-group__summary${selected ? ' is-selected' : ''}`}>{summary}</span>
             )}

@@ -91,3 +91,17 @@ test('linked set with filters: the lecture must fit, and only fitting labs are l
   assert.deepEqual(crns(r.groups[0].open), ['31356', '31357', '31358']);
   assert.equal(r.notFitting, 3);
 });
+
+test('only sections that fit: each group holds its own outside-the-filters sections behind "Show N more"', () => {
+  const c = course('ENGL C1000');
+  const on = detailGroups(c, F('days=tue,thu&time=evening'));
+  assert.equal(on.onlyFit, true);
+  const total = on.groups.reduce((n, g) => n + g.count + sectionsIn(g.more) - g.closed, 0);
+  // Every section is either listed as fitting or behind a group's button.
+  assert.equal(on.groups.reduce((n, g) => n + sectionsIn(g.open) + sectionsIn(g.more), 0), 49);
+  assert.equal(total, 49);
+  assert.equal(on.groups.reduce((n, g) => n + g.outsideCount, 0), on.notFitting);
+  const off = detailGroups(c, F('days=tue,thu&time=evening'), { onlyFit: false });
+  assert.equal(off.onlyFit, false);
+  assert.ok(off.groups.every((g) => g.outsideCount === 0));
+});

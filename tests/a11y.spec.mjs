@@ -114,3 +114,16 @@ test('save confirmation showing', async ({ page }, info) => {
   await expect(page.locator('.save-confirmation')).toBeVisible();
   await expectNoViolations(page);
 });
+
+test('one live region on the page, and nothing animates with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withShortlist(page);
+  await page.goto('/?q=psychology&days=tue,thu');
+  await ready(page);
+  await expect(page.locator('[aria-live], [role=status], [role=alert], [role=log], output')).toHaveCount(1);
+  const moving = await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => {
+    const cs = getComputedStyle(e);
+    return parseFloat(cs.transitionDuration) > 0.001 || (cs.animationName !== 'none' && parseFloat(cs.animationDuration) > 0.001);
+  }).map((e) => e.className).slice(0, 5));
+  expect(moving).toEqual([]);
+});

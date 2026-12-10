@@ -167,6 +167,14 @@ export default function ResultsPage() {
   const countsText = filtered ? t.results.counts({ courses: filtered.main.length, sections: sectionCount(filtered.main) }) : '';
   const topicsKey = deferredTopics.join('\n');
   const listKey = `${topicsKey}|${fKey}|${state.sort}`;
+  // Spec "Motion": applying filters cross-fades the results (not typing; none with reduced motion).
+  // The lists remount on a new listKey, so a fade class set at mount plays once.
+  const filterKey = `${fKey}|${state.sort}`;
+  const lastFilterKey = useRef(filterKey);
+  const fadeResults = lastFilterKey.current !== filterKey;
+  useEffect(() => {
+    lastFilterKey.current = filterKey;
+  }, [filterKey]);
   const searching = deferredTopics.length > 0;
   const searchFoundNothing = searching && results?.main.length === 0;
   const nothingShown = Boolean(filtered) && (searchFoundNothing || filtered.totals.sections === 0);
@@ -325,11 +333,11 @@ export default function ResultsPage() {
                 </div>
                 <SortSelect value={state.sort} searching={searching} onChange={state.setSort} />
               </div>
-              <CourseList key={listKey} hits={filtered.main} bounds={bounds} labelFor={labelFor} linkSearch={linkSearch} />
+              <CourseList key={listKey} fade={fadeResults} hits={filtered.main} bounds={bounds} labelFor={labelFor} linkSearch={linkSearch} />
             </>
           )}
           {filtered.noSetTimes.length > 0 && (
-            <NoSetTimesBox key={`n-${listKey}`} hits={filtered.noSetTimes} box={filtered.box} bounds={bounds} linkSearch={linkSearch} />
+            <NoSetTimesBox key={`n-${listKey}`} fade={fadeResults} hits={filtered.noSetTimes} box={filtered.box} bounds={bounds} linkSearch={linkSearch} />
           )}
           {filtered.description.length > 0 && (
             <DescriptionMatches key={`d-${listKey}`} hits={filtered.description} bounds={bounds} linkSearch={linkSearch} />

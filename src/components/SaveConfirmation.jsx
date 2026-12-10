@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { t } from '../strings/index.js';
 import { useShortlist } from '../data/Shortlist.jsx';
+import { PANEL_IDS, TAB_IDS } from '../data/Desktop.jsx';
+import { confirmationPlace } from '../lib/panels.js';
 
 // "Saved. 4 sections in your shortlist." (or the overlap) with a View link, after tapping a heart
 // (spec "Saving on phones"). It stays until the next tap, scroll or key press, never on a timer,
 // and never takes focus. Screen readers hear it through the one live region (Shortlist.jsx), so this
 // box is not a live region itself. It sits in the DOM right after the header's shortlist link, and
 // the page keeps room for it at the bottom while it shows.
-// onShow (desktop, rail collapsed): it sits beside the rail's tab, right after it in the DOM, and its
-// button opens the rail instead of linking to the shortlist page.
+// onShow (desktop, rail collapsed): it comes right after the rail's tab in the DOM, its button opens the
+// rail instead of linking to the shortlist page, and it is placed where it won't cover the results
+// (beside the tab when there's room, else over the open filter panel's bottom; lib/panels.js).
 export default function SaveConfirmation({ onShow }) {
   const { confirmation, dismissConfirmation } = useShortlist();
   const [leaving, setLeaving] = useState(false);
@@ -24,6 +27,32 @@ export default function SaveConfirmation({ onShow }) {
     return () => clearTimeout(timer);
   }, [leaving, dismissConfirmation]);
   useEffect(() => dismissConfirmation(), [pathname, dismissConfirmation]);
+
+  // Desktop: measure the layout and place the box so it stays off the results column.
+  const [place, setPlace] = useState(null);
+  useLayoutEffect(() => {
+    if (!onShow || !confirmation) return undefined;
+    const measure = () => {
+      const main = document.getElementById('main')?.getBoundingClientRect();
+      const panel = document.getElementById(PANEL_IDS.filters);
+      const filters = panel && panel.closest('.side:not(.is-collapsed)') ? panel.getBoundingClientRect() : null;
+      const tab = document.getElementById(TAB_IDS.rail)?.getBoundingClientRect().width ?? 32;
+      if (!main) return;
+      setPlace(confirmationPlace({ win: document.documentElement.clientWidth, main, filters, tab, gap: 16 }));
+    };
+    measure();
+    // The results column moves while a panel slides; follow it (and window resizes).
+    const ro = new ResizeObserver(measure);
+    const main = document.getElementById('main');
+    if (main) ro.observe(main);
+    window.addEventListener('resize', measure);
+    window.addEventListener('transitionend', measure, true);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('transitionend', measure, true);
+    };
+  }, [onShow, confirmation]);
 
   useEffect(() => {
     if (!confirmation) return undefined;
@@ -56,7 +85,8 @@ export default function SaveConfirmation({ onShow }) {
     <div
       ref={boxRef}
       key={confirmation.key}
-      className={`save-confirmation${onShow ? ' save-confirmation--rail' : ''}${overlap ? ' save-confirmation--overlap' : ''}${leaving ? ' is-leaving' : ''}`}
+      style={onShow && place ? { [place.side]: `${place.inset}px`, width: `${place.width}px` } : undefined}
+      className={`save-confirmation${onShow ? ' save-confirmation--rail' : ''}${overlap ? ' save-confirmation--overlap' : ''}${leaving ? ' is-leaving' : ''}${onShow && place?.width < 300 ? ' save-confirmation--narrow' : ''}`}
       onAnimationEnd={() => leaving && dismissConfirmation()}
     >
       <p className="save-confirmation__text">

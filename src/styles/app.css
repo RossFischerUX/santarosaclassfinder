@@ -775,6 +775,19 @@ html.has-sheet { overflow: hidden; }
   cursor: pointer;
 }
 .link-button:hover { color: var(--color-accent-ink); }
+/* 44 px touch targets without changing the look (CLAUDE.md, WCAG 2.5.8): small controls get an invisible
+   hit area 44 px tall (and wide, for the chip's ✕) centred on them. */
+.link-button, .crn-button, .topic-chip__remove, .filter-chip { position: relative; }
+.link-button::after, .crn-button::after, .topic-chip__remove::after, .filter-chip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.topic-chip__remove::after { left: 50%; right: auto; width: 44px; transform: translate(-50%, -50%); }
 .no-results { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); }
 .no-results p { margin: 0; }
 .no-results__title {
@@ -1124,7 +1137,7 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   font-size: 15px;
   line-height: 22px;
 }
-.sl-notice .link-button { align-self: flex-start; min-height: 32px; font-size: var(--text-small-size); }
+.sl-notice .link-button { align-self: flex-start; min-height: 44px; font-size: var(--text-small-size); }
 
 .sl-warning {
   padding: var(--space-3) 14px;
@@ -1139,9 +1152,9 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 .sl-warning__title { margin: 0; font-size: 15px; line-height: 20px; font-weight: 800; color: var(--color-waitlist); }
 .sl-warning__item { display: flex; flex-direction: column; }
 .sl-warning__link, .sl-warning a { color: var(--color-waitlist); font-weight: 700; }
-.sl-warning__link { min-height: 32px; display: flex; align-items: center; align-self: flex-start; }
+.sl-warning__link { min-height: 44px; display: flex; align-items: center; align-self: flex-start; }
 .sl-warning__list { margin: var(--space-1) 0 0; padding-left: 18px; }
-.sl-warning__ok { align-self: flex-start; min-height: 32px; color: var(--color-waitlist); }
+.sl-warning__ok { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; color: var(--color-waitlist); }
 
 .shared-panel {
   padding: 14px;
@@ -1356,6 +1369,12 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   .stale-banner { border: 2px solid CanvasText; }
   .week__block, .sl-warning, .save-confirmation, .undo-bar { border: 2px solid CanvasText; }
   .week__block.is-conflict { border-style: dashed; }
+  /* Task 9: filled buttons, boxes and counts that relied on a background keep an edge. */
+  .filters-button, .show-button, .button--primary { border: 1px solid ButtonText; }
+  .no-set-times, .rail__notice, .linked-pair__note, .sl-notice { border: 1px solid CanvasText; }
+  .edge-tab__count, .checklist__num { border: 1px solid CanvasText; }
+  .site-footer { border-top: 1px solid CanvasText; }
+  .section-row.can-preview:hover { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
 /* Short windows (landscape phones, 200% zoom): the search band stops being sticky. */
@@ -1363,7 +1382,13 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   .search-band { position: static; }
 }
 
+/* Results after a filter change (spec "Motion": applying filters cross-fades the results). Opacity
+   only, so nothing moves and the scroll position stays put. */
+.results-fade { animation: results-in 200ms ease-out; }
+@keyframes results-in { from { opacity: 0.25; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .results-fade { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1586,7 +1611,11 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail-row.is-cancelled .rail-row__body > * { grid-column: 1 / 3; }
 
   /* The save confirmation beside the collapsed rail's tab, never over the results column. */
+  /* Placed from JS (lib/panels.js confirmationPlace); these are the defaults before it measures. */
   .save-confirmation--rail { left: auto; right: calc(var(--mockup-tab-width) + var(--space-4)); bottom: var(--space-4); width: var(--mockup-rail); max-width: none; margin: 0; }
+  .save-confirmation--rail[style*="left"] { right: auto; }
+  /* In a narrow gutter the button goes under the text. */
+  .save-confirmation--narrow { flex-direction: column; align-items: flex-start; gap: 0; }
 
   /* Results rows that preview on the rail when hovered or when their heart has focus. */
   .section-row.can-preview:hover, .section-row.can-preview:has(.heart-button:focus-visible) {
