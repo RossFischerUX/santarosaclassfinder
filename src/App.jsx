@@ -5,6 +5,7 @@ import SiteHeader from './components/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import CoursePage from './pages/CoursePage.jsx';
 import SkipLinks from './components/SkipLinks.jsx';
 import { useLoadAnnouncements } from './data/useLoadAnnouncements.js';
 
@@ -40,6 +41,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<ResultsPage />} />
+        <Route path="course/:id" element={<CoursePage />} />
         <Route path="shortlist" element={<PlaceholderPage title={t.pages.shortlist} />} />
         <Route path="about" element={<PlaceholderPage title={t.pages.about} />} />
         <Route path="feedback" element={<PlaceholderPage title={t.pages.feedback} />} />

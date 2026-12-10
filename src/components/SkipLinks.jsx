@@ -5,7 +5,12 @@ import { t } from '../strings/index.js';
 // The results page has a search box and a results heading; other pages skip to main content.
 // The shortlist link joins when the shortlist rail exists (build task 6/8).
 function targetsFor(pathname) {
-  void pathname;
+  if (pathname === '/') {
+    return [
+      { id: 'search-input', label: t.skip.search },
+      { id: 'results', label: t.skip.results },
+    ];
+  }
   return [{ id: 'main', label: t.skip.main }];
 }
 
