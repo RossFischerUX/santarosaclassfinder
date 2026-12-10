@@ -3,7 +3,9 @@
 // - serves data/terms.json and data/<term>.json at /data/ in dev
 // - copies only those files into dist/data/ at build time, so the data lives once in the repo
 //   (data/), and data/details and data/raw are never published.
-import { readFileSync, existsSync } from 'node:fs';
+// - copies dist/index.html to dist/404.html: Vercel serves it, with a 404 status, for any address
+//   vercel.json doesn't rewrite to the app, and the app then shows its Page not found screen.
+import { copyFileSync, readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { writeTokensCss } from './tokens.mjs';
 
@@ -48,6 +50,10 @@ export default function classFinderSite({ root = process.cwd(), dataDir: dataDir
       for (const name of publishedDataFiles(index)) {
         this.emitFile({ type: 'asset', fileName: `data/${name}`, source: readFileSync(resolve(dataDir, name)) });
       }
+    },
+    writeBundle(options) {
+      const out = options.dir || resolve(root, 'dist');
+      if (existsSync(resolve(out, 'index.html'))) copyFileSync(resolve(out, 'index.html'), resolve(out, '404.html'));
     },
   };
 }
