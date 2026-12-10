@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-10T10:03:57.052Z",
+  "updatedAt": "2026-12-10T10:08:10.227Z",
   "terms": [
     {
       "code": "202730",
       "description": "Spring 2027",
-      "fetchedAt": "2026-12-10T09:25:08.845Z",
-      "firstClassDate": "2026-12-19",
+      "fetchedAt": "2026-12-10T10:06:48.004Z",
+      "termStartDate": "2027-01-19",
       "lastClassDate": "2027-05-28",
       "courses": 985,
       "sections": 2316,
@@ -22,5 +22,12 @@
       "file": "202670.json"
     }
   ],
-  "past": []
+  "past": [
+    {
+      "code": "202670",
+      "description": "Fall 2026",
+      "termStartDate": "2026-08-17",
+      "lastClassDate": "2026-12-18"
+    }
+  ]
 }
