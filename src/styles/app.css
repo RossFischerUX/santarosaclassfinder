@@ -7,6 +7,8 @@
 :root {
   --mockup-on-ink-muted: #C9D3E3;   /* header subtitle, term border, footer text */
   --mockup-radius-control-sm: 10px; /* term picker */
+  --mockup-content-max: 680px;      /* phone layout column, centered (tablet-results) */
+  --mockup-content-max-desktop: 760px; /* results column at 900px+ until task 8 adds the panels (desktop-collapsed) */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -27,15 +29,15 @@ button, input, select { font: inherit; }
 a { color: var(--color-accent); }
 a:hover { color: var(--color-accent-ink); }
 
-/* Focus: 2px accent ring with 2px offset everywhere; white on the ink header and footer,
-   where accent on ink would be under 3:1. */
+/* Focus: 3px accent ring with 2px offset everywhere; focus-on-dark (white) on the ink header and
+   footer, where accent on ink would be under 3:1. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 .site-header :focus-visible,
 .site-footer :focus-visible {
-  outline-color: var(--color-on-accent);
+  outline-color: var(--color-focus-on-dark);
 }
 main:focus { outline: none; }
 
@@ -61,7 +63,8 @@ main:focus { outline: none; }
   font-weight: 700;
   transform: translateY(-200%);
 }
-.skip-link:focus { transform: none; color: var(--color-on-accent); outline-color: var(--color-on-accent); }
+.skip-link:focus { transform: none; color: var(--color-on-accent); outline-color: var(--color-focus-on-dark); }
+/* Several skip links stack in one spot; only the focused one shows. */
 
 .page {
   min-height: 100vh;
@@ -132,9 +135,8 @@ main:focus { outline: none; }
 }
 .term-select svg { position: absolute; right: 10px; pointer-events: none; }
 .term-select select { padding-right: 30px; }
-.term-select--static { padding: 0 10px; font-size: var(--text-small-size); font-weight: 600; }
 .term-select option { color: var(--color-ink); background: var(--color-surface-raised); }
-.term-select:focus-within { outline: 2px solid var(--color-on-accent); outline-offset: 2px; }
+.term-select:focus-within { outline: 3px solid var(--color-focus-on-dark); outline-offset: 2px; }
 .term-select select:focus-visible { outline: none; }
 
 .shortlist-link {
@@ -168,7 +170,7 @@ main:focus { outline: none; }
 .page__main {
   flex: 1;
   width: 100%;
-  max-width: 720px;
+  max-width: var(--mockup-content-max);
   margin: 0 auto;
   padding: var(--space-3) var(--space-4) var(--space-6);
   display: flex;
@@ -253,7 +255,7 @@ main:focus { outline: none; }
   flex-direction: column;
   gap: var(--space-3);
 }
-.site-footer > * { width: 100%; max-width: 720px; margin-inline: auto; }
+.site-footer > * { width: 100%; max-width: var(--mockup-content-max); margin-inline: auto; }
 .site-footer p { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); }
 .site-footer strong { color: var(--color-on-accent); }
 .site-footer__links {
@@ -275,10 +277,14 @@ main:focus { outline: none; }
 }
 .site-footer__links a:hover { color: var(--color-on-accent); text-decoration-thickness: 2px; }
 
-@media (min-width: 768px) {
+/* Under 900px: phone layout, column held to 680px and centered (tablet-results).
+   900px and up: desktop layout. Build task 8 adds the filter panel and shortlist rail; until then
+   the results column is centered at up to 760px (desktop-collapsed). */
+@media (min-width: 900px) {
   .site-header { padding-inline: var(--space-6); }
-  .page__main { padding: var(--space-6); }
+  .page__main { max-width: calc(var(--mockup-content-max-desktop) + 2 * var(--space-4)); }
   .site-footer { padding-inline: var(--space-6); }
+  .site-footer > * { max-width: calc(var(--mockup-content-max-desktop) + 2 * var(--space-4)); }
   .site-footer__links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 

@@ -21,7 +21,7 @@ export default function ResultsPage() {
       {status === 'ready' && (
         <>
           {isStale(term.fetchedAt, now) && <StaleBanner fetchedAt={term.fetchedAt} now={now} />}
-          <p className="result-count" role="status">
+          <p className="result-count">
             <strong>{t.results.counts(countTerm(term))}</strong>
             <br />
             <span className="result-count__fresh">{t.results.seatsAsOf(ageParts(term.fetchedAt, now))}</span>

@@ -5,11 +5,14 @@ import SiteHeader from './components/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import ResultsPage from './pages/ResultsPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import SkipLinks from './components/SkipLinks.jsx';
+import { useLoadAnnouncements } from './data/useLoadAnnouncements.js';
 
 function Layout() {
   const mainRef = useRef(null);
   const { pathname } = useLocation();
   const first = useRef(true);
+  useLoadAnnouncements();
 
   // After a route change, move focus to the new page's content so screen readers start there.
   useEffect(() => {
@@ -22,7 +25,7 @@ function Layout() {
 
   return (
     <div className="page">
-      <a className="skip-link" href="#main">{t.skipLink}</a>
+      <SkipLinks />
       <SiteHeader shortlistCount={0} />
       <main id="main" ref={mainRef} tabIndex={-1} className="page__main">
         <Outlet />

@@ -14,7 +14,9 @@ export default function SiteHeader({ shortlistCount = 0 }) {
         <span className="site-header__unofficial">{t.unofficialLine}</span>
       </Link>
       <div className="site-header__actions">
-        {termInfo && terms.length > 1 && (
+        {termInfo && (
+          // Always a native select, even with one open term, so the control looks and works the
+          // same every time a second term opens (design/README.md: term and sort are native selects).
           <label className="term-select">
             <span className="visually-hidden">{t.header.termLabel}</span>
             <select value={termInfo.code} onChange={(e) => selectTerm(e.target.value)}>
@@ -24,13 +26,6 @@ export default function SiteHeader({ shortlistCount = 0 }) {
             </select>
             <ChevronDownIcon />
           </label>
-        )}
-        {termInfo && terms.length < 2 && (
-          // One open term: show it as text, not a control with a single choice.
-          <span className="term-select term-select--static">
-            <span className="visually-hidden">{t.header.termLabel}: </span>
-            {termInfo.description}
-          </span>
         )}
         <Link to="/shortlist" className="shortlist-link" aria-label={t.header.shortlistLabel(shortlistCount)}>
           <HeartIcon />

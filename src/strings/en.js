@@ -22,7 +22,11 @@ export default {
 
   siteName: 'Class Finder',
   unofficialLine: 'Unofficial community project',
-  skipLink: 'Skip to main content',
+  skip: {
+    main: 'Skip to main content',
+    search: 'Skip to search',
+    results: 'Skip to results',
+  },
 
   links: {
     bearCubHubRegister: BEAR_CUB_HUB_REGISTER,
@@ -72,6 +76,7 @@ export default {
   loading: {
     termsIndex: 'Loading classes…',
     term: (termName) => `Loading ${termName} classes…`,
+    loaded: (termName, counts) => `${termName} classes loaded. ${counts}.`,
   },
 
   error: {
