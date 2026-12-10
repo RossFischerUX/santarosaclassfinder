@@ -10,7 +10,7 @@
 //   filter is on they are listed apart ("Plus N sections with no set meeting times").
 
 import { t } from '../strings/index.js';
-import { toMinutes } from './format.js';
+import { sectionUnitRange, toMinutes } from './format.js';
 
 // ---------- Options ----------
 
@@ -107,7 +107,8 @@ export function sectionFacts(course, section) {
     untimedKind: timed.length ? null : format === 'self-paced' || format === 'arranged' ? format : 'other',
     meetsOn: new Set(timed.flatMap((m) => m.days)),
     campus: campusKey(section.campus),
-    units: section.units ?? course.units ?? { min: 0, max: 0 },
+    // A linked lab carries no units of its own; it matches the course's (it's saved with its lecture).
+    units: (/^B\d+$/.test(section.linked || '') ? sectionUnitRange(course.units) : sectionUnitRange(section.units ?? course.units)) ?? { min: 0, max: 0 },
     ge: geKeys(course),
     open: section.status === 'open',
     seatsAvailable: section.status === 'open' ? Math.max(0, section.seats?.available ?? 0) : 0,

@@ -95,8 +95,6 @@ export function DesktopProvider({ children }) {
   const wideRef = useRef(wide);
   wideRef.current = wide;
   const open = effectivePanels(stored, wide);
-  const openRef = useRef(open);
-  openRef.current = open;
 
   // Open or close a panel. Spec "Motion": focus moves to the panel heading on open and back to its
   // tab on close (design/README.md says focus stays on the tab; the spec wins, see build log).
@@ -108,12 +106,6 @@ export function DesktopProvider({ children }) {
     });
     if (focus) focusSoon(value ? HEADING_IDS[which] : TAB_IDS[which]);
   }, []);
-
-  // The header heart on desktop: open the rail, or move focus to it when it's already open.
-  const openRail = useCallback(() => {
-    if (!openRef.current.rail) setOpen('rail', true);
-    else focusSoon(HEADING_IDS.rail);
-  }, [setOpen]);
 
   // A panel that closes (because the other opened) while focus is inside it sends focus to its tab.
   useEffect(() => {
@@ -130,6 +122,9 @@ export function DesktopProvider({ children }) {
   // ---- Preview on the rail's week ----
   const [preview, setPreview] = useState(null);
   const timer = useRef(null);
+  // What put the preview up: 'hover' (the pointer) or 'focus' (a heart). The pointer leaving a row
+  // doesn't take down a preview that keyboard focus put up.
+  const source = useRef(null);
   const previewOn = railPage && open.rail && canHover;
   const previewOnRef = useRef(previewOn);
   previewOnRef.current = previewOn;
@@ -141,22 +136,28 @@ export function DesktopProvider({ children }) {
       hover: (course, section) => {
         if (!previewOnRef.current) return;
         cancel();
-        timer.current = setTimeout(() => setPreview({ course, section }), HOVER_DELAY);
+        timer.current = setTimeout(() => {
+          source.current = 'hover';
+          setPreview({ course, section });
+        }, HOVER_DELAY);
       },
       // The pointer left the row: the preview goes after a short grace, so moving straight onto the
       // next row swaps it without a blank flash (that row's hover cancels this).
       unhover: () => {
         cancel();
+        if (source.current === 'focus') return;
         timer.current = setTimeout(() => setPreview(null), LEAVE_GRACE);
       },
       // Keyboard focus on a row's heart: at once. Focus leaving it clears at once.
       show: (course, section) => {
         if (!previewOnRef.current) return;
         cancel();
+        source.current = 'focus';
         setPreview({ course, section });
       },
       clear: () => {
         cancel();
+        source.current = null;
         setPreview(null);
       },
     };
@@ -172,8 +173,8 @@ export function DesktopProvider({ children }) {
   useEffect(() => previewApi.clear(), [pathname, previewOn, previewApi]);
 
   const value = useMemo(
-    () => ({ desktop, wide, railPage, filtersPage, open, setOpen, openRail, filtersSlot, setFiltersSlot }),
-    [desktop, wide, railPage, filtersPage, open.filters, open.rail, setOpen, openRail, filtersSlot], // eslint-disable-line react-hooks/exhaustive-deps
+    () => ({ desktop, wide, railPage, filtersPage, open, setOpen, filtersSlot, setFiltersSlot }),
+    [desktop, wide, railPage, filtersPage, open.filters, open.rail, setOpen, filtersSlot], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const api = useMemo(() => ({ ...previewApi, enabled: previewOn }), [previewApi, previewOn]);
 

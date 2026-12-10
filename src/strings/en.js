@@ -149,6 +149,8 @@ const en = {
     saveLab: (code, crn, lectureCrn) => `Save ${code} lab, CRN ${crn}, with its lecture, CRN ${lectureCrn}`,
     savePair: (code, crn, labCrn) => `Save ${code} lecture, CRN ${crn}, with its lab, CRN ${labCrn}`,
     lectureChoose: 'To save this lecture, save one of its labs.',
+    lectureChooseHidden: 'To save this lecture, save one of its labs. They aren’t listed here.',
+    lectureLabsLink: (n) => `See its ${n} labs`,
     lectureSaved: (labCrns) => `✓ Saved with its lab (CRN ${labCrns.join(', ')})`,
     // Conflict lines on result and detail rows ("⚠" is shown, not read: the words carry it).
     conflictSaved: (codes) => `Time conflict with ${listAnd(codes)} (saved)`,

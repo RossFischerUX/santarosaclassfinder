@@ -19,10 +19,12 @@ let cache = { raw: undefined, store: emptyStore() };
 let memoryFallback = null; // when localStorage is blocked (some private modes), keep the list for this visit
 
 function readRaw() {
+  // A write that failed (storage full or read-only) lives here for this visit; it is newer than storage.
+  if (memoryFallback !== null) return memoryFallback;
   try {
     return window.localStorage.getItem(STORAGE_KEY);
   } catch {
-    return memoryFallback;
+    return null;
   }
 }
 

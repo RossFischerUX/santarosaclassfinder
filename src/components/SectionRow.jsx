@@ -1,6 +1,7 @@
 import { t } from '../strings/index.js';
 import { formatSectionDates, formatSectionUnits, sectionDetailLine, sectionHeadline, sectionTags, seatStatus } from '../lib/format.js';
 import { useId } from 'react';
+import { Link } from 'react-router';
 import { useConflictLine, useShortlist } from '../data/Shortlist.jsx';
 import { saveGroup } from '../lib/shortlist.js';
 import { usePreviewApi } from '../data/Desktop.jsx';
@@ -13,7 +14,7 @@ import SaveHeart from './SaveHeart.jsx';
 // notes. rowRef/focusable: the row can take focus after "Show N more" reveals it.
 // course: the section's course (the heart needs its sections to find a linked lecture or lab).
 // Any overlap with a saved section is said in text at every width; the heart points at it.
-export default function SectionRow({ section, course, code = course.id, bounds, maxTimed = 2, full = false, rowRef, focusable = false }) {
+export default function SectionRow({ section, course, code = course.id, bounds, maxTimed = 2, full = false, rowRef, focusable = false, shownCrns, labsPath, labsState }) {
   const conflictId = useId();
   const conflict = useConflictLine(section);
   const { isSaved } = useShortlist();
@@ -55,9 +56,16 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         )}
         {group.kind === 'lecture-choose' && (
           <p className="section-row__lecture-note">
-            {group.labs.some((l) => isSaved(l.crn))
-              ? t.section.lectureSaved(group.labs.filter((l) => isSaved(l.crn)).map((l) => l.crn))
-              : t.section.lectureChoose}
+            {group.labs.some((l) => isSaved(l.crn)) ? (
+              t.section.lectureSaved(group.labs.filter((l) => isSaved(l.crn)).map((l) => l.crn))
+            ) : shownCrns && labsPath && !group.labs.some((l) => shownCrns.has(l.crn)) ? (
+              <>
+                {t.section.lectureChooseHidden}{' '}
+                <Link to={labsPath} state={labsState}>{t.section.lectureLabsLink(group.labs.length)}</Link>
+              </>
+            ) : (
+              t.section.lectureChoose
+            )}
           </p>
         )}
         {full && section.notes?.length > 0 && <p className="section-row__detail">{section.notes.join(t.format.sep)}</p>}

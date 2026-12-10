@@ -21,6 +21,8 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
   const sections = [...(matching ?? course.sections)].sort(compareSections);
   const total = course.sections.length;
   const shown = sections.slice(0, SECTIONS_ON_CARD);
+  // A lecture saved through its labs needs those labs in reach (filters or the 3-row limit can hide them).
+  const shownCrns = new Set(shown.map((s) => s.crn));
   const meta = [formatUnits(course), formatTransfer(course)].filter(Boolean).join(t.format.sep);
   const prereq = prereqSummary(course);
   const ge = geTags(course);
@@ -58,7 +60,7 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
       </div>
       <ul className="course-card__sections">
         {shown.map((s) => (
-          <SectionRow key={s.crn} section={s} course={course} bounds={bounds} />
+          <SectionRow key={s.crn} section={s} course={course} bounds={bounds} shownCrns={shownCrns} labsPath={coursePath(course)} labsState={linkState} />
         ))}
       </ul>
       {total > shown.length && (

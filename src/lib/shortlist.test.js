@@ -95,6 +95,8 @@ test('linked lecture + lab (CHEM 12B): a lab saves with its lecture; the lecture
 test('units: a linked lab adds nothing; the lecture counts its units', () => {
   assert.deepEqual(unitsTotal(['31855', '31487', '31442', '31244'].map((c) => byCrn.get(c).section)), { min: 15, max: 15 });
   assert.deepEqual(unitsTotal(['31296', '31354'].map((c) => byCrn.get(c).section)), { min: 5, max: 5 });
+  // CHEM 3B 32498 isn't linked but Banner still lists it as "0–5": it counts 5, as its row says.
+  assert.deepEqual(unitsTotal(['32498', '31855'].map((c) => byCrn.get(c).section)), { min: 9, max: 9 });
 });
 
 test('changed since saved: cancelled, new times, or fewer seats', () => {

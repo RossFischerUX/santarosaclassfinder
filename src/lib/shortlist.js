@@ -8,7 +8,7 @@
 // the student what changed since (seats, times, or the CRN gone from SRJC's schedule).
 
 import { t } from '../strings/index.js';
-import { formatDays, formatShortDate, formatTimeRange, toMinutes } from './format.js';
+import { formatDays, formatShortDate, formatTimeRange, sectionUnitRange, toMinutes } from './format.js';
 
 export const STORAGE_KEY = 'classfinder.shortlist';
 const f = () => t.shortlist;
@@ -282,15 +282,10 @@ export function unitsTotal(sections) {
   let max = 0;
   for (const s of sections) {
     if (linkParts(s)?.[1] === 'B') continue;
-    const u = s.units || {};
-    // Linked lectures read "0–5" in Banner; their units are the top of the range.
-    if (linkParts(s) && u.min === 0) {
-      min += u.max ?? 0;
-      max += u.max ?? 0;
-    } else {
-      min += u.min ?? 0;
-      max += u.max ?? u.min ?? 0;
-    }
+    // Sections Banner lists as "0–5" count as 5 (format.js sectionUnitRange).
+    const u = sectionUnitRange(s.units) ?? { min: 0, max: 0 };
+    min += u.min;
+    max += u.max;
   }
   return { min, max };
 }

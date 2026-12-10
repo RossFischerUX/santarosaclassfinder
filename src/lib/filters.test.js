@@ -286,3 +286,11 @@ test('format chip: one or two left out reads as what is gone', () => {
   assert.equal(label(['in-person', 'hybrid', 'hyflex', 'arranged']), 'No live online or self-paced online');
   assert.equal(label(['in-person']), 'Format: In person');
 });
+
+test('units filter: sections Banner lists as "0–5" (CHEM 3B, 12B) count as 5 units, labs too', () => {
+  const chem = hits.filter((h) => ['CHEM 3B', 'CHEM 12B'].includes(h.course.id));
+  const lt1 = applyFilters(chem, F({ units: ['lt1'] }));
+  assert.equal(lt1.totals.sections, 0);
+  const five = applyFilters(chem, F({ units: ['5'] }));
+  assert.equal(five.totals.sections, chem.reduce((n, h) => n + h.course.sections.length, 0));
+});

@@ -313,15 +313,23 @@ export function formatUnits(course) {
 // range), "Noncredit" (0 units). Banner gives linked lectures and labs (CHEM 3B, 12B) "0–5": the
 // lecture carries the course's units (the top of the range); the lab says its units count with the
 // lecture, so nobody adds them twice. null when Banner gave no units.
+// The units a section really carries. Banner lists some lecture sections (CHEM 3B, 12B) as "0–5";
+// they are worth the top of the range. One rule for display, the shortlist total and the Units filter.
+export function sectionUnitRange(units) {
+  const { min, max } = units || {};
+  if (min == null && max == null) return null;
+  const top = max ?? min;
+  return min === 0 && top > 0 ? { min: top, max: top } : { min: min ?? top, max: top };
+}
+
 export function formatSectionUnits(section) {
   const { min, max } = section.units || {};
   const linked = /^([AB])\d+$/.exec(section.linked || '');
   if (linked?.[1] === 'B') return f().unitsLab;
-  if (min == null && max == null) return null;
-  const top = max ?? min;
-  if (top === 0) return f().unitsNoncredit;
-  if (min === 0 && top > 0) return f().units(top, top);
-  return f().units(min ?? top, top);
+  const range = sectionUnitRange({ min, max });
+  if (!range) return null;
+  if (range.max === 0) return f().unitsNoncredit;
+  return f().units(range.min, range.max);
 }
 
 export function formatTransfer(course) {
