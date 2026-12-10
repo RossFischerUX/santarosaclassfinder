@@ -35,5 +35,12 @@ jobs:
             echo "No changes."
           else
             git commit -m "Update class data $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            # The fetch runs for a long time, so main may have moved on. Rebase onto it and retry.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep $((attempt * 15))
+            done
+            echo "Push failed after 3 attempts." >&2
+            exit 1
           fi
