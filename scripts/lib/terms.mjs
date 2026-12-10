@@ -7,6 +7,24 @@ export const pacificToday = (now = new Date()) =>
 /** A term has ended once its last class date is before today. Unknown dates have not ended. */
 export const hasEnded = (lastClassDate, today) => Boolean(lastClassDate) && lastClassDate < today;
 
+/** A term has started once its first class date is today or earlier. Unknown dates have not started. */
+export const hasStarted = (firstClassDate, today) => Boolean(firstClassDate) && firstClassDate <= today;
+
+/**
+ * Students use the site to plan their next term, so a term that is under way is dropped
+ * as soon as a later term is open: fetching it would cost a long run for little use.
+ * @param {{code}} term
+ * @param {{code}[]} openTerms  terms open for registration
+ */
+export const hasLaterTerm = (term, openTerms) => openTerms.some((t) => t.code > term.code);
+
+/** Open terms, as opposed to "(View Only)" ones. */
+export const openTerms = (allTerms) => allTerms.filter((t) => !/view only/i.test(t.description));
+
+/** Whether a scheduled run should leave a term out, given its dates. */
+export const isPast = ({ term, firstClassDate, lastClassDate, open, today }) =>
+  hasEnded(lastClassDate, today) || (hasStarted(firstClassDate, today) && hasLaterTerm(term, open));
+
 /**
  * @param {{code, description}[]} allTerms  terms Banner lists
  * @param {string} [termCode]                --term: fetch that term whatever its state
@@ -17,9 +35,12 @@ export const hasEnded = (lastClassDate, today) => Boolean(lastClassDate) && last
 export function planTerms({ allTerms, termCode, prior = {}, today }) {
   if (termCode) return { fetch: allTerms.filter((t) => t.code === termCode), skipped: [] };
   const known = new Map([...(prior.terms ?? []), ...(prior.ended ?? [])].map((t) => [t.code, t]));
-  const open = allTerms.filter((t) => !/view only/i.test(t.description));
+  const open = openTerms(allTerms);
   const fetch = [];
   const skipped = [];
-  for (const t of open) (hasEnded(known.get(t.code)?.lastClassDate, today) ? skipped : fetch).push(t);
+  for (const t of open) {
+    const k = known.get(t.code) ?? {};
+    (isPast({ term: t, firstClassDate: k.firstClassDate, lastClassDate: k.lastClassDate, open, today }) ? skipped : fetch).push(t);
+  }
   return { fetch, skipped };
 }

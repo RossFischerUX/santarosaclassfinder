@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fetch SRJC's class schedule from Banner and write normalized JSON per term.
 //
-//   node scripts/fetch-schedule.mjs                 # every term open for registration that hasn't ended
+//   node scripts/fetch-schedule.mjs                 # every open term that hasn't ended, and hasn't started
+//                                                   # if a later term is open
 //   node scripts/fetch-schedule.mjs --term 202730   # one term, ended or not
 //   node scripts/fetch-schedule.mjs --details       # also fetch course descriptions + prerequisites
 //   node scripts/fetch-schedule.mjs --raw           # also keep Banner's raw rows (data/raw/, git-ignored)
@@ -14,7 +15,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createBannerClient } from './lib/banner.mjs';
 import { normalizeTerm } from './lib/normalize.mjs';
-import { planTerms, pacificToday, hasEnded } from './lib/terms.mjs';
+import { planTerms, pacificToday, openTerms, isPast } from './lib/terms.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -38,14 +39,16 @@ async function main() {
 
   const allTerms = await client.getTerms();
   const today = pacificToday();
-  const prior = await readJson(path.join(OUT, 'terms.json'), { terms: [] });
-  // Terms already known to have ended (from the last run's dates) are skipped without a request.
-  const { fetch: wanted, skipped } = planTerms({ allTerms, termCode: opt('term'), prior, today });
-  for (const t of skipped) log(`Skipping ${t.description} (${t.code}): it has ended.`);
+  const open = openTerms(allTerms);
+  const stored = await readJson(path.join(OUT, 'terms.json'), { terms: [] });
+  const prior = { terms: stored.terms ?? [], past: stored.past ?? stored.ended ?? [] };
+  // Terms already known to be past (from the last run's dates) are skipped without a request.
+  const { fetch: wanted, skipped } = planTerms({ allTerms, termCode: opt('term'), prior: { terms: prior.terms, ended: prior.past }, today });
+  for (const t of skipped) log(`Skipping ${t.description} (${t.code}): it has ended, or started with a later term open.`);
   if (!wanted.length && opt('term')) throw new Error(`No matching term. Banner lists: ${allTerms.map((t) => t.code).join(', ')}`);
 
   const index = [];
-  const ended = [];
+  const past = [];
   for (const t of wanted) {
     const started = Date.now();
     log(`\n${t.description} (${t.code})`);
@@ -54,9 +57,18 @@ async function main() {
     });
     if (flag('raw')) await writeJson(path.join(OUT, 'raw', `${t.code}.json`), raw);
 
-    // Course details: one lookup per course, cached across runs.
+    // A term seen for the first time can turn out to be past; check its dates before the slow
+    // course details, and remember it so later runs skip it without a request.
     const detailsFile = path.join(OUT, 'details', `${t.code}.json`);
     const details = await readJson(detailsFile, {});
+    const dates = normalizeTerm(raw, { term: t.code, termDescription: t.description, details });
+    if (!opt('term') && isPast({ term: t, ...dates, open, today })) {
+      log(`  ${t.description} runs ${dates.firstClassDate} to ${dates.lastClassDate} and is past for planning; not saving it.`);
+      past.push({ code: t.code, description: t.description, firstClassDate: dates.firstClassDate, lastClassDate: dates.lastClassDate });
+      continue;
+    }
+
+    // Course details: one lookup per course, cached across runs.
     if (flag('details')) {
       const firstCrn = new Map();
       for (const s of raw) {
@@ -81,17 +93,12 @@ async function main() {
     }
 
     const termData = normalizeTerm(raw, { term: t.code, termDescription: t.description, details });
-    // A term seen for the first time can turn out to be over; remember it so later runs skip it.
-    if (!opt('term') && hasEnded(termData.lastClassDate, today)) {
-      log(`  ${t.description} ended ${termData.lastClassDate}; not saving it.`);
-      ended.push({ code: t.code, description: t.description, lastClassDate: termData.lastClassDate });
-      continue;
-    }
     await writeJson(path.join(OUT, `${t.code}.json`), termData);
     index.push({
       code: t.code,
       description: t.description,
       fetchedAt: termData.fetchedAt,
+      firstClassDate: termData.firstClassDate,
       lastClassDate: termData.lastClassDate,
       courses: termData.counts.courses,
       sections: termData.counts.sections,
@@ -101,19 +108,20 @@ async function main() {
   }
 
   // Keep entries for terms not fetched this run, so a single-term run doesn't drop the others.
-  // A scheduled run drops terms that have ended from the list the site reads.
+  // A scheduled run drops past terms from the list the site reads.
   const fresh = (p) => !index.some((i) => i.code === p.code);
   const byCode = (a, b) => b.code.localeCompare(a.code);
-  const stillOn = (p) => opt('term') || !hasEnded(p.lastClassDate, today);
+  const stillOn = (p) => opt('term') || !isPast({ term: p, firstClassDate: p.firstClassDate, lastClassDate: p.lastClassDate, open, today });
   const terms = [...index, ...prior.terms.filter((p) => fresh(p) && stillOn(p))].sort(byCode);
-  const endedList = [
-    ...ended,
-    ...prior.terms.filter((p) => fresh(p) && !stillOn(p)).map(({ code, description, lastClassDate }) => ({ code, description, lastClassDate })),
-    ...(prior.ended ?? []).filter((p) => fresh(p) && !ended.some((e) => e.code === p.code)),
+  const brief = ({ code, description, firstClassDate, lastClassDate }) => ({ code, description, firstClassDate, lastClassDate });
+  const pastList = [
+    ...past,
+    ...prior.terms.filter((p) => fresh(p) && !stillOn(p)).map(brief),
+    ...prior.past.filter((p) => fresh(p) && !past.some((e) => e.code === p.code)),
   ].sort(byCode);
   await writeJson(
     path.join(OUT, 'terms.json'),
-    { updatedAt: new Date().toISOString(), terms, ended: endedList },
+    { updatedAt: new Date().toISOString(), terms, past: pastList },
     true,
   );
   log('\nDone.');

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { normalizeSection, normalizeTerm, splitDescription, RENUMBERED } from '../lib/normalize.mjs';
 import { cleanPrereq, htmlToText } from '../lib/banner.mjs';
 import { decodeEntities } from '../lib/text.mjs';
-import { planTerms, hasEnded, pacificToday } from '../lib/terms.mjs';
+import { planTerms, hasEnded, hasStarted, pacificToday } from '../lib/terms.mjs';
 import * as fx from './fixtures/sections.mjs';
 import * as dx from './fixtures/details.mjs';
 
@@ -142,4 +142,25 @@ test('terms that have ended are skipped; --term fetches any term', () => {
   assert.equal(hasEnded(null, '2030-01-01'), false);
   assert.equal(pacificToday(new Date('2026-12-11T05:00:00Z')), '2026-12-10', '9 PM Pacific is still the 10th');
   assert.equal(term([fx.nrm84, fx.inPerson]).lastClassDate, '2027-05-21');
+  assert.ok(term([fx.nrm84, fx.inPerson]).firstClassDate <= '2027-05-21');
+});
+
+test('a term under way is skipped once a later term is open', () => {
+  const fall = { code: '202670', description: 'Fall 2026' };
+  const spring = { code: '202730', description: 'Spring 2027' };
+  const summer = { code: '202750', description: 'Summer 2027' };
+  const prior = {
+    terms: [{ code: '202730', firstClassDate: '2027-01-11', lastClassDate: '2027-05-21' }],
+    ended: [{ code: '202670', firstClassDate: '2026-08-17', lastClassDate: '2026-12-18' }],
+  };
+  const codes = (p) => ({ fetch: p.fetch.map((t) => t.code), skipped: p.skipped.map((t) => t.code) });
+
+  assert.deepEqual(codes(planTerms({ allTerms: [spring, fall], prior, today: '2026-12-10' })), { fetch: ['202730'], skipped: ['202670'] });
+  assert.deepEqual(codes(planTerms({ allTerms: [fall], prior, today: '2026-12-10' })), { fetch: ['202670'], skipped: [] }, 'no later term: keep the current one');
+  assert.deepEqual(codes(planTerms({ allTerms: [summer, spring], prior, today: '2027-02-01' })), { fetch: ['202750'], skipped: ['202730'] });
+  assert.deepEqual(codes(planTerms({ allTerms: [summer, spring], prior, today: '2027-01-10' })), { fetch: ['202750', '202730'], skipped: [] }, 'not started yet');
+  assert.deepEqual(codes(planTerms({ allTerms: [spring, fall], prior, today: '2026-12-10', termCode: '202670' })), { fetch: ['202670'], skipped: [] });
+
+  assert.equal(hasStarted('2027-01-11', '2027-01-11'), true, 'the first day counts as started');
+  assert.equal(hasStarted(null, '2030-01-01'), false);
 });
