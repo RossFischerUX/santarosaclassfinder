@@ -91,3 +91,15 @@ screenshots are in git history.
   - Week block conflicts are hatched `warn-soft` and white (the mockup's lighter stripe, #FFF7EC,
     isn't a token).
   - The desktop term select is 44 px tall (mockup 42) and the header's home link 44 px, for tap targets.
+
+## Step 4f: everything else (course detail, no results, states, footer)
+
+No mockup for these screens; they follow the README rules.
+
+Done: course title in the serif page-title style with the code above it in serif numbers, a 2 px navy rule under the course head, serif band headings ("About this course", "18 sections"), section group headings in the caps days style, the "Only show sections that fit" checkbox drawn like the filter checkboxes (native again in forced colors), GE areas on the detail page in ink (green is kept for helpful tags with a check), no-results title serif, fix buttons with the 1.5 px navy outline and serif counts, stale banner with the 4 px warn bar, skeleton lines radius 2, error / not-found / about / feedback / privacy / accessibility titles in the serif.
+
+Screenshots: `course-detail`, `no-results`, `not-found`, `about` (`.built-390.png`, `.built-1280.png`).
+
+Differences:
+- The "No set times" box keeps its `action-soft` fill: the README has no rule for it and it is the one box on the results page, so it stays one level deep.
+- The results count line ("0 courses · 0 sections") stays in the sans, as in the mockups, so Atkinson's slashed zero shows there.

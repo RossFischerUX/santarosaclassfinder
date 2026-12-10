@@ -19,8 +19,6 @@
   --mockup-group-title-size: 17px;  /* filter group headings, "Show N courses" (filters.html) */
   --mockup-group-title-line: 22px;
   --mockup-drawer-width: 420px;     /* tablet filter drawer (600–899 px); no tablet sheet mockup */
-  --mockup-detail-title-size: 26px; /* course detail H1 (detail.html; display token is 28/34 700) */
-  --mockup-detail-title-line: 32px;
   --mockup-detail-label-col: 112px; /* "Prerequisites" / "Recommended" label column (detail.html) */
   --mockup-detail-info-col: 360px;  /* course info column beside the sections at 900px+ (desktop-detail) */
   --mockup-content-max-detail: 1000px; /* both detail columns at 900px+ with the rail collapsed */
@@ -613,7 +611,8 @@ html.has-sheet { overflow: hidden; }
   cursor: pointer;
 }
 /* Drawn checkbox: 22 px square, 2 px navy border; checked = action fill with a white drawn check. */
-.check-row input {
+.check-row input,
+.fit-toggle__label input {
   flex: none;
   appearance: none;
   -webkit-appearance: none;
@@ -625,7 +624,8 @@ html.has-sheet { overflow: hidden; }
   background: var(--color-surface);
   cursor: inherit;
 }
-.check-row input:checked {
+.check-row input:checked,
+.fit-toggle__label input:checked {
   border-color: var(--color-action);
   background: var(--color-action) var(--mockup-check-white) center / 16px no-repeat;
 }
@@ -870,9 +870,10 @@ html.has-sheet { overflow: hidden; }
 .no-results p { margin: 0; }
 .no-results__title {
   margin: 0;
+  font-family: var(--text-page-title-family);
   font-size: var(--mockup-noresults-title-size);
   line-height: var(--mockup-noresults-title-line);
-  font-weight: 800;
+  font-weight: var(--text-page-title-weight);
 }
 .no-results__intro, .no-results__end { display: flex; flex-direction: column; gap: 6px; }
 .no-results__text { color: var(--color-ink-muted); }
@@ -886,7 +887,7 @@ html.has-sheet { overflow: hidden; }
   min-height: var(--mockup-fix-min-height);
   padding: 10px var(--space-4);
   border-radius: var(--radius);
-  border: 2px solid var(--color-action);
+  border: 1.5px solid var(--color-ink);
   background: var(--color-surface);
   color: var(--color-ink);
   text-align: left;
@@ -897,7 +898,7 @@ html.has-sheet { overflow: hidden; }
 .fix__label { font-size: var(--text-body-strong-size); line-height: var(--text-body-strong-line); font-weight: 700; }
 .fix__detail { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 .fix__count { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.fix__courses { font-size: var(--mockup-count-size); line-height: var(--text-body-strong-line); font-weight: 800; color: var(--color-action); }
+.fix__courses { font-family: var(--font-numbers); font-variant-numeric: tabular-nums lining-nums; font-size: var(--mockup-count-size); line-height: var(--text-body-strong-line); font-weight: 700; color: var(--color-action); }
 .fix__sections { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 .no-results__note { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 .no-results__clear { flex: none; width: 100%; }
@@ -905,6 +906,7 @@ html.has-sheet { overflow: hidden; }
 
 .stale-banner {
   padding: var(--space-3) 14px;
+  border-left: 4px solid var(--color-warn);
   border-radius: var(--radius);
   background: var(--color-warn-soft);
   color: var(--color-ink);
@@ -925,10 +927,10 @@ html.has-sheet { overflow: hidden; }
   flex-direction: column;
   gap: var(--space-2);
 }
-.skeleton-line { height: 16px; border-radius: var(--space-2); background: var(--color-full-soft); }
+.skeleton-line { height: 16px; border-radius: var(--radius); background: var(--color-full-soft); }
 
 .error-state { display: flex; flex-direction: column; gap: 10px; padding: var(--space-4) 0; }
-.error-state__title { margin: 0; font-size: 18px; font-weight: 800; }
+.error-state__title { margin: 0; font-family: var(--text-group-family); font-size: var(--text-group-size); line-height: var(--text-group-line); font-weight: var(--text-group-weight); }
 .error-state__body { margin: 0; font-size: 15px; line-height: 22px; color: var(--color-ink-muted); }
 
 .button-row { display: flex; gap: var(--space-2); }
@@ -1021,12 +1023,24 @@ html.has-sheet { overflow: hidden; }
   border-bottom: 1px solid var(--color-rule);
 }
 .course-band p, .course-band h1, .course-band h2 { margin: 0; }
-.course-band__title { margin: 0; font-size: var(--mockup-group-title-size); line-height: var(--mockup-group-title-line); font-weight: 700; }
-.course-head__title { font-size: var(--mockup-detail-title-size); line-height: var(--mockup-detail-title-line); font-weight: 800; }
+.course-band__title { margin: 0; font-family: var(--text-group-family); font-size: var(--text-group-size); line-height: var(--text-group-line); font-weight: var(--text-group-weight); }
+.course-head { border-bottom: 2px solid var(--color-ink); }
+.course-head__title { font-family: var(--text-page-title-family); font-size: var(--text-page-title-size); line-height: var(--text-page-title-line); font-weight: var(--text-page-title-weight); }
 .course-head__code, .course-head__name { display: block; }
-.course-head__code { white-space: nowrap; }
+.course-head__code {
+  white-space: nowrap;
+  margin-bottom: var(--space-1);
+  font-family: var(--text-code-family);
+  font-size: var(--text-body-strong-size);
+  line-height: var(--text-body-strong-line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--color-ink-muted);
+}
 .course-head__was { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--color-ink-muted); }
 .course-head__meta { font-size: var(--mockup-count-size); line-height: 20px; }
+/* GE areas on the detail page are facts, not helpful tags: ink, no check. */
+.course-head .tag { color: var(--color-ink); }
 .course-head__also { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); }
 .course-about__description { font-size: var(--text-body-size); line-height: var(--text-body-line); }
 .course-about__notes { font-size: var(--mockup-count-size); line-height: 22px; color: var(--color-ink-muted); }
@@ -1061,17 +1075,17 @@ html.has-sheet { overflow: hidden; }
 .course-sections__none { margin: 0; padding: var(--space-2) var(--space-4); color: var(--color-ink-muted); }
 .fit-toggle { display: flex; flex-direction: column; }
 .fit-toggle__label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--mockup-count-size); font-weight: 600; cursor: pointer; }
-.fit-toggle__label input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--color-action); }
+.fit-toggle__label input { flex: none; margin: 0; }
 .fit-toggle__hint { padding-left: 32px; font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); }
 
 .section-group { display: flex; flex-direction: column; }
 .section-group__title {
   margin: 0;
   padding: var(--space-4) var(--space-4) var(--space-2);
-  font-size: var(--text-caption-size);
-  line-height: var(--text-caption-line);
+  font-size: var(--text-days-size);
+  line-height: var(--text-days-line);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
 }
@@ -1095,7 +1109,7 @@ html.has-sheet { overflow: hidden; }
 
 .not-found { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
 .not-found p { margin: 0; }
-.not-found__title { margin: 0; font-size: var(--mockup-detail-title-size); line-height: var(--mockup-detail-title-line); font-weight: 800; }
+.not-found__title { margin: 0; font-family: var(--text-page-title-family); font-size: var(--text-page-title-size); line-height: var(--text-page-title-line); font-weight: var(--text-page-title-weight); }
 .not-found__back { display: inline-flex; }
 
 /* Wider than the phone column: the bands become cards. 900px+: course info and sections side by
@@ -1546,7 +1560,7 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
 .prose-page__brand .prose-page__title { margin-top: 0; }
 .prose-page__brand-text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .prose-page p { margin: 0; }
-.prose-page__title { margin: var(--space-4) 0 0; font-size: var(--text-page-title-size); line-height: var(--text-page-title-line); font-weight: var(--text-page-title-weight); }
+.prose-page__title { margin: var(--space-4) 0 0; font-family: var(--text-page-title-family); font-size: var(--text-page-title-size); line-height: var(--text-page-title-line); font-weight: var(--text-page-title-weight); }
 .prose-page__lead { font-size: 18px; line-height: 26px; }
 .prose-page__section { display: flex; flex-direction: column; gap: var(--space-2); }
 .prose-page__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -1559,7 +1573,7 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   /* Picked day and time tiles keep a thicker border so the state survives (spec v2). */
   .tile.is-on { border: 4px solid Highlight; }
   /* The drawn checkbox's white check would vanish on a forced background: use the native one. */
-  .check-row input { appearance: auto; -webkit-appearance: auto; }
+  .check-row input, .fit-toggle__label input { appearance: auto; -webkit-appearance: auto; }
   .filters-button__count, .filter-chip { border: 1px solid CanvasText; }
   .status, .topic-chip { border: 1px solid CanvasText; }
   .stale-banner { border: 2px solid CanvasText; }
