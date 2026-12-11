@@ -127,6 +127,7 @@ main:focus { outline: none; }
   padding: var(--space-2) var(--space-2) var(--space-2) 14px;
   border-bottom: 3px solid var(--color-brand-red);
   display: flex;
+  flex-wrap: wrap; /* last resort (narrow phone, large text): the term and schedule drop to a row of their own */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -144,7 +145,10 @@ main:focus { outline: none; }
 .site-header__brand { min-height: 44px; }
 .site-header__brand:hover { color: inherit; }
 .site-header__mark { flex: none; width: 26px; height: 26px; }
-.site-header__words { display: flex; flex-direction: column; min-width: 0; white-space: nowrap; }
+.site-header__words { display: flex; flex-direction: column; min-width: 0; }
+/* The name stays on one line; the tagline wraps before anything collides with the term menu. */
+.site-header__name { white-space: nowrap; }
+.site-header__brand { flex: 1 1 0; min-width: min-content; }
 .brand-mark { flex: none; display: block; }
 
 .site-header__name {
@@ -163,6 +167,7 @@ main:focus { outline: none; }
   align-items: center;
   gap: var(--space-1);
   flex: none;
+  margin-left: auto;
 }
 
 .term-select {
