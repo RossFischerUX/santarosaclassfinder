@@ -67,6 +67,9 @@ const en = {
       [termName, `${n(sections)} ${plural(sections, 'section', 'sections')}`, units].filter(Boolean).join(' · '),
     conflictStrong: 'Time conflict:',
     conflictText: (a, b, phrases) => `${a} and ${b} overlap ${phrases.join('; ')}.`,
+    // One line in the schedule panel (Ross's review); the times and dates are read out after it.
+    conflictPair: (a, b) => `${a} and ${b}`,
+    conflictDays: (days) => `overlap ${days}`,
     notOnGrid: (codes) =>
       codes.length === 1
         ? `${codes[0]} has no set meeting times, so it isn’t on the grid.`

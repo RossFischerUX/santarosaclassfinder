@@ -6,7 +6,7 @@ import { useShortlist } from '../../data/Shortlist.jsx';
 import { HEADING_IDS, PANEL_IDS, useDesktop, usePreview } from '../../data/Desktop.jsx';
 import { useNow } from '../../lib/useNow.js';
 import { isStale } from '../../lib/freshness.js';
-import { compareSections, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
+import { compareSections, formatDays, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
 import { overlapPhrase, saveGroup, unitsTotal, weekBlocks, wouldOverlap } from '../../lib/shortlist.js';
 import { ChevronDownIcon, HeartIcon, WarningIcon } from '../Icons.jsx';
 import StaleBanner from '../StaleBanner.jsx';
@@ -200,22 +200,27 @@ export default function ShortlistRail() {
                 </div>
               )}
               {sl.conflicts.map((c) => (
-                <p key={`${c.a.crn}-${c.b.crn}`} className="rail__notice">
+                // One line: "AJ 22 and NRM 72 overlap Wed". The rows and the schedule page give the
+                // times and dates; screen readers hear them here too.
+                <p key={`${c.a.crn}-${c.b.crn}`} className="rail__notice rail__notice--line">
                   <WarningIcon />
                   <span>
-                    <strong>{t.rail.conflictStrong}</strong>{' '}
-                    {t.rail.conflictText(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}
+                    <span className="visually-hidden">{t.rail.conflictStrong} </span>
+                    <strong>{t.rail.conflictPair(c.a.code, c.b.code)}</strong>{' '}
+                    {t.rail.conflictDays(formatDays(c.overlaps.flatMap((o) => o.days)))}
+                    <span className="visually-hidden">: {c.overlaps.map((o) => overlapPhrase(o, bounds)).join('; ')}.</span>
                   </span>
                 </p>
               ))}
               <WeekGrid entries={sl.active} compact preview={pv?.entries ?? []} highlight={highlight} headingId="rail-week-heading" />
-              {pv && (
-                <p className="rail__preview" aria-hidden="true">
-                  <strong>{pv.strong}</strong> {pv.rest}
-                </p>
-              )}
               {undo && <UndoBar undo={undo} onUndo={undoRemove} />}
               <div className={`rail__list-wrap${ordered.length > 3 ? ' is-long' : ''}`}>
+                {/* Floats over the top of the list, so the panel's bottom doesn't jump (Ross's review). */}
+                {pv && (
+                  <p className="rail__preview" aria-hidden="true">
+                    <strong>{pv.strong}</strong> {pv.rest}
+                  </p>
+                )}
                 <ul className="rail__list" ref={listRef} aria-label={t.shortlist.sectionsTitle}>
                   {ordered.map((e) => (
                     <RailRow
