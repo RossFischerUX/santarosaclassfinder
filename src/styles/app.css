@@ -1699,7 +1699,8 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
     /* Positioned, so visually hidden text inside scrolls and clips with the panel. */
     position: relative;
     flex: none;
-    max-height: calc(100vh - 2 * var(--space-4));
+    /* --side-top: where the panel starts (useFitWindow), so its bottom stays 16 px inside the window. */
+    max-height: calc(100vh - var(--side-top, var(--space-4)) - var(--space-4));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-surface);
@@ -1857,7 +1858,11 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail__list { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 2px 0 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
   .rail__fade { position: absolute; left: 0; right: var(--space-3); bottom: 0; height: 28px; background: linear-gradient(var(--mockup-rail-fade), var(--color-surface)); pointer-events: none; }
   .rail__more { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-ink-muted); }
-  .rail__open { min-height: 44px; margin-top: auto; font-size: var(--mockup-count-size); }
+  .rail__foot {
+    position: sticky; bottom: 0; z-index: 1; margin-top: auto; margin-bottom: -14px; padding-bottom: 14px;
+    display: flex; flex-direction: column; gap: 10px; background: var(--color-surface);
+  }
+  .rail__open { min-height: 44px; font-size: var(--mockup-count-size); }
   .rail__note { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
   .rail__undo { margin: 0; }
   .rail__empty { padding: var(--space-5) var(--space-4); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; color: var(--color-action); }
@@ -1896,7 +1901,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail__notice .icon { margin-top: 2px; color: var(--color-warn); }
   /* The schedule panel is the window's full height: the list scrolls inside it and "Open schedule
      and register" stays pinned at its bottom. */
-  .side--rail .side__panel { height: calc(100vh - 2 * var(--space-4)); display: flex; flex-direction: column; }
+  .side--rail .side__panel { height: calc(100vh - var(--side-top, var(--space-4)) - var(--space-4)); display: flex; flex-direction: column; }
   .side--rail .rail__body { flex: 1 1 auto; }
   .rail-row__remove-text { min-height: 44px; }
 

@@ -15,6 +15,7 @@ import { useWeekHighlight } from '../shortlist/useWeekHighlight.js';
 import WeekGrid from '../shortlist/WeekGrid.jsx';
 import EdgeTab from './EdgeTab.jsx';
 import RailRow from './RailRow.jsx';
+import { useFitWindow } from '../../lib/useFitWindow.js';
 
 // What a hovered or focused section would add to the week: the section (with its linked lecture or
 // lab), unless it's already saved. -> { entries, line } or null.
@@ -119,6 +120,9 @@ export default function ShortlistRail() {
     if (isOpen) dismissConfirmation();
   }, [confirmation, isOpen, dismissConfirmation]);
 
+  const railRef = useRef(null);
+  useFitWindow(railRef);
+
   // ---- "N more below" and a down chevron while the list scrolls inside the rail ----
   const listRef = useRef(null);
   const [below, setBelow] = useState(0);
@@ -160,7 +164,7 @@ export default function ShortlistRail() {
       {/* Beside the tab, only while the rail is collapsed; when it's open, the rail updating is the feedback. */}
       {!isOpen && <SaveConfirmation onShow={() => setOpen('rail', true)} />}
       <div className="side__clip">
-        <aside id={PANEL_IDS.rail} className="side__panel rail" aria-labelledby={HEADING_IDS.rail}>
+        <aside ref={railRef} id={PANEL_IDS.rail} className="side__panel rail" aria-labelledby={HEADING_IDS.rail}>
           <div className="side__head">
             <h2 className="side__title" id={HEADING_IDS.rail} tabIndex={-1}>
               <Link to="/schedule" className="rail__title-link">{t.rail.title}</Link>
@@ -227,8 +231,11 @@ export default function ShortlistRail() {
                 {below > 0 && <span className="rail__fade" aria-hidden="true" />}
               </div>
               {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)} <ChevronDownIcon size={12} /></p>}
-              <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
-              <p className="rail__note">{t.rail.savedNote}</p>
+              {/* Pinned to the panel's bottom, so it shows even when the panel has to scroll. */}
+              <div className="rail__foot">
+                <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
+                <p className="rail__note">{t.rail.savedNote}</p>
+              </div>
             </div>
           )}
         </aside>
