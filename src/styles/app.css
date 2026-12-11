@@ -44,8 +44,8 @@
   --mockup-tab-inset: 6px;          /* open: from the panel's inner edge, inside the header */
   --mockup-tab-edge: 12px;          /* collapsed: from the window edge */
   --mockup-tab-shadow: 0 2px 6px rgb(8 31 64 / 0.08);
-  --mockup-rail-hour: 40px;         /* one hour of the rail's week */
-  --mockup-rail-hour-short: 28px;   /* when the rail's week covers more than 6 hours (desktop-railstates) */
+  --mockup-rail-hour: 32px;         /* one hour of the rail's week (condensed after Ross's laptop review) */
+  --mockup-rail-hour-short: 22px;   /* when the rail's week covers more than 6 hours (desktop-railstates) */
   --mockup-rail-list-min: 150px;    /* the rail's list keeps about three rows before the rail itself scrolls */
   --mockup-rail-fade: rgb(255 255 255 / 0); /* top of the fade over a scrolling rail list */
   --mockup-preview-fill: rgb(255 255 255 / 0.7); /* hover preview block on the rail's week */
@@ -1825,9 +1825,9 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   }
   .rail__notice strong { color: var(--color-warn); }
   .rail .stale-banner__body, .rail .stale-banner__title { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
-  .rail .week { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 10px; }
+  .rail .week { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
   .week--compact { --mockup-week-label-col: 28px; }
-  .week--compact .week__head { font-size: 12px; margin-bottom: var(--space-1); }
+  .week--compact .week__head { font-size: 12px; line-height: 16px; padding-bottom: 0; }
   .week--compact .week__body { border-bottom: 1px solid var(--color-rule); }
   .week--compact .week__block { padding: 3px 2px 3px 3px; line-height: 14px; }
   .week--compact.week--weekend .week__block { padding-inline: 2px; font-size: 10px; line-height: 12px; letter-spacing: -0.02em; }

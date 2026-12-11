@@ -9,6 +9,9 @@ import { WarningIcon } from '../Icons.jsx';
 const hhmm = (mins) => minutesToHhmm(mins);
 // The hour labels' column (app.css --mockup-week-label-col).
 const LABEL_COL = 32;
+// The rail's hour heights (app.css --mockup-rail-hour, --mockup-rail-hour-short).
+const RAIL_HOUR = 32;
+const RAIL_HOUR_SHORT = 22;
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
 // A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
@@ -96,15 +99,16 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   // The narrow rail uses shorter hours when the day is long (desktop-railstates: 8 AM–8 PM).
   const shortHours = compact && height > 6;
   const hourStyle = compact ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' } : null;
-  // Blocks under 40 minutes tall on the rail's short hours (a 50-minute class) set their two lines
-  // tighter so both fit (.is-short).
-  const isShort = (b) => shortHours && (y(b.end) - y(b.start)) * 60 < 55;
+  // px an hour: app.css --mockup-rail-hour-short / --mockup-rail-hour on the rail, --mockup-week-hour on the page.
+  const hourPx = compact ? (shortHours ? RAIL_HOUR_SHORT : RAIL_HOUR) : 56;
+  // Rail blocks too short for a padded line (a 50- or 75-minute class on short hours) drop their
+  // padding and set their lines tighter so the code still fits (.is-short).
+  const isShort = (b) => compact && (y(b.end) - y(b.start)) * hourPx < 3 + 14 + 3 + 8;
   // How many course codes fit in a merged (clashing) rail block: two lines each (subject, number)
   // at 14 px a line (app.css .week--compact .week__block). The clash is named in full above the week.
-  const codesThatFit = (b) => Math.floor(((y(b.end) - y(b.start)) * (shortHours ? 28 : 40) - 6) / 28);
+  const codesThatFit = (b) => Math.floor(((y(b.end) - y(b.start)) * hourPx - 6) / 28);
   // Room for the title line: the block's height in px against its lines (app.css .week__block):
   // the rail: code + title at 14 px a line; the page: code + title + start time at 13 px.
-  const hourPx = compact ? (shortHours ? 28 : 40) : 56;
   const titleFits = (b) => (y(b.end) - y(b.start)) * hourPx >= (compact ? 2 * 14 + 6 : 3 * 13 + 6 + 13);
   const tooNarrow = (lanes) => {
     const col = (gridWidth - LABEL_COL) / frame.days.length;
