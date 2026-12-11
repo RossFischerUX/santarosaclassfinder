@@ -148,3 +148,4 @@ Differences:
 - Schedule panel week condensed (Ross's laptop review): hours 40/28 px → 32/22 px, day row tighter. 362 → 280 px for an 8 AM–8 PM week.
 - Phone schedule week condensed too: 40 px hours when the week covers more than 6 hours (was 56), day row closer to the grid. 722 → 524 px for an 8 AM–8 PM week.
 - Schedule panel: no rule under its title; the week's rule under the days is the only one (Ross's review).
+- Schedule panel: 8 px above the week (was 12); a 2 px ink rule under the week marks where the list scrolls under it, replacing the two hairlines there.

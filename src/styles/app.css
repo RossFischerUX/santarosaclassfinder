@@ -1823,7 +1823,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   /* A heading link, not a link in running text: no resting underline (it read heavy under the serif). */
   .rail__title-link { color: var(--color-ink); text-decoration: none; border-radius: var(--radius); }
   .rail__title-link:hover { color: var(--color-action-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .rail__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: var(--space-3) 14px 14px; }
+  .rail__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: var(--space-2) 14px 14px; }
   .rail__body > * { flex: none; }
   .rail__notice, .rail .sl-notice, .rail .stale-banner { margin: 0; padding: 10px var(--space-3); border-radius: var(--radius); font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
   .rail__notice {
@@ -1834,7 +1834,10 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail .week { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
   .week--compact { --mockup-week-label-col: 28px; }
   .week--compact .week__head { font-size: 12px; line-height: 16px; padding-bottom: 0; }
-  .week--compact .week__body { border-bottom: 1px solid var(--color-rule); }
+  /* The ink rule under the rail's week marks where the list starts scrolling under it (Ross's review). */
+  .week--compact .week__body { border-bottom: 2px solid var(--color-ink); }
+  .rail__list > li:first-child { border-top: 0; }
+  .week--compact .week__hour--end { display: none; }
   .week--compact .week__block { padding: 3px 2px 3px 3px; line-height: 14px; }
   .week--compact.week--weekend .week__block { padding-inline: 2px; font-size: 10px; line-height: 12px; letter-spacing: -0.02em; }
   .week__note { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }

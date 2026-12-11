@@ -158,7 +158,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                   </div>
                 ),
               )}
-              <div className="week__hour" aria-hidden="true" style={{ '--at': height }} />
+              <div className="week__hour week__hour--end" aria-hidden="true" style={{ '--at': height }} />
               {compact && frame.days.map((d, di) =>
                 layoutDayCompact(blocks.filter((b) => b.day === d)).map((b) => (
                   <div
