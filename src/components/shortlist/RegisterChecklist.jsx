@@ -4,6 +4,7 @@ import { formatSectionUnits } from '../../lib/format.js';
 import { copyText, markCopied, useCopied } from '../../lib/copied.js';
 import { trackCrnCopy } from '../../lib/analytics.js';
 import { useAnnounce } from '../Announcer.jsx';
+import { CheckIcon, CopyIcon, ExternalIcon, WarningIcon } from '../Icons.jsx';
 
 function CopyButton({ crn, code }) {
   const copied = useCopied(crn);
@@ -21,7 +22,7 @@ function CopyButton({ crn, code }) {
         }
       }}
     >
-      {copied ? t.section.copied : t.shortlist.copy}
+      {copied ? <><CheckIcon />{t.section.copied}</> : <><CopyIcon />{t.shortlist.copy}</>}
     </button>
   );
 }
@@ -40,7 +41,7 @@ export default function RegisterChecklist({ entries, conflicted, termName, rowPr
         <span>
           {t.shortlist.openRegistration}
           <span className="visually-hidden">{t.shortlist.openRegistrationHidden} {t.footer.newTabHint}</span>
-          <span aria-hidden="true">&nbsp;↗</span>
+          <ExternalIcon />
         </span>
       </a>
       <ol className="checklist__steps">
@@ -60,7 +61,7 @@ export default function RegisterChecklist({ entries, conflicted, termName, rowPr
                 <span className="checklist__code">{[e.code, e.section && formatSectionUnits(e.section)].filter(Boolean).join(t.format.sep)}</span>
                 {conflicted.has(e.crn) && (
                   <span className="checklist__conflict">
-                    <span aria-hidden="true">⚠ </span>
+                    <WarningIcon />
                     {t.shortlist.crnConflict}
                   </span>
                 )}

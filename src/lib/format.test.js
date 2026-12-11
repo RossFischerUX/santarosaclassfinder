@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import {
   compareSections,
   formatDays,
+  formatDayBlock,
+  formatPlaceLine,
   formatInstructors,
   formatSectionDates,
   formatShortDate,
@@ -16,6 +18,7 @@ import {
   sectionDetailLine,
   sectionHeadline,
   sectionTags,
+  sectionTimeBlocks,
   seatStatus,
   seatText,
   termBounds,
@@ -58,15 +61,15 @@ test('dates: none for full term, "Starts" for a late start to the end, a range w
   assert.equal(formatSectionDates(bySection('31855').section, bounds), null); // ENGL C1000, full term
   assert.equal(formatSectionDates(bySection('32524').section, bounds), 'Starts Feb 9'); // PHIL 11 (results.png)
   assert.equal(formatSectionDates(bySection('31251').section, bounds), 'Starts Feb 16'); // SOC 1 (search.png)
-  assert.equal(formatSectionDates(bySection('31812').section, bounds), 'Feb 22 – May 21 (13 weeks)'); // NRM 84 (rows.png)
-  assert.equal(formatSectionDates(bySection('31698').section, bounds), 'Feb 22 – Mar 19 (4 weeks)'); // AJ 353
-  assert.equal(formatSectionDates(bySection('32240').section, bounds), 'Jan 19 – Mar 21 (9 weeks)'); // ADED 731.3
+  assert.equal(formatSectionDates(bySection('31812').section, bounds), 'Feb 22 – May 21 · 13 weeks'); // NRM 84 (rows.png)
+  assert.equal(formatSectionDates(bySection('31698').section, bounds), 'Feb 22 – Mar 19 · 4 weeks'); // AJ 353
+  assert.equal(formatSectionDates(bySection('32240').section, bounds), 'Jan 19 – Mar 21 · 9 weeks'); // ADED 731.3
   // Ending in finals week (May 28) is still full term.
   assert.equal(formatSectionDates({ startDate: '2027-01-19', endDate: '2027-05-28' }, bounds), null);
   // The spec's 8-week example.
-  assert.equal(formatSectionDates({ startDate: '2027-03-29', endDate: '2027-05-21' }, bounds), 'Mar 29 – May 21 (8 weeks)');
+  assert.equal(formatSectionDates({ startDate: '2027-03-29', endDate: '2027-05-21' }, bounds), 'Mar 29 – May 21 · 8 weeks');
   // Starting before the term (winter intersession) is a range, not "Starts".
-  assert.equal(formatSectionDates({ startDate: '2026-12-19', endDate: '2027-05-28' }, bounds), 'Dec 19 – May 28 (23 weeks)');
+  assert.equal(formatSectionDates({ startDate: '2026-12-19', endDate: '2027-05-28' }, bounds), 'Dec 19 – May 28 · 23 weeks');
   assert.equal(formatSectionDates({ startDate: '2027-03-27', endDate: '2027-03-27' }, bounds), 'Mar 27');
 });
 
@@ -84,7 +87,7 @@ test('every section in the real data gets a date line or none, never a crash', (
       const line = formatSectionDates(s, bounds);
       if (line) {
         shown++;
-        assert.match(line, /^(Starts [A-Z][a-z]{2} \d+|[A-Z][a-z]{2} \d+( – [A-Z][a-z]{2} \d+ \(\d+ weeks?\))?)$/);
+        assert.match(line, /^(Starts [A-Z][a-z]{2} \d+|[A-Z][a-z]{2} \d+( – [A-Z][a-z]{2} \d+ · \d+ weeks?)?)$/);
       }
     }
   }
@@ -224,4 +227,50 @@ test('section units: fixed, variable ranges, linked lecture and lab, noncredit',
   assert.equal(formatSectionUnits({}), null);
   // Every section in the real data says something.
   for (const c of term.courses) for (const s of c.sections) assert.ok(formatSectionUnits(s), `${c.id} ${s.crn}`);
+});
+
+// Time-first rows (design/refresh). Made-up sections shaped like CRN 31777 and 32306, so the tests
+// don't move with each data refresh.
+const meeting = (days, start, end, extra = {}) => ({ days, start, end, building: 'Dutton Pavilion', room: 'CFPAV2', type: 'Class', live: null, byArrangement: false, ...extra });
+const made = (meetings, extra = {}) => ({ crn: '99999', format: 'in-person', campus: 'Shone Farm', instructors: null, meetings, oneDayMeetings: [], timesArranged: false, ...extra });
+
+test('day blocks: names joined with a dot, runs of three or more collapse', () => {
+  assert.equal(formatDayBlock(['W', 'M']), 'Mon · Wed');
+  assert.equal(formatDayBlock(['M', 'T', 'W', 'R', 'F']), 'Mon–Fri');
+  assert.equal(formatDayBlock(['S']), 'Sat');
+});
+
+test('time blocks: one per pattern and time, in weekday order, not start-time order', () => {
+  const s = made([meeting(['W'], '09:00', '12:15'), meeting(['T'], '18:00', '20:50')]);
+  const { blocks, format, untimed } = sectionTimeBlocks(s);
+  assert.deepEqual(blocks.map((b) => [b.start, b.end, b.days]), [['6:00 PM', 'to 8:50 PM', 'Tue'], ['9:00 AM', 'to 12:15 PM', 'Wed']]);
+  assert.equal(format, 'In person');
+  assert.equal(untimed, null);
+});
+
+test('time blocks: two times on the same day are two blocks; weekends are plain day names', () => {
+  const s = made([meeting(['S'], '12:00', '16:20'), meeting(['S'], '09:00', '11:50')]);
+  assert.deepEqual(sectionTimeBlocks(s).blocks.map((b) => `${b.start} ${b.days}`), ['9:00 AM Sat', '12:00 PM Sat']);
+});
+
+test('time blocks: maxTimed caps the blocks and counts the rest', () => {
+  const s = made([meeting(['M'], '09:00', '10:00'), meeting(['T'], '09:00', '10:00'), meeting(['F'], '09:00', '10:00')]);
+  const r = sectionTimeBlocks(s, { maxTimed: 2 });
+  assert.equal(r.blocks.length, 2);
+  assert.equal(r.moreTimes, 1);
+});
+
+test('time blocks: no weekly times put the words in the time column; hybrid keeps its plus line', () => {
+  const online = made([{ days: [], start: null, end: null, building: 'Online', type: 'Class' }], { format: 'online' });
+  assert.equal(sectionTimeBlocks(online).untimed, 'Self-paced');
+  assert.equal(sectionTimeBlocks(online).format, 'Online');
+  assert.equal(sectionTimeBlocks(online).noTimes, 'No set meeting times');
+  const hybrid = made([meeting(['T'], '09:00', '10:15'), { days: [], start: null, end: null, building: 'Online', type: 'Class' }], { format: 'hybrid' });
+  const h = sectionTimeBlocks(hybrid);
+  assert.equal(h.format, 'Hybrid');
+  assert.deepEqual(h.plus, ['plus self-paced online work']);
+});
+
+test('place line leaves "In person" to the format line', () => {
+  assert.equal(formatPlaceLine(made([meeting(['T'], '18:00', '20:50')])), 'Dutton Pavilion CFPAV2, Shone Farm');
 });

@@ -6,6 +6,7 @@ import { HEADING_IDS, PANEL_IDS, useDesktop } from '../../data/Desktop.jsx';
 import FilterGroups from '../FilterGroups.jsx';
 import { FilterIcon } from '../Icons.jsx';
 import EdgeTab from './EdgeTab.jsx';
+import { useFitWindow } from '../../lib/useFitWindow.js';
 
 // The desktop filter panel (900 px and up; desktop-results.png): every filter group, applied live
 // (each change goes straight to the address and the results), with the counts rule explained in
@@ -15,6 +16,7 @@ export default function FilterPanel({ filters, hits, options, onChange, total, c
   const { open, setOpen, filtersSlot } = useDesktop();
   const counts = useMemo(() => filterCounts(hits, filters), [hits, filters]);
   const asideRef = useRef(null);
+  useFitWindow(asideRef);
 
   // Bring the outlined filter into view inside the panel (only the panel scrolls, not the page).
   useEffect(() => {
@@ -46,7 +48,6 @@ export default function FilterPanel({ filters, hits, options, onChange, total, c
         <aside ref={asideRef} id={PANEL_IDS.filters} className="side__panel filter-panel" aria-labelledby={HEADING_IDS.filters}>
           <div className="side__head">
             <h2 className="side__title" id={HEADING_IDS.filters} tabIndex={-1}>{t.filters.title}</h2>
-            <p className="side__help">{t.filters.countsHelp}</p>
           </div>
           <FilterGroups filters={filters} counts={counts} options={options} onChange={onChange} total={total} highlight={highlight} />
         </aside>

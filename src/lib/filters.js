@@ -27,7 +27,9 @@ export const TIMES = {
 export const TIME_KEYS = Object.keys(TIMES);
 
 // One format per section, in the sheet's order.
-export const FORMATS = ['in-person', 'hybrid', 'live', 'self-paced', 'hyflex', 'arranged'];
+// No "times arranged" option: a section whose times are arranged with the instructor counts under how
+// it's taught (in person, or online self-paced), and shows in the no-set-times box.
+export const FORMATS = ['in-person', 'hybrid', 'live', 'self-paced', 'hyflex'];
 
 // Unit ranges. A section with variable units (0.5–3) matches every range it overlaps.
 export const UNIT_BUCKETS = [
@@ -86,7 +88,6 @@ export function geKeys(course) {
 const factsCache = new WeakMap();
 
 export function sectionFormat(section, timed) {
-  if (section.timesArranged && !timed.length) return 'arranged';
   if (section.format === 'online') return timed.length ? 'live' : 'self-paced';
   if (section.format === 'hybrid' || section.format === 'hyflex') return section.format;
   return 'in-person';
@@ -104,7 +105,7 @@ export function sectionFacts(course, section) {
     format,
     // Why a section has no set weekly times: self-paced online, arranged with the instructor, or
     // something else (one-day meetings only, times not set yet).
-    untimedKind: timed.length ? null : format === 'self-paced' || format === 'arranged' ? format : 'other',
+    untimedKind: timed.length ? null : section.timesArranged ? 'arranged' : format === 'self-paced' ? 'self-paced' : 'other',
     meetsOn: new Set(timed.flatMap((m) => m.days)),
     campus: campusKey(section.campus),
     // A linked lab carries no units of its own; it matches the course's (it's saved with its lecture).

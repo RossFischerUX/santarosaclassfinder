@@ -17,6 +17,7 @@ import WeekGrid from '../components/shortlist/WeekGrid.jsx';
 import ShortlistRow from '../components/shortlist/ShortlistRow.jsx';
 import RegisterChecklist from '../components/shortlist/RegisterChecklist.jsx';
 import ShareButton from '../components/shortlist/ShareButton.jsx';
+import { WarningIcon } from '../components/Icons.jsx';
 
 const coursePath = (code) => `/course/${encodeURIComponent(code)}`;
 const linkOf = (s) => /^([AB])(\d+)$/.exec(s?.linked || '');
@@ -235,7 +236,7 @@ export default function ShortlistPage() {
 
           {changed.length > 0 && (
             <section className="sl-warning" aria-labelledby="changed-title">
-              <h2 className="sl-warning__title" id="changed-title">{t.shortlist.changedTitle(changed.length)}</h2>
+              <h2 className="sl-warning__title" id="changed-title"><WarningIcon size={20} />{t.shortlist.changedTitle(changed.length)}</h2>
               <ul className="sl-warning__list">
                 {changed.map((e) => (
                   <li key={e.crn}>
@@ -270,7 +271,7 @@ export default function ShortlistPage() {
             <>
               {conflicts.length > 0 && (
                 <section className="sl-warning" aria-labelledby="conflict-title">
-                  <h2 className="sl-warning__title" id="conflict-title">{t.shortlist.conflictTitle(conflicts.length)}</h2>
+                  <h2 className="sl-warning__title" id="conflict-title"><WarningIcon size={20} />{t.shortlist.conflictTitle(conflicts.length)}</h2>
                   {conflicts.map((c) => (
                     <div key={`${c.a.crn}-${c.b.crn}`} className="sl-warning__item">
                       <p>{t.shortlist.conflictPair(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}</p>
@@ -314,8 +315,7 @@ export default function ShortlistPage() {
               url={`${window.location.origin}/schedule${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
               termName={termName}
             />
-            {!shared && <p className="sl-share__note">{t.shortlist.savedHere(termName)}</p>}
-            <p className="sl-share__note">{t.shortlist.notRegistered}</p>
+            <p className="sl-share__note">{shared ? t.shortlist.notRegistered : t.rail.savedNote}</p>
           </div>
         </div>
       )}

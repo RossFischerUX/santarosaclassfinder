@@ -47,7 +47,20 @@ function OptionCount({ count }) {
 // A checked option can always be unchecked.
 const isDead = (checked, count) => !checked && countValue(count).value === 0;
 
-function CheckRow({ checked, onToggle, label, hint, count, sub, target }) {
+// A label with a shorter form for the desktop panel's narrow column ("Times arranged"); CSS shows one.
+function Label({ label, short }) {
+  if (!short) return label;
+  return (
+    <>
+      <span className="label-long">{label}</span>
+      <span className="label-short">{short}</span>
+    </>
+  );
+}
+
+// hideCount: the count still decides a dead (zero) row but isn't shown (Open seats only: its line
+// already says what it does).
+function CheckRow({ checked, onToggle, label, hint, count, hideCount = false, sub, target }) {
   const dead = isDead(checked, count);
   const suggested = useSuggested(target?.[0], target?.[1]) && !!target;
   return (
@@ -64,7 +77,7 @@ function CheckRow({ checked, onToggle, label, hint, count, sub, target }) {
         {hint && <span className="check-row__hint">{hint}</span>}
         {sub && <span className="check-row__hint">{sub}</span>}
       </span>
-      {count && <OptionCount count={count} />}
+      {count && !hideCount && <OptionCount count={count} />}
     </label>
   );
 }
@@ -88,7 +101,7 @@ function Tile({ checked, onToggle, label, srLabel, hint, count, size, target }) 
         ) : label}
       </span>
       <span className="tile__hint">
-        <span aria-hidden="true">{hint ? `${hint}${t.format.sep}${shown}` : shown}</span>
+        <span aria-hidden="true">{hint && `${hint}${t.format.sep}`}<span className="tile__count">{shown}</span></span>
         <span className="visually-hidden">
           {hint ? `, ${hint}` : ''}
           {`, ${adds ? t.filters.addSr(value) : t.filters.countSr(value)}`}
@@ -178,7 +191,6 @@ export function DayTimeGroup({ filters, counts, onChange }) {
   ].filter(Boolean);
   return (
     <FilterGroup heading={w.heading} group="daytime" defaultOpen summary={summary.length ? summary.join(t.format.sep) : w.any} selected={summary.length > 0}>
-      <p className="filter-group__intro">{w.intro}</p>
       <fieldset className={`tile-set${daysSuggested ? ' is-suggested' : ''}`}>
         <SuggestedLabel on={daysSuggested} />
         <legend>{w.days}</legend>
@@ -244,8 +256,9 @@ export function OpenSeatsRow({ filters, counts, onChange }) {
         checked={filters.open}
         onToggle={() => onChange({ ...filters, open: !filters.open })}
         label={w.label}
-        sub={filters.open ? w.hides(counts.hidesFull) : w.wouldHide(counts.hidesFull)}
+        sub={w.hides(counts.hidesFull)}
         count={counts.open}
+        hideCount
         target={['open', 'open']}
       />
     </div>
@@ -272,16 +285,10 @@ export function FormatGroup({ filters, counts, onChange }) {
   );
 }
 
-// Collapsed summary for an OR group: what's selected and the number of results, or else the two
-// largest options ("Santa Rosa 12 · Petaluma 3").
-function orSummary(picked, groupCounts, labelOf, total, selectedLabel) {
+// Collapsed summary for an OR group: what's selected and the number of results, or else "Any …".
+function orSummary(picked, labelOf, total, anyText, selectedLabel) {
   if (picked.length) return t.filters.selected(selectedLabel ?? picked.map(labelOf).join(', '), total);
-  const top = Object.entries(groupCounts)
-    .map(([k, c]) => [k, countValue(c).value])
-    .filter(([, v]) => v > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 2);
-  return t.filters.anySummary(top.map(([k, v]) => t.filters.summaryPart(labelOf(k), v)));
+  return anyText;
 }
 
 export function GeGroup({ filters, counts, options, onChange, total }) {
@@ -289,7 +296,7 @@ export function GeGroup({ filters, counts, options, onChange, total }) {
     <FilterGroup
       heading={t.filters.geHeading}
       group="ge"
-      summary={orSummary(filters.ge, counts.ge, (k) => geLabel(k), total)}
+      summary={orSummary(filters.ge, (k) => geLabel(k), total, t.filters.geAny)}
       selected={filters.ge.length > 0}
     >
       {options.geGroups.map((g) => (
@@ -314,7 +321,7 @@ export function GeGroup({ filters, counts, options, onChange, total }) {
 export function CampusGroup({ filters, counts, options, onChange, total }) {
   const labelOf = (k) => campusLabel(k, options);
   return (
-    <FilterGroup heading={t.filters.campusHeading} group="campuses" summary={orSummary(filters.campuses, counts.campuses, labelOf, total)} selected={filters.campuses.length > 0}>
+    <FilterGroup heading={t.filters.campusHeading} group="campuses" summary={orSummary(filters.campuses, labelOf, total, t.filters.campusAny)} selected={filters.campuses.length > 0}>
       {options.campuses.map((c) => (
         <CheckRow
           key={c.key}
@@ -335,7 +342,7 @@ export function UnitsGroup({ filters, counts, onChange, total }) {
     <FilterGroup
       heading={t.filters.unitsHeading}
       group="units"
-      summary={orSummary(filters.units, counts.units, labelOf, total, filters.units.length ? unitsLabel(filters.units) : null)}
+      summary={orSummary(filters.units, labelOf, total, t.filters.unitsAny, filters.units.length ? unitsLabel(filters.units) : null)}
       selected={filters.units.length > 0}
     >
       <p className="filter-group__intro">{t.filters.unitsIntro}</p>
@@ -377,8 +384,7 @@ export function MoreGroup({ filters, counts, onChange }) {
       <CheckRow
         checked={filters.noncredit}
         onToggle={() => onChange({ ...filters, noncredit: !filters.noncredit })}
-        label={t.filters.noncredit.label}
-        hint={t.filters.noncredit.hint}
+        label={<Label {...t.filters.noncredit} />}
         count={counts.noncredit}
         target={['more', 'noncredit']}
       />

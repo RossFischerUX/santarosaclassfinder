@@ -21,6 +21,7 @@ import {
 import { ErrorState, LoadingState } from '../components/LoadStates.jsx';
 import StaleBanner from '../components/StaleBanner.jsx';
 import SearchBox from '../components/SearchBox.jsx';
+import { FilterIcon } from '../components/Icons.jsx';
 import CourseList from '../components/CourseList.jsx';
 import DescriptionMatches from '../components/DescriptionMatches.jsx';
 import AppliedFilters from '../components/AppliedFilters.jsx';
@@ -202,12 +203,13 @@ export default function ResultsPage() {
   }, [topicsKey, fKey, filtered, countsText, announce, deferredTopics, searchFoundNothing]);
 
   // Things scrolled to (skip links, focused headings) land below the sticky search band, however
-  // tall its chips make it.
+  // tall its chips make it, and below the header when it's showing (phones, SiteHeader).
+  const padFor = (el) => `calc(${el.offsetHeight + 8}px + var(--header-pad, 0px))`;
   useLayoutEffect(() => {
     const el = band.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(() => {
-      document.documentElement.style.scrollPaddingTop = `${el.offsetHeight + 8}px`;
+      document.documentElement.style.scrollPaddingTop = padFor(el);
     });
     ro.observe(el);
     return () => {
@@ -215,6 +217,47 @@ export default function ResultsPage() {
       document.documentElement.style.scrollPaddingTop = '';
     };
   }, []);
+
+  // Below desktop, once the band sticks under the header it drops its hint ("Use commas…"), so less of
+  // the screen stays covered. The band keeps its height in the page (a bottom margin stands in for the
+  // hint), so nothing below it moves when it sticks or unsticks.
+  useEffect(() => {
+    const el = band.current;
+    if (!el || desktop) return undefined;
+    let frame = 0;
+    let stuck = false;
+    const check = () => {
+      frame = 0;
+      const hint = el.querySelector('.search-box__hint');
+      const style = getComputedStyle(el);
+      const stickAt = parseFloat(style.top) || 0;
+      // Where the band would be if it weren't sticky: it's the first thing in <main>.
+      const main = el.parentElement;
+      const natural = main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop) + parseFloat(style.marginTop);
+      const next = window.scrollY > 0 && natural < stickAt - 0.5;
+      if (next === stuck || !hint) return;
+      if (next) {
+        const before = el.offsetHeight;
+        el.classList.add('is-stuck');
+        el.style.marginBottom = `${before - el.offsetHeight}px`;
+      } else {
+        el.classList.remove('is-stuck');
+        el.style.marginBottom = '';
+      }
+      stuck = next;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    check();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      el.classList.remove('is-stuck');
+      el.style.marginBottom = '';
+    };
+  }, [desktop]);
 
   // After a filter change the results start from the top of the list (Ross's review): when the view
   // was already below the top of the results, it goes back to the results heading; when the top was
@@ -233,7 +276,7 @@ export default function ResultsPage() {
     toResultsTop.current = false;
     if (!go) return;
     // The chips row may have just changed the band's height: update the padding before scrolling.
-    if (band.current) document.documentElement.style.scrollPaddingTop = `${band.current.offsetHeight + 8}px`;
+    if (band.current) document.documentElement.style.scrollPaddingTop = padFor(band.current);
     resultsTop()?.scrollIntoView({ block: 'start' });
   }, [fKey]);
 
@@ -296,6 +339,7 @@ export default function ResultsPage() {
       disabled={status !== 'ready'}
       onClick={() => setSheetOpen(true)}
     >
+      <FilterIcon />
       {t.filters.button}
       {chips.length > 0 && (
         <>
@@ -360,7 +404,7 @@ export default function ResultsPage() {
           hits={results.main}
           options={options}
           onChange={applyLive}
-          total={filtered?.totals.sections ?? 0}
+          total={filtered ? sectionCount(filtered.main) : 0}
           chipsCount={chips.length}
           highlight={nothingShown ? suggest : null}
         />

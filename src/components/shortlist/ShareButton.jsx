@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { t } from '../../strings/index.js';
 import { copyText } from '../../lib/copied.js';
 import { useAnnounce } from '../Announcer.jsx';
+import { CheckIcon } from '../Icons.jsx';
 
 // "Share shortlist link": the phone's share sheet where there is one, else copy the link.
 // The CRNs ride after the # (spec "Technical approach"), so they never reach the server.
@@ -26,7 +27,7 @@ export default function ShareButton({ url, termName }) {
 
   return (
     <button type="button" className="button button--secondary share-button" onClick={share}>
-      {copied ? t.shortlist.shareCopied : t.shortlist.share}
+      {copied ? <><CheckIcon />{t.shortlist.shareCopied}</> : t.shortlist.share}
     </button>
   );
 }

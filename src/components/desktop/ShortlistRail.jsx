@@ -6,15 +6,16 @@ import { useShortlist } from '../../data/Shortlist.jsx';
 import { HEADING_IDS, PANEL_IDS, useDesktop, usePreview } from '../../data/Desktop.jsx';
 import { useNow } from '../../lib/useNow.js';
 import { isStale } from '../../lib/freshness.js';
-import { compareSections, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
+import { compareSections, formatDays, formatSectionUnits, sectionHeadline, termBounds } from '../../lib/format.js';
 import { overlapPhrase, saveGroup, unitsTotal, weekBlocks, wouldOverlap } from '../../lib/shortlist.js';
-import { HeartIcon } from '../Icons.jsx';
+import { ChevronDownIcon, HeartIcon, WarningIcon } from '../Icons.jsx';
 import StaleBanner from '../StaleBanner.jsx';
 import SaveConfirmation from '../SaveConfirmation.jsx';
 import { useWeekHighlight } from '../shortlist/useWeekHighlight.js';
 import WeekGrid from '../shortlist/WeekGrid.jsx';
 import EdgeTab from './EdgeTab.jsx';
 import RailRow from './RailRow.jsx';
+import { useFitWindow } from '../../lib/useFitWindow.js';
 
 // What a hovered or focused section would add to the week: the section (with its linked lecture or
 // lab), unless it's already saved. -> { entries, line } or null.
@@ -45,6 +46,16 @@ function usePreviewEntries(preview, isSaved, active) {
 // desktop-railstates.png). Live: it follows the shortlist as sections are saved, flags conflicts,
 // and previews a hovered or keyboard-focused section on its week. Capped at the window height; with
 // many saved, the list scrolls while the week and "Open shortlist" stay in view.
+// "Save a section with [heart] to see it on your week." The icon is read as its word.
+function EmptyBody() {
+  const b = t.rail.emptyBody;
+  return (
+    <>
+      {b.before} <HeartIcon size={16} /><span className="visually-hidden">{b.heartWord}</span> {b.after}
+    </>
+  );
+}
+
 export default function ShortlistRail() {
   const sl = useShortlist();
   const { termInfo, term } = useTermData();
@@ -109,7 +120,10 @@ export default function ShortlistRail() {
     if (isOpen) dismissConfirmation();
   }, [confirmation, isOpen, dismissConfirmation]);
 
-  // ---- "N more below ↓" while the list scrolls inside the rail ----
+  const railRef = useRef(null);
+  useFitWindow(railRef);
+
+  // ---- "N more below" and a down chevron while the list scrolls inside the rail ----
   const listRef = useRef(null);
   const [below, setBelow] = useState(0);
   useLayoutEffect(() => {
@@ -145,12 +159,12 @@ export default function ShortlistRail() {
       >
         <HeartIcon size={22} filled={sl.count > 0} />
         {sl.count > 0 && <span className="edge-tab__count edge-tab__count--filled">{sl.count}</span>}
-        {conflictCount > 0 && <span className="edge-tab__warn">⚠</span>}
+        {conflictCount > 0 && <span className="edge-tab__warn"><WarningIcon size={12} /></span>}
       </EdgeTab>
       {/* Beside the tab, only while the rail is collapsed; when it's open, the rail updating is the feedback. */}
       {!isOpen && <SaveConfirmation onShow={() => setOpen('rail', true)} />}
       <div className="side__clip">
-        <aside id={PANEL_IDS.rail} className="side__panel rail" aria-labelledby={HEADING_IDS.rail}>
+        <aside ref={railRef} id={PANEL_IDS.rail} className="side__panel rail" aria-labelledby={HEADING_IDS.rail}>
           <div className="side__head">
             <h2 className="side__title" id={HEADING_IDS.rail} tabIndex={-1}>
               <Link to="/schedule" className="rail__title-link">{t.rail.title}</Link>
@@ -163,7 +177,7 @@ export default function ShortlistRail() {
               {undo && <UndoBar undo={undo} onUndo={undoRemove} />}
               <img className="brand-mark" src="/mark-navy.svg" alt="" width="32" height="32" />
               <h3 className="rail__empty-title">{t.rail.emptyTitle}</h3>
-              <p className="rail__empty-body">{t.rail.emptyBody}</p>
+              <p className="rail__empty-body"><EmptyBody /></p>
             </div>
           ) : (
             <div className="rail__body">
@@ -177,25 +191,36 @@ export default function ShortlistRail() {
               )}
               {changed.length > 0 && (
                 <div className="rail__notice">
-                  <strong>{t.rail.changed(changed.length)}</strong>{' '}
-                  {changed.map((e) => `${e.code} · ${t.section.crn(e.crn)}`).join(t.format.sep)}.{' '}
-                  <Link to="/schedule">{t.rail.open}</Link>
+                  <WarningIcon />
+                  <span>
+                    <strong>{t.rail.changed(changed.length)}</strong>{' '}
+                    {changed.map((e) => `${e.code} · ${t.section.crn(e.crn)}`).join(t.format.sep)}.{' '}
+                    <Link to="/schedule">{t.rail.open}</Link>
+                  </span>
                 </div>
               )}
               {sl.conflicts.map((c) => (
-                <p key={`${c.a.crn}-${c.b.crn}`} className="rail__notice">
-                  <strong>{t.rail.conflictStrong}</strong>{' '}
-                  {t.rail.conflictText(c.a.code, c.b.code, c.overlaps.map((o) => overlapPhrase(o, bounds)))}
+                // One line: "AJ 22 and NRM 72 overlap Wed". The rows and the schedule page give the
+                // times and dates; screen readers hear them here too.
+                <p key={`${c.a.crn}-${c.b.crn}`} className="rail__notice rail__notice--line">
+                  <WarningIcon />
+                  <span>
+                    <span className="visually-hidden">{t.rail.conflictStrong} </span>
+                    <strong>{t.rail.conflictPair(c.a.code, c.b.code)}</strong>{' '}
+                    {t.rail.conflictDays(formatDays(c.overlaps.flatMap((o) => o.days)))}
+                    <span className="visually-hidden">: {c.overlaps.map((o) => overlapPhrase(o, bounds)).join('; ')}.</span>
+                  </span>
                 </p>
               ))}
               <WeekGrid entries={sl.active} compact preview={pv?.entries ?? []} highlight={highlight} headingId="rail-week-heading" />
-              {pv && (
-                <p className="rail__preview" aria-hidden="true">
-                  <strong>{pv.strong}</strong> {pv.rest}
-                </p>
-              )}
               {undo && <UndoBar undo={undo} onUndo={undoRemove} />}
               <div className={`rail__list-wrap${ordered.length > 3 ? ' is-long' : ''}`}>
+                {/* Floats over the top of the list, so the panel's bottom doesn't jump (Ross's review). */}
+                {pv && (
+                  <p className="rail__preview" aria-hidden="true">
+                    <strong>{pv.strong}</strong> {pv.rest}
+                  </p>
+                )}
                 <ul className="rail__list" ref={listRef} aria-label={t.shortlist.sectionsTitle}>
                   {ordered.map((e) => (
                     <RailRow
@@ -210,9 +235,12 @@ export default function ShortlistRail() {
                 </ul>
                 {below > 0 && <span className="rail__fade" aria-hidden="true" />}
               </div>
-              {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)}</p>}
-              <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
-              <p className="rail__note">{t.rail.savedNote}</p>
+              {below > 0 && <p className="rail__more" aria-hidden="true">{t.rail.moreBelow(below)} <ChevronDownIcon size={12} /></p>}
+              {/* Pinned to the panel's bottom, so it shows even when the panel has to scroll. */}
+              <div className="rail__foot">
+                <Link to="/schedule" className="button button--primary rail__open">{t.rail.open}</Link>
+                <p className="rail__note">{t.rail.savedNote}</p>
+              </div>
             </div>
           )}
         </aside>

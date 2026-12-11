@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { t } from '../strings/index.js';
 import { compareSections, formatTransfer, formatUnits, geTags, prereqSummary } from '../lib/format.js';
 import SectionRow from './SectionRow.jsx';
+import { ChevronRightIcon } from './Icons.jsx';
 
 export const SECTIONS_ON_CARD = 3;
 
@@ -36,13 +37,15 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
       <div className="course-card__head">
         <h3 className="course-card__title" id={headingId} ref={headingRef} tabIndex={-1}>
           <Link className="course-card__link" to={coursePath(course, linkSearch)} state={linkState}>
-            <span className="course-card__code">{course.id}</span>
-            {course.oldCode && (
-              <span className="course-card__was">
-                {t.format.sep}
-                {t.results.was(course.oldCode)}
-              </span>
-            )}
+            <span className="course-card__codeline">
+              <span className="course-card__code">{course.id}</span>
+              {course.oldCode && (
+                <span className="course-card__was">
+                  {t.format.sep}
+                  {t.results.was(course.oldCode)}
+                </span>
+              )}
+            </span>
             {' '}
             <span className="course-card__name">{course.title}</span>
           </Link>
@@ -51,11 +54,15 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
         {meta && <p className="course-card__meta">{meta}</p>}
         {prereq && <p className="course-card__prereq">{prereq}</p>}
         {ge.length > 0 && (
-          <ul className="tag-list">
-            {ge.map((tag) => (
-              <li key={tag} className="tag">{tag}</li>
+          <p className="course-card__counts">
+            {t.results.countsFor}{' '}
+            {ge.map((tag, i) => (
+              <span key={tag}>
+                {i > 0 && t.results.countsForJoin}
+                <strong>{tag}</strong>
+              </span>
             ))}
-          </ul>
+          </p>
         )}
       </div>
       <ul className="course-card__sections">
@@ -66,6 +73,7 @@ const CourseCard = forwardRef(function CourseCard({ course, sections: matching, 
       {total > shown.length && (
         <Link className="course-card__all" to={coursePath(course, linkSearch)} state={linkState} aria-label={t.results.seeAllLabel(total, course.id)}>
           {t.results.seeAll(total)}
+          <ChevronRightIcon size={17} />
         </Link>
       )}
     </article>

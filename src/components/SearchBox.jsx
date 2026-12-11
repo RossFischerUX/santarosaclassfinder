@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { t } from '../strings/index.js';
 import { useAnnounce } from './Announcer.jsx';
+import { CloseIcon, SearchIcon } from './Icons.jsx';
 
 // The search box (results.html, search.html): finished topics show as removable chips inside the
 // box, followed by the text being typed. A comma or Enter turns the typed text into a chip.
@@ -58,6 +59,7 @@ export default function SearchBox({ topics, draft, onChange, after }) {
       <form className="search-box__row" role="search" onSubmit={(e) => e.preventDefault()}>
         {/* Clicking the box's empty space puts the cursor in the field, like a plain input. */}
         <div className="search-box__field" onClick={(e) => e.target === e.currentTarget && inputRef.current?.focus()}>
+          <SearchIcon />
           {topics.length > 0 && (
             <ul className="search-box__topics" aria-label={t.search.topicsLabel}>
               {topics.map((topic, i) => (
@@ -70,7 +72,7 @@ export default function SearchBox({ topics, draft, onChange, after }) {
                     ref={(el) => (chipButtons.current[i] = el)}
                     onClick={() => remove(i)}
                   >
-                    <span aria-hidden="true">✕</span>
+                    <CloseIcon />
                   </button>
                 </li>
               ))}

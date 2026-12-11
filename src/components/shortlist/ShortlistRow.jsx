@@ -1,8 +1,10 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
-import { formatPlaceParts, formatSectionDates, formatSectionUnits, sectionHeadline, seatText } from '../../lib/format.js';
-import { HeartIcon } from '../Icons.jsx';
+import { formatPlaceLine, formatSectionDates, formatSectionUnits, sectionTimeBlocks, seatStatus } from '../../lib/format.js';
+import TimeColumn from '../TimeColumn.jsx';
+import StatusLabel from '../StatusLabel.jsx';
+import { HeartIcon, WarningIcon } from '../Icons.jsx';
 import CopyCrn from '../CopyCrn.jsx';
 import SaveHeart from '../SaveHeart.jsx';
 
@@ -16,8 +18,9 @@ export function changeText(entry) {
   return t.shortlist.nowWaitlist(c.waitCount);
 }
 
-// One saved section: course code and title (linked to its page), every meeting pattern, any
-// overlap named in text, what changed, dates, place and seats. Remove is the filled heart (a
+// One saved section, time-first (design/refresh "Your sections"): every meeting pattern in the
+// time column; course code and title (linked to its page), any overlap named in text, what
+// changed, dates, units and place, and the seat status. Remove is the filled heart (a
 // cancelled section gets a plain "Remove" and no copy button, so a dead CRN can't be pasted).
 // readOnly (a shared list): the heart saves to your own list instead. Reused by the rail (task 8).
 const ShortlistRow = forwardRef(function ShortlistRow(
@@ -25,37 +28,46 @@ const ShortlistRow = forwardRef(function ShortlistRow(
   ref,
 ) {
   const { section, code, cancelled } = entry;
-  const { lines } = sectionHeadline(section, { maxTimed: Infinity, maxOneDayDates: Infinity });
+  const schedule = sectionTimeBlocks(section, { maxTimed: Infinity, maxOneDayDates: Infinity });
   const dates = formatSectionDates(section, bounds);
   const change = changeText(entry);
   const conflictId = `row-conflict-${entry.crn}`;
-  const detail = cancelled ? null : [formatSectionUnits(section), ...formatPlaceParts(section), seatText(section)].filter(Boolean).join(t.format.sep);
+  // "4 units · Emeritus Hall 1624, Santa Rosa": a room says in person; other formats, and in person
+  // with no room listed, are named.
+  const place = formatPlaceLine(section);
+  const format = schedule.format === t.format.inPerson && place ? null : schedule.format;
+  const detail = cancelled ? null : [formatSectionUnits(section), format, place].filter(Boolean).join(t.format.sep);
 
   return (
-    <li className={`sl-row${cancelled ? ' is-cancelled' : ''}`} ref={ref} tabIndex={-1}>
+    <li className={`sl-row${cancelled ? ' is-cancelled' : ''}${conflictsWith.length ? ' has-conflict' : ''}`} ref={ref} tabIndex={-1}>
+      <TimeColumn schedule={schedule} />
       <div className="sl-row__body">
         <h3 className="sl-row__title">
           <Link to={`/course/${encodeURIComponent(code)}`}>
-            {code}
-            {t.format.sep}
-            {entry.title}
+            <span className="sl-row__code">{code}</span>
+            <span className="visually-hidden">{t.format.sep}</span>
+            <span className="sl-row__name">{entry.title}</span>
           </Link>
         </h3>
-        <p className="sl-row__when">
-          {lines.map((line, i) => (
-            <span key={i}>{line}</span>
-          ))}
-        </p>
+        {schedule.plus.map((line) => (
+          <p className="sl-row__detail" key={line}>{line}</p>
+        ))}
+        {schedule.oneDay && <p className="sl-row__dates">{schedule.oneDay}</p>}
         {linkedNote && <p className="sl-row__note">{linkedNote}</p>}
         {conflictsWith.length > 0 && (
           <p className="sl-row__conflict" id={conflictId}>
-            <span aria-hidden="true">⚠ </span>
+            <WarningIcon />
             {t.shortlist.rowConflict(conflictsWith)}
           </p>
         )}
         {change && <p className="sl-row__change">{change}</p>}
         {dates && <p className="sl-row__dates">{dates}</p>}
         {detail && <p className="sl-row__detail">{detail}</p>}
+        {!cancelled && (
+          <p className="sl-row__status">
+            <StatusLabel seats={seatStatus(section)} section={section} />
+          </p>
+        )}
         {showCopy && !cancelled && (
           <div>
             <CopyCrn crn={entry.crn} code={code} />

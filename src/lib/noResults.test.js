@@ -32,7 +32,7 @@ test('says what did not match in plain words', () => {
 test('one-change fixes bring classes back, with counts, most first, naming the filter', () => {
   const r = explain(['photography'], MOCKUP);
   const [first, second] = r.fixes;
-  assert.equal(first.label, 'Remove “5 PM or later” (Days & times)');
+  assert.equal(first.label, 'Remove “Evening” (Days & times)');
   assert.deepEqual(first.target, { group: 'daytime', option: 'evening' });
   assert.equal(first.detail, 'ART 19, ART 82, ART 83');
   assert.ok(first.courses >= second.courses);
@@ -50,7 +50,7 @@ test('one-change fixes bring classes back, with counts, most first, naming the f
 
 test('says which removals do not help', () => {
   const r = explain(['photography'], MOCKUP);
-  assert.deepEqual(r.noHelp, ['Only Tue, Thu', 'Open seats']);
+  assert.deepEqual(r.noHelp, ['Tue, Thu', 'Open seats']);
 });
 
 test('dropping the search comes after the fixes that keep it, and keeps the filters', () => {

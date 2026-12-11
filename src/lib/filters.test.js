@@ -53,10 +53,10 @@ test('formats: each section has exactly one, from the real data', () => {
   assert.equal(facts('32161').format, 'live'); // ITAL 2 online, live
   assert.equal(facts('32524').format, 'hybrid'); // PHIL 11
   assert.equal(facts('30236').format, 'hyflex'); // CS 82.2B
-  assert.equal(facts('30072').format, 'arranged'); // AGRI 99I, times arranged
+  assert.notEqual(facts('30072').format, 'arranged'); // AGRI 99I, times arranged: counts under how it's taught
+  assert.equal(facts('30072').untimedKind, 'arranged');
   const counts = Object.fromEntries(FORMATS.map((k) => [k, allSections.filter((x) => facts(x.section.crn).format === k).length]));
   assert.equal(Object.values(counts).reduce((a, b) => a + b), total);
-  assert.equal(counts.arranged, allSections.filter((x) => x.section.timesArranged).length);
   for (const k of FORMATS) assert.ok(counts[k] > 0, `${k} has sections`);
 });
 
@@ -104,9 +104,9 @@ test('sections with no set times: kept by days/times, moved to the box only whil
   assert.ok(on.main.every((h) => h.sections.every((s) => sectionFacts(h.course, s).timed.length)));
   assert.equal(on.totals.sections, on.totals.timed + on.box.sections);
   assert.ok(off.main.some((h) => h.sections.some((s) => !sectionFacts(h.course, s).timed.length)), 'mixed in normally');
-  // Format hides them: no self-paced or arranged means only "other" untimed remain.
+  // Format hides them: no self-paced online means no self-paced sections in the box.
   const noUntimed = applyFilters(hits, F({ days: ['T'], formats: ['in-person', 'hybrid', 'live', 'hyflex'] }));
-  assert.equal(noUntimed.box.selfPaced + noUntimed.box.arranged, 0);
+  assert.equal(noUntimed.box.selfPaced, 0);
 });
 
 test('a course lists only its matching sections', () => {
@@ -229,7 +229,7 @@ test('chips: one per applied filter, each removable; Clear all keeps topics (the
   const options = termOptions(term.courses);
   const f = F({ days: ['T', 'R'], times: ['evening'], open: true, ge: ['cal-getc'], campuses: ['petaluma'], noncredit: false });
   const chips = filterChips(f, options);
-  assert.deepEqual(chips.map((c) => c.label), ['Only Tue, Thu', '5 PM or later', 'Open seats', 'Counts for Cal-GETC', 'Petaluma', 'No noncredit courses']);
+  assert.deepEqual(chips.map((c) => c.label), ['Tue, Thu', 'Evening', 'Open seats', 'Counts for Cal-GETC', 'Petaluma', 'No noncredit courses']);
   let x = f;
   for (const c of chips) x = c.clear(x);
   assert.ok(isDefault(x));
@@ -283,7 +283,7 @@ test('counting is fast enough to run on every change', () => {
 test('format chip: one or two left out reads as what is gone', () => {
   const label = (formats) => filterChips(F({ formats }), null).find((c) => c.key === 'formats').label;
   assert.equal(label(FORMATS.filter((k) => k !== 'self-paced')), 'No self-paced online');
-  assert.equal(label(['in-person', 'hybrid', 'hyflex', 'arranged']), 'No live online or self-paced online');
+  assert.equal(label(['in-person', 'hybrid', 'hyflex']), 'No live online or self-paced online');
   assert.equal(label(['in-person']), 'Format: In person');
 });
 

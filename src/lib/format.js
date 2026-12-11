@@ -135,7 +135,7 @@ function timedGroups(section) {
   );
 }
 
-function oneDayLine(section, maxDates) {
+function oneDayParts(section, maxDates) {
   const odm = section.oneDayMeetings || [];
   if (!odm.length) return null;
   // Times per date ("Sat Apr 10, 8:00–11:50 AM and 12:30–4:20 PM"), then dates that share times.
@@ -156,7 +156,12 @@ function oneDayLine(section, maxDates) {
     const shown = dates.slice(0, maxDates).map(formatDayAndDate);
     return { dates: f().oneDayDates(shown, dates.length - shown.length), time };
   });
-  return f().oneDayLine(f().oneDayLabel(byDate.size, fieldTrip), groups);
+  return { label: f().oneDayLabel(byDate.size, fieldTrip), groups };
+}
+
+function oneDayLine(section, maxDates) {
+  const parts = oneDayParts(section, maxDates);
+  return parts && f().oneDayLine(parts.label, parts.groups);
 }
 
 // The section's headline lines, in order, per design-system.md "Section row" and the spec's edge
@@ -207,6 +212,89 @@ export function sectionHeadline(section, { maxTimed = Infinity, maxOneDayDates =
 
   if (oneDay) lines.push(oneDay);
   return { lines, moreTimes: Math.max(0, groups.length - shown.length) };
+}
+
+// ---------- Time-first rows (design/refresh "Section row") ----------
+
+// ["M","W"] -> "Mon · Wed" (shown in caps); ["M","T","W","R","F"] -> "Mon–Fri".
+export function formatDayBlock(days) {
+  const sorted = [...new Set(days)].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b));
+  const parts = [];
+  let i = 0;
+  while (i < sorted.length) {
+    let j = i;
+    while (j + 1 < sorted.length && DAY_ORDER.indexOf(sorted[j + 1]) === DAY_ORDER.indexOf(sorted[j]) + 1) j++;
+    if (j - i >= 2) parts.push(f().dayRun(f().days[sorted[i]], f().days[sorted[j]]));
+    else for (let k = i; k <= j; k++) parts.push(f().days[sorted[k]]);
+    i = j + 1;
+  }
+  return parts.join(f().sep);
+}
+
+const firstDay = (days) => Math.min(...days.map((d) => DAY_ORDER.indexOf(d)));
+
+// The same facts as sectionHeadline, split for the time-first row:
+//   blocks: one per meeting pattern and time, in weekday order (CRN 31777: Tue 6:00 PM, then Wed
+//     9:00 AM): { label, start: "9:00 AM", end: "to 10:15 AM", days: "Mon · Wed" }. label is
+//     "Lab", "Lecture" or "Online, live" when the section needs it, else null.
+//   untimed: the time column's words when nothing meets weekly ("Self-paced", "Times arranged",
+//     "No set meeting times", "One-day meeting"). noTimes: "No set meeting times" for the details
+//     column of a self-paced or arranged section (the place line's spot).
+//   format: the bold format line ("In person", "Hybrid", "HyFlex", "Online, live"), or null.
+//   plus: "plus self-paced online work" and the like. oneDay: the one-day meetings line.
+//   moreTimes: blocks left out by maxTimed.
+export function sectionTimeBlocks(section, { maxTimed = Infinity, maxOneDayDates = 3 } = {}) {
+  const fmt = f();
+  const groups = timedGroups(section);
+  const untimedMeetings = section.meetings.filter((m) => !m.days?.length || !m.start);
+  const selfPaced = untimedMeetings.some((m) => isOnlineBuilding(m.building) && !m.byArrangement);
+  const arranged = untimedMeetings.some((m) => m.byArrangement) || section.timesArranged;
+  const kinds = new Set([...groups.map((g) => g.kind), ...untimedMeetings.filter((m) => !m.byArrangement).map((m) => kindOf(m.type))]);
+  const showKind = kinds.size > 1 && groups.length > 0;
+  const linkedKind = section.linked && !showKind ? (/lab/i.test(section.scheduleType) ? fmt.kind.lab : fmt.kind.lecture) : null;
+
+  let format = null;
+  if (section.format === 'hybrid') format = fmt.formatPrefix.hybrid;
+  else if (section.format === 'hyflex') format = fmt.formatPrefix.hyflex;
+  else if (section.format === 'online' && groups.some((g) => g.live)) format = fmt.formatPrefix.live;
+  else if (section.format === 'in-person') format = fmt.inPerson;
+
+  const all = [];
+  for (const g of groups) {
+    const label = [g.live && section.format !== 'online' ? fmt.formatPrefix.live : null, showKind ? fmt.kind[g.kind] : linkedKind]
+      .filter(Boolean).join(fmt.sep) || null;
+    for (const x of g.times) {
+      const a = clockParts(x.start);
+      const b = clockParts(x.end);
+      all.push({ label, start: fmt.clockWithMeridiem(a.text, a.mer), end: fmt.timeTo(fmt.clockWithMeridiem(b.text, b.mer)), days: formatDayBlock(g.days), order: [firstDay(g.days), toMinutes(x.start)] });
+    }
+  }
+  all.sort((p, q) => p.order[0] - q.order[0] || p.order[1] - q.order[1]);
+  const blocks = all.slice(0, maxTimed).map(({ order, ...b }) => b);
+
+  const odm = oneDayParts(section, maxOneDayDates);
+  let untimed = null;
+  let noTimes = null;
+  const plus = [];
+  if (groups.length === 0) {
+    if (untimedMeetings.length === 0 && odm) untimed = odm.label;
+    else if (section.timesArranged) { untimed = fmt.colArranged; noTimes = fmt.noSetTimes; }
+    else if (section.format === 'online' || selfPaced) {
+      untimed = fmt.colSelfPaced;
+      noTimes = fmt.noSetTimes;
+      if (section.format === 'online') format = fmt.formatOnline;
+    } else untimed = fmt.noSetTimes;
+  } else {
+    if (selfPaced) plus.push(fmt.plusSelfPaced);
+    if (arranged) plus.push(fmt.plusArranged);
+  }
+  return { blocks, untimed, noTimes, format, plus, oneDay: odm ? fmt.oneDayLine(odm.label, odm.groups) : null, moreTimes: all.length - blocks.length };
+}
+
+// The section's place without its format word ("In person" sits on the format line): places and
+// campus, "In person or online" for HyFlex, "Meets online at set times".
+export function formatPlaceLine(section) {
+  return formatPlaceParts(section).filter((p) => p !== f().inPerson).join(f().sep);
 }
 
 // Weekly start in minutes for sorting; sections with no set time sort last.
@@ -330,6 +418,16 @@ export function formatSectionUnits(section) {
   if (!range) return null;
   if (range.max === 0) return f().unitsNoncredit;
   return f().units(range.min, range.max);
+}
+
+// A section's units on its row, only when they say something the course line above doesn't
+// ("3 units" twice is noise; a 1–3 unit course's 2-unit section, or a lab, still shows).
+export function formatRowUnits(section, course) {
+  const units = formatSectionUnits(section);
+  if (!units) return null;
+  if (units === formatUnits(course)) return null;
+  if (course.noncredit && units === f().unitsNoncredit) return null;
+  return units;
 }
 
 export function formatTransfer(course) {

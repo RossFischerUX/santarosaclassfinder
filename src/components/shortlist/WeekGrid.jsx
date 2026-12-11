@@ -4,29 +4,39 @@ import { formatDayAndDate, formatTimeRange, sectionHeadline } from '../../lib/fo
 import { useMediaQuery } from '../../data/Desktop.jsx';
 import WeekGroupSheet from './WeekGroupSheet.jsx';
 import { groupCrowded, layoutDay, layoutDayCompact, meetingBlocks, minutesToHhmm, weekBlocks, weekFrame, weekRows } from '../../lib/shortlist.js';
+import { WarningIcon } from '../Icons.jsx';
 
 const hhmm = (mins) => minutesToHhmm(mins);
+// The hour labels' column (app.css --mockup-week-label-col).
+const LABEL_COL = 32;
+// The rail's hour heights (app.css --mockup-rail-hour, --mockup-rail-hour-short).
+const RAIL_HOUR = 32;
+const RAIL_HOUR_SHORT = 22;
+// The schedule page's hour (app.css --mockup-week-hour), and on phones when the week covers more than
+// 6 hours, a shorter one so the week isn't taller than the screen (Ross's review).
+const PAGE_HOUR = 56;
+const PHONE_HOUR_SHORT = 40;
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
 // A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
 // block may break between subject and number, never inside either.
-// warn: ⚠ before the first code (a time conflict). max: codes that fit; the rest become "+2".
+// warn: a warning icon before the first code (a time conflict). max: codes that fit; the rest become "+2".
 function Codes({ codes, warn = false, max = Infinity }) {
   const shown = codes.length > max ? codes.slice(0, Math.max(1, max)) : codes;
   const more = codes.length - shown.length;
   return shown.map((code, i) => (
     <span key={code} className="week__code">
-      {warn && i === 0 && '⚠ '}
+      {warn && i === 0 && <WarningIcon size={11} />}
       {code}
       {more > 0 && i === shown.length - 1 && ` ${t.shortlist.weekMore(more)}`}
     </span>
   ));
 }
-// A merged group on the phone week: "⚠ 3 classes", and the time range when the block is tall enough.
+// A merged group on the phone week: "[warning] 3 classes", and the time range when the block is tall enough.
 // A button (at least 44 px tall) that opens the list of those classes.
-function GroupBlock({ id, b, di, y, day, highlighted, onOpen }) {
+function GroupBlock({ id, b, di, y, day, highlighted, onOpen, hourPx }) {
   const time = formatTimeRange(hhmm(b.start), hhmm(b.end));
-  const tall = (y(b.end) - y(b.start)) * 56 >= 4 * 13 + 6; // label and a two-line time
+  const tall = (y(b.end) - y(b.start)) * hourPx >= 4 * 13 + 6; // label and a two-line time
   return (
     <button
       type="button"
@@ -36,7 +46,7 @@ function GroupBlock({ id, b, di, y, day, highlighted, onOpen }) {
       aria-label={t.shortlist.weekGroupLabel(b.count, day, time)}
       onClick={() => onOpen(t.shortlist.weekGroupTitle(b.count, day, time))}
     >
-      <span className="week__code">{b.conflict && <span aria-hidden="true">⚠ </span>}{t.shortlist.weekGroup(b.count)}</span>
+      <span className="week__code">{b.conflict && <WarningIcon size={11} />}{t.shortlist.weekGroup(b.count)}</span>
       {tall && <span className="week__time"> {time}</span>}
     </button>
   );
@@ -47,13 +57,11 @@ function BlockTitle({ entries, crn }) {
   const title = entries.find((e) => e.crn === crn)?.title;
   return title ? <span className="week__title">{title}</span> : null;
 }
-const hourLabel = (h) => {
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12} ${t.format.meridiem(h % 24 >= 12)}`;
-};
+// "7a", "12p" (design/refresh "Week grid": serif hour labels).
+const hourLabel = (h) => t.format.hourShort(h % 12 === 0 ? 12 : h % 12, h % 24 >= 12);
 
 // The week, Mon–Fri plus Sat/Sun only when something meets then, from the earliest start to the
-// latest end in whole hours. Overlapping blocks sit side by side, amber with ⚠ when they clash.
+// latest end in whole hours. Overlapping blocks sit side by side, amber with a warning icon when they clash.
 // The drawing is hidden from screen readers; the same facts are listed by day in text right after
 // it. Sections without weekly times and one-day meetings are listed under the grid, not drawn.
 // entries: [{ crn, code, section }].
@@ -67,7 +75,7 @@ const hourLabel = (h) => {
 // on .week: about 76 px a day) and the block is tall enough for one more line; phones and the
 // narrow rail keep codes only.
 // Phone week (under 768 px, the shortlist page): a crowded run of overlapping classes (3+, or 2 when a
-// lane would be under MIN_LANE px) is one "⚠ N classes" button that opens WeekGroupSheet.
+// lane would be under MIN_LANE px) is one "[warning] N classes" button that opens WeekGroupSheet.
 // onRemove(crn) / readOnly: what the sheet's hearts do.
 const PHONE_QUERY = '(max-width: 767px)';
 const MIN_LANE = 64; // px a lane needs to show "ENGL C1000" at the block's 11 px bold
@@ -94,19 +102,23 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   const { rows, height, y } = weekRows(frame, [...blocks, ...previewBlocks]);
   // The narrow rail uses shorter hours when the day is long (desktop-railstates: 8 AM–8 PM).
   const shortHours = compact && height > 6;
-  const hourStyle = compact ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' } : null;
-  // Blocks under 40 minutes tall on the rail's short hours (a 50-minute class) set their two lines
-  // tighter so both fit (.is-short).
-  const isShort = (b) => shortHours && (y(b.end) - y(b.start)) * 60 < 55;
+  const phoneShort = groupOn && height > 6;
+  const hourStyle = compact
+    ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' }
+    : phoneShort ? { '--mockup-week-hour': `${PHONE_HOUR_SHORT}px` } : null;
+  // px an hour: app.css --mockup-rail-hour-short / --mockup-rail-hour on the rail, --mockup-week-hour on the page.
+  const hourPx = compact ? (shortHours ? RAIL_HOUR_SHORT : RAIL_HOUR) : phoneShort ? PHONE_HOUR_SHORT : PAGE_HOUR;
+  // Rail blocks too short for a padded line (a 50- or 75-minute class on short hours) drop their
+  // padding and set their lines tighter so the code still fits (.is-short).
+  const isShort = (b) => compact && (y(b.end) - y(b.start)) * hourPx < 3 + 14 + 3 + 8;
   // How many course codes fit in a merged (clashing) rail block: two lines each (subject, number)
   // at 14 px a line (app.css .week--compact .week__block). The clash is named in full above the week.
-  const codesThatFit = (b) => Math.floor(((y(b.end) - y(b.start)) * (shortHours ? 28 : 40) - 6) / 28);
+  const codesThatFit = (b) => Math.floor(((y(b.end) - y(b.start)) * hourPx - 6) / 28);
   // Room for the title line: the block's height in px against its lines (app.css .week__block):
   // the rail: code + title at 14 px a line; the page: code + title + start time at 13 px.
-  const hourPx = compact ? (shortHours ? 28 : 40) : 56;
   const titleFits = (b) => (y(b.end) - y(b.start)) * hourPx >= (compact ? 2 * 14 + 6 : 3 * 13 + 6 + 13);
   const tooNarrow = (lanes) => {
-    const col = (gridWidth - 44) / frame.days.length;
+    const col = (gridWidth - LABEL_COL) / frame.days.length;
     return gridWidth > 0 && col / lanes - 4 < MIN_LANE;
   };
   const layoutFor = (dayBlocks) => (groupOn ? groupCrowded(dayBlocks, { tooNarrow }) : layoutDay(dayBlocks));
@@ -146,7 +158,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                   </div>
                 ),
               )}
-              <div className="week__hour" aria-hidden="true" style={{ '--at': height }} />
+              <div className="week__hour week__hour--end" aria-hidden="true" style={{ '--at': height }} />
               {compact && frame.days.map((d, di) =>
                 layoutDayCompact(blocks.filter((b) => b.day === d)).map((b) => (
                   <div
@@ -174,6 +186,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                     b={b}
                     di={di}
                     y={y}
+                    hourPx={hourPx}
                     day={dayName(d)}
                     highlighted={!!highlight && b.crns.includes(highlight)}
                     onOpen={(title) => setOpenGroup({ crns: b.crns, title, returnId: `week-group-${d}-${b.start}` })}
