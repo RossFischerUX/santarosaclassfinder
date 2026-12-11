@@ -32,9 +32,11 @@ const ShortlistRow = forwardRef(function ShortlistRow(
   const dates = formatSectionDates(section, bounds);
   const change = changeText(entry);
   const conflictId = `row-conflict-${entry.crn}`;
-  // "4 units · Emeritus Hall 1624, Santa Rosa": the place says in person; other formats are named.
-  const format = schedule.format === t.format.inPerson ? null : schedule.format;
-  const detail = cancelled ? null : [formatSectionUnits(section), format, formatPlaceLine(section)].filter(Boolean).join(t.format.sep);
+  // "4 units · Emeritus Hall 1624, Santa Rosa": a room says in person; other formats, and in person
+  // with no room listed, are named.
+  const place = formatPlaceLine(section);
+  const format = schedule.format === t.format.inPerson && place ? null : schedule.format;
+  const detail = cancelled ? null : [formatSectionUnits(section), format, place].filter(Boolean).join(t.format.sep);
 
   return (
     <li className={`sl-row${cancelled ? ' is-cancelled' : ''}${conflictsWith.length ? ' has-conflict' : ''}`} ref={ref} tabIndex={-1}>

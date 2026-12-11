@@ -30,13 +30,15 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
   const counts = useMemo(() => filterCounts(hits, draft), [hits, draft]);
   // The button counts what the results page will list at the top ("6 courses · 8 sections"), not the
   // sections with no set times that go in the box under it. When only the box has sections, it says so.
-  const { totals, shown, label } = useMemo(() => {
+  const { shown, label, status } = useMemo(() => {
     const r = applyFilters(hits, draft);
     const listed = { courses: r.main.length, sections: r.main.reduce((n, h) => n + h.sections.length, 0) };
     const text = listed.courses
       ? t.filters.show(listed.courses, listed.sections)
       : r.box.sections ? t.filters.noSetTimes.show(r.box.sections) : t.filters.showNone;
-    return { totals: r.totals, shown: listed, label: text };
+    // What a screen reader hears: a count, never the button's "Show …".
+    const said = listed.courses ? t.results.counts(listed) : r.box.sections ? t.filters.noSetTimes.heading(r.box.sections) : t.filters.showNone;
+    return { shown: listed, label: text, status: said };
   }, [hits, draft]);
 
   // Make the page behind inert, lock its scroll, and put focus on the sheet's title.
@@ -60,8 +62,8 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
       first.current = false;
       return;
     }
-    announce(shown.courses ? t.results.counts(shown) : label, { delay: COUNT_ANNOUNCE_DELAY });
-  }, [shown, label, announce]);
+    announce(status, { delay: COUNT_ANNOUNCE_DELAY });
+  }, [status, announce]);
 
   const finish = (apply) => {
     if (closing) return;
@@ -113,7 +115,7 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
           </div>
         </div>
         <div className="filter-sheet__body">
-          <FilterGroups filters={draft} counts={counts} options={options} onChange={setDraft} total={totals.sections} />
+          <FilterGroups filters={draft} counts={counts} options={options} onChange={setDraft} total={shown.sections} />
         </div>
         <div className="filter-sheet__footer">
           <button type="button" className="show-button" onClick={() => finish(true)}>

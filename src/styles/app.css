@@ -121,7 +121,7 @@ main:focus { outline: none; }
   position: sticky;
   top: 0;
   z-index: 5;
-  transition: transform 200ms ease-out;
+  transition: top 200ms ease-out;
   background: var(--color-ink);
   color: var(--color-surface);
   padding: var(--space-2) var(--space-2) var(--space-2) 14px;
@@ -225,7 +225,9 @@ main:focus { outline: none; }
 /* The sticky search band sits under the header, so anything scrolled to lands below it. */
 html { scroll-padding-top: calc(140px + var(--header-offset, 0px)); }
 /* Phones and tablets: the header slides up out of the way while scrolling down (SiteHeader). */
-.site-header.is-tucked { transform: translateY(-100%); }
+.site-header.is-tucked { top: calc(-1 * var(--header-height, 80px)); }
+/* While the search band is stuck under the header, its hint stays behind (ResultsPage). */
+.search-band.is-stuck .search-box__hint { display: none; }
 
 .page__main {
   flex: 1;
@@ -1637,7 +1639,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
 .back-bar--desktop-only { display: none; }
 
 @media (min-width: 900px) {
-  .site-header { position: static; transform: none; padding: 10px var(--space-5); gap: var(--space-3); }
+  .site-header { position: static; padding: 10px var(--space-5); gap: var(--space-3); }
   .site-header__mark { width: 30px; height: 30px; }
   .site-header__name { font-size: 22px; line-height: 25px; }
   .site-header__unofficial { font-size: var(--text-caption-size); line-height: 16px; }

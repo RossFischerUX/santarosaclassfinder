@@ -10,7 +10,8 @@ import { DESKTOP_QUERY, useDesktop } from '../data/Desktop.jsx';
 // Below desktop the header is the way to the schedule page, so it stays in reach: it sticks to the top,
 // slides away while you scroll down and comes back as soon as you scroll up (or tab into it, or save a
 // section, so the count is seen). It publishes its visible height as --header-offset on <html>, which
-// the sticky search band sits under.
+// the sticky search band sits under. It slides by its sticky `top`, never a transform: a transform
+// would make the header the box that the fixed save confirmation inside it is placed in.
 const SCROLL_SLACK = 6; // px of movement before the header reacts, so a tremble doesn't toggle it
 function useRevealOnScrollUp(ref, count) {
   const hiddenRef = useRef(false);
@@ -24,6 +25,7 @@ function useRevealOnScrollUp(ref, count) {
     const apply = (hidden) => {
       hiddenRef.current = hidden;
       el.classList.toggle('is-tucked', hidden);
+      root.style.setProperty('--header-height', `${el.offsetHeight}px`);
       root.style.setProperty('--header-offset', hidden || wide.matches ? '0px' : `${el.offsetHeight}px`);
     };
     const show = () => apply(false);
@@ -54,6 +56,7 @@ function useRevealOnScrollUp(ref, count) {
       wide.removeEventListener('change', onResize);
       el.removeEventListener('focusin', show);
       root.style.removeProperty('--header-offset');
+      root.style.removeProperty('--header-height');
     };
   }, [ref]);
   // A new save brings the header back so the count's change is seen.

@@ -135,3 +135,11 @@ Differences:
 - The "Times arranged with instructor" format filter is gone. Those sections count under how they're taught (in person, or online self-paced) and still show in the no-set-times box.
 - HyFlex has its explanation back: "Join in person or online, live".
 - The filter sheet's button counts what the results list shows ("Show 6 courses · 8 sections"), not the sections with no set times in the box below it. When only the box has sections, it reads "Show 26 sections with no set times".
+
+## Pre-merge review fixes
+
+- Phone header slides with its sticky `top`, not a transform, so the save confirmation inside it stays at the bottom of the screen.
+- Phone search band: once it sticks under the header, the "Use commas…" hint hides (Ross's review). The band keeps its place in the page, so nothing jumps.
+- Filter group summaries ("Selected: Petaluma · 34") count the same listed sections as the Show button and the results heading.
+- Schedule page: an in-person section with no room listed still says "In person".
+- The filter sheet announces a count ("Plus 26 sections with no set meeting times"), not the button's "Show …".
