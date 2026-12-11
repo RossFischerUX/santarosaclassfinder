@@ -220,9 +220,7 @@ const en = {
       hybrid: { label: 'Hybrid' },
       live: { label: 'Online, live' },
       'self-paced': { label: 'Online, self-paced' },
-      hyflex: { label: 'HyFlex' },
-      // short: the desktop panel's narrower column (desktop-results.png)
-      arranged: { label: 'Times arranged with instructor', short: 'Times arranged' },
+      hyflex: { label: 'HyFlex', hint: 'Join in person or online, live' },
     },
     geHeading: 'Counts for',
     geAny: 'Any GE or transfer area',
@@ -264,7 +262,6 @@ const en = {
         live: 'live online',
         'self-paced': 'self-paced online',
         hyflex: 'HyFlex',
-        arranged: 'times arranged',
       },
       ge: (key, label) => (key === 'uc' || key === 'csu' ? label : `Counts for ${label.replace(/^Any /, '').replace(/ area$/, '')}`),
       zeroCost: 'Zero textbook cost',

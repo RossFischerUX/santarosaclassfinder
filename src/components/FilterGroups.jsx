@@ -58,7 +58,9 @@ function Label({ label, short }) {
   );
 }
 
-function CheckRow({ checked, onToggle, label, hint, count, sub, target }) {
+// hideCount: the count still decides a dead (zero) row but isn't shown (Open seats only: its line
+// already says what it does).
+function CheckRow({ checked, onToggle, label, hint, count, hideCount = false, sub, target }) {
   const dead = isDead(checked, count);
   const suggested = useSuggested(target?.[0], target?.[1]) && !!target;
   return (
@@ -75,7 +77,7 @@ function CheckRow({ checked, onToggle, label, hint, count, sub, target }) {
         {hint && <span className="check-row__hint">{hint}</span>}
         {sub && <span className="check-row__hint">{sub}</span>}
       </span>
-      {count && <OptionCount count={count} />}
+      {count && !hideCount && <OptionCount count={count} />}
     </label>
   );
 }
@@ -256,6 +258,7 @@ export function OpenSeatsRow({ filters, counts, onChange }) {
         label={w.label}
         sub={w.hides(counts.hidesFull)}
         count={counts.open}
+        hideCount
         target={['open', 'open']}
       />
     </div>
@@ -272,7 +275,8 @@ export function FormatGroup({ filters, counts, onChange }) {
           key={k}
           checked={filters.formats.includes(k)}
           onToggle={() => onChange({ ...filters, formats: toggle(filters.formats, k) })}
-          label={<Label {...t.filters.formats[k]} />}
+          label={t.filters.formats[k].label}
+          hint={t.filters.formats[k].hint}
           count={counts.formats[k]}
           target={['formats', k]}
         />

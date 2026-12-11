@@ -41,8 +41,8 @@ All text pairs meet WCAG 2.2 AA (4.5:1); controls and focus rings meet 3:1. Stat
 ## Type
 
 - **Source Serif 4** (variable, weights 400, 600, 700): wordmark, term dropdown, page and course titles, filter group headings, and every number: times, CRNs, course codes, counts. Numbers use `font-variant-numeric: tabular-nums lining-nums`, so zeros are plain and columns align.
-- **Atkinson Hyperlegible Next** (variable, weights 400, 700): everything else. Its zero is redrawn plain (no slash) by `tools/plain-zero.py`.
-- No monospace font. Self-host both as woff2 (`@fontsource/source-serif-4`, `@fontsource/atkinson-hyperlegible-next`, or the Google Fonts files) with `font-display: swap`.
+- **Source Sans 3** (variable, weights 400, 700): everything else. Source Serif 4's sibling, with a plain zero (replaced Atkinson Hyperlegible Next, whose slashed zero the owner didn't want).
+- No monospace font. Self-host both as woff2 (`@fontsource/source-serif-4`, `@fontsource-variable/source-sans-3`, or the Google Fonts files) with `font-display: swap`.
 - Sizes are in `tokens.json` under `type.groups`.
 
 ## Shape and spacing

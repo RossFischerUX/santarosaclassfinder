@@ -108,7 +108,6 @@ Differences:
 
 - "Your schedule" in the panel: no resting underline; it underlines on hover.
 - Week grid: the day hairlines were spaced as if the hour-label column were subtracted twice, so blocks looked like they ran into the next day. Fixed; blocks sit inside their columns.
-- Slashed zero: Atkinson Hyperlegible Next has no plain-zero alternate, so `tools/plain-zero.py` redraws its "0" with the letter O's counter, at every weight. All zeros on the site are plain now.
 - Copy now follows the mockups' cuts:
   - The Days & times intro is gone.
   - The desktop panel no longer shows the "Days" and "Times" legends; screen readers still hear them. The phone sheet keeps them, as in phone-filters.png.
@@ -126,3 +125,12 @@ Differences:
   - One saved note: "Saved in this browser. Saving doesn’t register you or hold a seat."
 - Phones and tablets: the header sticks. It slides away while you scroll down and comes back on scroll up, when you tab into it or when you save a section. The search band sits under it. Desktop is unchanged.
 - Not done: the mockup's "In person · lecture Tue, lab Wed" (31777) needs a meeting-type line the rows don't build yet.
+
+## Review round 2 (owner feedback)
+
+- Body font is now Source Sans 3 (Source Serif 4's sibling, plain zero, 29 KB latin subset), in place of Atkinson Hyperlegible Next. The round-1 font patch (`tools/plain-zero.py`) is removed.
+- Open seats only: no count beside it; its line says what it does. A zero count still makes it a dashed, `aria-disabled` row.
+- The Days and Times legends are hidden on the phone sheet too; screen readers still hear them.
+- Schedule panel rows show the course title and units again.
+- The "Times arranged with instructor" format filter is gone. Those sections count under how they're taught (in person, or online self-paced) and still show in the no-set-times box.
+- HyFlex has its explanation back: "Join in person or online, live".
