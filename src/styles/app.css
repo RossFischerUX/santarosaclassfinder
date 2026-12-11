@@ -1321,6 +1321,11 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   flex-direction: column;
   gap: var(--space-3);
 }
+/* Phones: the day row sits close to the grid (Ross's review: less room above and below the days). */
+@media (max-width: 767px) {
+  .week { padding-top: 10px; }
+  .week__head { padding-bottom: 0; margin-bottom: calc(8px - var(--space-3)); }
+}
 .week__head {
   display: grid;
   grid-template-columns: var(--mockup-week-label-col) repeat(var(--days), minmax(0, 1fr));

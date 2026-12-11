@@ -12,6 +12,10 @@ const LABEL_COL = 32;
 // The rail's hour heights (app.css --mockup-rail-hour, --mockup-rail-hour-short).
 const RAIL_HOUR = 32;
 const RAIL_HOUR_SHORT = 22;
+// The schedule page's hour (app.css --mockup-week-hour), and on phones when the week covers more than
+// 6 hours, a shorter one so the week isn't taller than the screen (Ross's review).
+const PAGE_HOUR = 56;
+const PHONE_HOUR_SHORT = 40;
 // "5:00" on a block (the times are in the list right after the grid).
 const clock = (mins) => t.format.clock(Math.floor(mins / 60) % 12 || 12, mins % 60);
 // A block's course codes, subject and number ("NRM 72"): each code on its own line, and a narrow
@@ -30,9 +34,9 @@ function Codes({ codes, warn = false, max = Infinity }) {
 }
 // A merged group on the phone week: "[warning] 3 classes", and the time range when the block is tall enough.
 // A button (at least 44 px tall) that opens the list of those classes.
-function GroupBlock({ id, b, di, y, day, highlighted, onOpen }) {
+function GroupBlock({ id, b, di, y, day, highlighted, onOpen, hourPx }) {
   const time = formatTimeRange(hhmm(b.start), hhmm(b.end));
-  const tall = (y(b.end) - y(b.start)) * 56 >= 4 * 13 + 6; // label and a two-line time
+  const tall = (y(b.end) - y(b.start)) * hourPx >= 4 * 13 + 6; // label and a two-line time
   return (
     <button
       type="button"
@@ -98,9 +102,12 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   const { rows, height, y } = weekRows(frame, [...blocks, ...previewBlocks]);
   // The narrow rail uses shorter hours when the day is long (desktop-railstates: 8 AM–8 PM).
   const shortHours = compact && height > 6;
-  const hourStyle = compact ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' } : null;
+  const phoneShort = groupOn && height > 6;
+  const hourStyle = compact
+    ? { '--mockup-week-hour': shortHours ? 'var(--mockup-rail-hour-short)' : 'var(--mockup-rail-hour)' }
+    : phoneShort ? { '--mockup-week-hour': `${PHONE_HOUR_SHORT}px` } : null;
   // px an hour: app.css --mockup-rail-hour-short / --mockup-rail-hour on the rail, --mockup-week-hour on the page.
-  const hourPx = compact ? (shortHours ? RAIL_HOUR_SHORT : RAIL_HOUR) : 56;
+  const hourPx = compact ? (shortHours ? RAIL_HOUR_SHORT : RAIL_HOUR) : phoneShort ? PHONE_HOUR_SHORT : PAGE_HOUR;
   // Rail blocks too short for a padded line (a 50- or 75-minute class on short hours) drop their
   // padding and set their lines tighter so the code still fits (.is-short).
   const isShort = (b) => compact && (y(b.end) - y(b.start)) * hourPx < 3 + 14 + 3 + 8;
@@ -179,6 +186,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
                     b={b}
                     di={di}
                     y={y}
+                    hourPx={hourPx}
                     day={dayName(d)}
                     highlighted={!!highlight && b.crns.includes(highlight)}
                     onOpen={(title) => setOpenGroup({ crns: b.crns, title, returnId: `week-group-${d}-${b.start}` })}
