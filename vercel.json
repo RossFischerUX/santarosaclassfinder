@@ -5,14 +5,14 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/:path(.*)",
       "has": [
         {
           "type": "host",
           "value": "santarosaclassfinder.vercel.app"
         }
       ],
-      "destination": "https://www.santarosaclassfinder.com/:path*",
+      "destination": "https://www.santarosaclassfinder.com/:path",
       "permanent": true
     }
   ],
