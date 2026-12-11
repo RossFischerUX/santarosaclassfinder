@@ -1834,8 +1834,8 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail .week { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 8px; }
   .week--compact { --mockup-week-label-col: 28px; }
   .week--compact .week__head { font-size: 12px; line-height: 16px; padding-bottom: 0; }
-  /* The ink rule under the rail's week marks where the list starts scrolling under it (Ross's review). */
-  .week--compact .week__body { border-bottom: 2px solid var(--color-ink); }
+  /* One hairline under the rail's week, like its hour lines (Ross's review: no ink rule here). */
+  .week--compact .week__body { border-bottom: 1px solid var(--color-rule); }
   .rail__list > li:first-child { border-top: 0; }
   .week--compact .week__hour--end { display: none; }
   .week--compact .week__block { padding: 3px 2px 3px 3px; line-height: 14px; }
