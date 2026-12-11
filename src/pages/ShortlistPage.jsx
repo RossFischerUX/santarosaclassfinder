@@ -315,8 +315,7 @@ export default function ShortlistPage() {
               url={`${window.location.origin}/schedule${buildShareHash(shared ? link.term : sl.termCode, shared ? link.crns : ownCrns)}`}
               termName={termName}
             />
-            {!shared && <p className="sl-share__note">{t.shortlist.savedHere(termName)}</p>}
-            <p className="sl-share__note">{t.shortlist.notRegistered}</p>
+            <p className="sl-share__note">{shared ? t.shortlist.notRegistered : t.rail.savedNote}</p>
           </div>
         </div>
       )}

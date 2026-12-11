@@ -103,3 +103,26 @@ Screenshots: `course-detail`, `no-results`, `not-found`, `about` (`.built-390.pn
 Differences:
 - The "No set times" box keeps its `action-soft` fill: the README has no rule for it and it is the one box on the results page, so it stays one level deep.
 - The results count line ("0 courses · 0 sections") stays in the sans, as in the mockups, so Atkinson's slashed zero shows there.
+
+## Review round 1 (owner feedback)
+
+- "Your schedule" in the panel: no resting underline; it underlines on hover.
+- Week grid: the day hairlines were spaced as if the hour-label column were subtracted twice, so blocks looked like they ran into the next day. Fixed; blocks sit inside their columns.
+- Slashed zero: Atkinson Hyperlegible Next has no plain-zero alternate, so `tools/plain-zero.py` redraws its "0" with the letter O's counter, at every weight. All zeros on the site are plain now.
+- Copy now follows the mockups' cuts:
+  - The Days & times intro is gone.
+  - The desktop panel no longer shows the "Days" and "Times" legends; screen readers still hear them. The phone sheet keeps them, as in phone-filters.png.
+  - Open seats: "Hides N waitlisted or full".
+  - No hints under the format options or "Include noncredit courses". The desktop panel uses the short labels "Times arranged" and "Include noncredit".
+  - Collapsed groups read "Any GE or transfer area", "Any campus" and "Any".
+  - The sheet button reads "Show N courses · M sections" on one line.
+  - Chips read "Mon, Wed" and "Morning" / "Afternoon" / "Evening".
+  - Rows drop the section's units when they match the course line.
+  - Dates read "Jan 19 – Mar 19 · 9 weeks".
+  - Self-paced rows show "Self-paced" in the time column, "Online" on the format line, and "No set meeting times" where the place goes.
+  - Panel rows show the course code, the overlap note and the CRN, with no title or units.
+  - Schedule page rows read "4 units · place", without "In person".
+  - Checklist steps are shortened to the mockup's wording.
+  - One saved note: "Saved in this browser. Saving doesn’t register you or hold a seat."
+- Phones and tablets: the header sticks. It slides away while you scroll down and comes back on scroll up, when you tab into it or when you save a section. The search band sits under it. Desktop is unchanged.
+- Not done: the mockup's "In person · lecture Tue, lab Wed" (31777) needs a meeting-type line the rows don't build yet.

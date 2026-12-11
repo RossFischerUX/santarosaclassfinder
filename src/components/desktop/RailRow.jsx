@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router';
 import { t } from '../../strings/index.js';
-import { formatSectionUnits, sectionTimeBlocks } from '../../lib/format.js';
+import { sectionTimeBlocks } from '../../lib/format.js';
 import TimeColumn from '../TimeColumn.jsx';
 import { changeText } from '../shortlist/ShortlistRow.jsx';
 import { HeartIcon, WarningIcon } from '../Icons.jsx';
@@ -24,12 +24,10 @@ const RailRow = forwardRef(function RailRow({ entry, conflictsWith = [], onRemov
         <h3 className="rail-row__code">
           <Link to={`/course/${encodeURIComponent(code)}`}>{code}</Link>
         </h3>
-        {entry.title && <p className="rail-row__title">{entry.title}</p>}
         {schedule.plus.map((line) => (
           <p className="rail-row__units" key={line}>{line}</p>
         ))}
         {schedule.oneDay && <p className="rail-row__units">{schedule.oneDay}</p>}
-        {!cancelled && formatSectionUnits(section) && <p className="rail-row__units">{formatSectionUnits(section)}</p>}
         {conflictsWith.length > 0 && (
           <p className="rail-row__conflict" id={conflictId}>
             <WarningIcon />

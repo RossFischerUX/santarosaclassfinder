@@ -118,6 +118,10 @@ main:focus { outline: none; }
 
 /* ---------- Header (refresh: navy, 3 px red rule, serif wordmark and term) ---------- */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  transition: transform 200ms ease-out;
   background: var(--color-ink);
   color: var(--color-surface);
   padding: var(--space-2) var(--space-2) var(--space-2) 14px;
@@ -219,7 +223,9 @@ main:focus { outline: none; }
 
 /* ---------- Main ---------- */
 /* The sticky search band sits under the header, so anything scrolled to lands below it. */
-html { scroll-padding-top: 140px; }
+html { scroll-padding-top: calc(140px + var(--header-offset, 0px)); }
+/* Phones and tablets: the header slides up out of the way while scrolling down (SiteHeader). */
+.site-header.is-tucked { transform: translateY(-100%); }
 
 .page__main {
   flex: 1;
@@ -250,7 +256,8 @@ html { scroll-padding-top: 140px; }
 /* ---------- Search ---------- */
 .search-band {
   position: sticky;
-  top: 0;
+  top: var(--header-offset, 0px);
+  transition: top 200ms ease-out;
   z-index: 1;
   margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
   padding: var(--space-3) var(--space-3) 10px;
@@ -516,7 +523,6 @@ html.has-sheet { overflow: hidden; }
 }
 .show-button:hover { background: var(--color-action-ink); }
 .show-button__main { font-size: 17px; line-height: 22px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
-.show-button__sub { font-size: 12px; line-height: 16px; color: var(--color-action-soft); font-variant-numeric: tabular-nums lining-nums; }
 
 /* Tablets: the same dialog as a drawer from the right. */
 @media (min-width: 600px) {
@@ -568,6 +574,16 @@ html.has-sheet { overflow: hidden; }
 .tile-set, .check-set { margin: 0; padding: 0; border: 0; min-width: 0; }
 .tile-set legend, .check-set legend { padding: 0; margin-bottom: 6px; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 700; }
 .check-set legend { margin: var(--space-2) 0 0; }
+/* Labels with a short desktop form (FilterGroups Label): the long one everywhere but the panel. */
+.label-short { display: none; }
+.filter-panel .label-short { display: inline; }
+.filter-panel .label-long { display: none; }
+/* The desktop panel names day and time tiles by the group heading alone (desktop-results.png); the
+   legends stay for screen readers. */
+.filter-panel .tile-set > legend {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 /* Square tiles: days four to a row; Morning, Afternoon, Evening full width with their definitions. */
 .tile-grid { display: grid; gap: 6px; }
 .tile-grid--days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1318,8 +1334,8 @@ html.has-save-confirmation .page { padding-bottom: 96px; }
   height: calc(var(--hours) * var(--mockup-week-hour));
   border-top: 2px solid var(--color-ink);
   border-bottom: 1px solid var(--color-ink);
-  /* a hairline down the left of each day column */
-  background: repeating-linear-gradient(to right, var(--color-rule) 0 1px, transparent 1px calc((100% - var(--mockup-week-label-col)) / var(--days))) var(--mockup-week-label-col) 0 / calc(100% - var(--mockup-week-label-col)) 100% no-repeat;
+  /* a hairline down the left of each day column (the gradient's box already starts after the hour labels) */
+  background: repeating-linear-gradient(to right, var(--color-rule) 0 1px, transparent 1px calc(100% / var(--days))) var(--mockup-week-label-col) 0 / calc(100% - var(--mockup-week-label-col)) 100% no-repeat;
 }
 .week__hour {
   position: absolute;
@@ -1620,7 +1636,7 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
 .back-bar--desktop-only { display: none; }
 
 @media (min-width: 900px) {
-  .site-header { padding: 10px var(--space-5); gap: var(--space-3); }
+  .site-header { position: static; transform: none; padding: 10px var(--space-5); gap: var(--space-3); }
   .site-header__mark { width: 30px; height: 30px; }
   .site-header__name { font-size: 22px; line-height: 25px; }
   .site-header__unofficial { font-size: var(--text-caption-size); line-height: 16px; }
@@ -1795,8 +1811,9 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   /* ---- Shortlist rail ---- */
   .rail { display: flex; flex-direction: column; }
   .rail .side__head { flex: none; }
-  .rail__title-link { color: var(--color-ink); text-underline-offset: 3px; border-radius: var(--radius); }
-  .rail__title-link:hover { color: var(--color-action-ink); }
+  /* A heading link, not a link in running text: no resting underline (it read heavy under the serif). */
+  .rail__title-link { color: var(--color-ink); text-decoration: none; border-radius: var(--radius); }
+  .rail__title-link:hover { color: var(--color-action-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .rail__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: var(--space-3) 14px 14px; }
   .rail__body > * { flex: none; }
   .rail__notice, .rail .sl-notice, .rail .stale-banner { margin: 0; padding: 10px var(--space-3); border-radius: var(--radius); font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
@@ -1851,7 +1868,6 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail-row__code a { color: var(--color-ink); border-radius: var(--radius) }
   .rail-row__code a:hover { text-decoration: underline; }
   /* The course title under the code and CRN, one line, cut with an ellipsis when it won't fit. */
-  .rail-row__title { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: var(--color-ink); }
   .rail-row__units {
     margin: 0; font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted);
   }

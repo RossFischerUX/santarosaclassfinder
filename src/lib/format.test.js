@@ -61,15 +61,15 @@ test('dates: none for full term, "Starts" for a late start to the end, a range w
   assert.equal(formatSectionDates(bySection('31855').section, bounds), null); // ENGL C1000, full term
   assert.equal(formatSectionDates(bySection('32524').section, bounds), 'Starts Feb 9'); // PHIL 11 (results.png)
   assert.equal(formatSectionDates(bySection('31251').section, bounds), 'Starts Feb 16'); // SOC 1 (search.png)
-  assert.equal(formatSectionDates(bySection('31812').section, bounds), 'Feb 22 – May 21 (13 weeks)'); // NRM 84 (rows.png)
-  assert.equal(formatSectionDates(bySection('31698').section, bounds), 'Feb 22 – Mar 19 (4 weeks)'); // AJ 353
-  assert.equal(formatSectionDates(bySection('32240').section, bounds), 'Jan 19 – Mar 21 (9 weeks)'); // ADED 731.3
+  assert.equal(formatSectionDates(bySection('31812').section, bounds), 'Feb 22 – May 21 · 13 weeks'); // NRM 84 (rows.png)
+  assert.equal(formatSectionDates(bySection('31698').section, bounds), 'Feb 22 – Mar 19 · 4 weeks'); // AJ 353
+  assert.equal(formatSectionDates(bySection('32240').section, bounds), 'Jan 19 – Mar 21 · 9 weeks'); // ADED 731.3
   // Ending in finals week (May 28) is still full term.
   assert.equal(formatSectionDates({ startDate: '2027-01-19', endDate: '2027-05-28' }, bounds), null);
   // The spec's 8-week example.
-  assert.equal(formatSectionDates({ startDate: '2027-03-29', endDate: '2027-05-21' }, bounds), 'Mar 29 – May 21 (8 weeks)');
+  assert.equal(formatSectionDates({ startDate: '2027-03-29', endDate: '2027-05-21' }, bounds), 'Mar 29 – May 21 · 8 weeks');
   // Starting before the term (winter intersession) is a range, not "Starts".
-  assert.equal(formatSectionDates({ startDate: '2026-12-19', endDate: '2027-05-28' }, bounds), 'Dec 19 – May 28 (23 weeks)');
+  assert.equal(formatSectionDates({ startDate: '2026-12-19', endDate: '2027-05-28' }, bounds), 'Dec 19 – May 28 · 23 weeks');
   assert.equal(formatSectionDates({ startDate: '2027-03-27', endDate: '2027-03-27' }, bounds), 'Mar 27');
 });
 
@@ -87,7 +87,7 @@ test('every section in the real data gets a date line or none, never a crash', (
       const line = formatSectionDates(s, bounds);
       if (line) {
         shown++;
-        assert.match(line, /^(Starts [A-Z][a-z]{2} \d+|[A-Z][a-z]{2} \d+( – [A-Z][a-z]{2} \d+ \(\d+ weeks?\))?)$/);
+        assert.match(line, /^(Starts [A-Z][a-z]{2} \d+|[A-Z][a-z]{2} \d+( – [A-Z][a-z]{2} \d+ · \d+ weeks?)?)$/);
       }
     }
   }
@@ -262,8 +262,9 @@ test('time blocks: maxTimed caps the blocks and counts the rest', () => {
 
 test('time blocks: no weekly times put the words in the time column; hybrid keeps its plus line', () => {
   const online = made([{ days: [], start: null, end: null, building: 'Online', type: 'Class' }], { format: 'online' });
-  assert.equal(sectionTimeBlocks(online).untimed, 'Online, self-paced');
-  assert.equal(sectionTimeBlocks(online).format, null);
+  assert.equal(sectionTimeBlocks(online).untimed, 'Self-paced');
+  assert.equal(sectionTimeBlocks(online).format, 'Online');
+  assert.equal(sectionTimeBlocks(online).noTimes, 'No set meeting times');
   const hybrid = made([meeting(['T'], '09:00', '10:15'), { days: [], start: null, end: null, building: 'Online', type: 'Class' }], { format: 'hybrid' });
   const h = sectionTimeBlocks(hybrid);
   assert.equal(h.format, 'Hybrid');

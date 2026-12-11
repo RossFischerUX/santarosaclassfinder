@@ -237,8 +237,9 @@ const firstDay = (days) => Math.min(...days.map((d) => DAY_ORDER.indexOf(d)));
 //   blocks: one per meeting pattern and time, in weekday order (CRN 31777: Tue 6:00 PM, then Wed
 //     9:00 AM): { label, start: "9:00 AM", end: "to 10:15 AM", days: "Mon · Wed" }. label is
 //     "Lab", "Lecture" or "Online, live" when the section needs it, else null.
-//   untimed: the time column's words when nothing meets weekly ("Online, self-paced", "Times
-//     arranged with the instructor", "No set meeting times", "One-day meeting").
+//   untimed: the time column's words when nothing meets weekly ("Self-paced", "Times arranged",
+//     "No set meeting times", "One-day meeting"). noTimes: "No set meeting times" for the details
+//     column of a self-paced or arranged section (the place line's spot).
 //   format: the bold format line ("In person", "Hybrid", "HyFlex", "Online, live"), or null.
 //   plus: "plus self-paced online work" and the like. oneDay: the one-day meetings line.
 //   moreTimes: blocks left out by maxTimed.
@@ -273,17 +274,21 @@ export function sectionTimeBlocks(section, { maxTimed = Infinity, maxOneDayDates
 
   const odm = oneDayParts(section, maxOneDayDates);
   let untimed = null;
+  let noTimes = null;
   const plus = [];
   if (groups.length === 0) {
     if (untimedMeetings.length === 0 && odm) untimed = odm.label;
-    else if (section.timesArranged) untimed = fmt.timesArranged;
-    else if (section.format === 'online' || selfPaced) untimed = fmt.selfPaced;
-    else untimed = fmt.noSetTimes;
+    else if (section.timesArranged) { untimed = fmt.colArranged; noTimes = fmt.noSetTimes; }
+    else if (section.format === 'online' || selfPaced) {
+      untimed = fmt.colSelfPaced;
+      noTimes = fmt.noSetTimes;
+      if (section.format === 'online') format = fmt.formatOnline;
+    } else untimed = fmt.noSetTimes;
   } else {
     if (selfPaced) plus.push(fmt.plusSelfPaced);
     if (arranged) plus.push(fmt.plusArranged);
   }
-  return { blocks, untimed, format, plus, oneDay: odm ? fmt.oneDayLine(odm.label, odm.groups) : null, moreTimes: all.length - blocks.length };
+  return { blocks, untimed, noTimes, format, plus, oneDay: odm ? fmt.oneDayLine(odm.label, odm.groups) : null, moreTimes: all.length - blocks.length };
 }
 
 // The section's place without its format word ("In person" sits on the format line): places and
@@ -413,6 +418,16 @@ export function formatSectionUnits(section) {
   if (!range) return null;
   if (range.max === 0) return f().unitsNoncredit;
   return f().units(range.min, range.max);
+}
+
+// A section's units on its row, only when they say something the course line above doesn't
+// ("3 units" twice is noise; a 1–3 unit course's 2-unit section, or a lab, still shows).
+export function formatRowUnits(section, course) {
+  const units = formatSectionUnits(section);
+  if (!units) return null;
+  if (units === formatUnits(course)) return null;
+  if (course.noncredit && units === f().unitsNoncredit) return null;
+  return units;
 }
 
 export function formatTransfer(course) {

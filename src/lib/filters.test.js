@@ -229,7 +229,7 @@ test('chips: one per applied filter, each removable; Clear all keeps topics (the
   const options = termOptions(term.courses);
   const f = F({ days: ['T', 'R'], times: ['evening'], open: true, ge: ['cal-getc'], campuses: ['petaluma'], noncredit: false });
   const chips = filterChips(f, options);
-  assert.deepEqual(chips.map((c) => c.label), ['Only Tue, Thu', '5 PM or later', 'Open seats', 'Counts for Cal-GETC', 'Petaluma', 'No noncredit courses']);
+  assert.deepEqual(chips.map((c) => c.label), ['Tue, Thu', 'Evening', 'Open seats', 'Counts for Cal-GETC', 'Petaluma', 'No noncredit courses']);
   let x = f;
   for (const c of chips) x = c.clear(x);
   assert.ok(isDefault(x));

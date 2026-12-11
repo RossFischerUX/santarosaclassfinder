@@ -183,19 +183,16 @@ const en = {
     add: (x) => `+${n(x)}`,
     addSr: (x) => `adds ${n(x)} ${plural(x, 'section', 'sections')}`,
     countSr: (x) => `${n(x)} ${plural(x, 'section', 'sections')}`,
-    show: (courses) => `Show ${n(courses)} ${plural(courses, 'course', 'courses')}`,
-    showSub: (sections, timed) =>
-      `${n(sections)} ${plural(sections, 'section', 'sections')}${timed == null ? '' : ` · ${n(timed)} at set times`}`,
+    // "Show 15 courses · 49 sections" (one line, phone-filters.png)
+    show: (courses, sections) =>
+      `Show ${n(courses)} ${plural(courses, 'course', 'courses')} · ${n(sections)} ${plural(sections, 'section', 'sections')}`,
     showNone: 'No sections match',
     appliedLabel: 'Applied filters',
     removeChip: 'Remove filter: ',
     selected: (labels, count) => `Selected: ${labels} · ${n(count)}`,
-    anySummary: (parts) => parts.join(' · '),
-    summaryPart: (label, count) => `${label} ${n(count)}`,
 
     dayTime: {
       heading: 'Days & times',
-      intro: 'Shows sections that meet only at the days and times you pick.',
       days: 'Days',
       times: 'Times',
       dayNames: { M: 'Monday', T: 'Tuesday', W: 'Wednesday', R: 'Thursday', F: 'Friday', S: 'Saturday', U: 'Sunday' },
@@ -214,20 +211,21 @@ const en = {
     },
     open: {
       label: 'Open seats only',
-      hides: (x) => `Hides ${n(x)} waitlisted or full ${plural(x, 'section', 'sections')}`,
-      wouldHide: (x) => `Would hide ${n(x)} waitlisted or full ${plural(x, 'section', 'sections')}`,
+      hides: (x) => `Hides ${n(x)} waitlisted or full`,
     },
     formatHeading: 'Format',
     allFormats: 'All formats',
     formats: {
-      'in-person': { label: 'In person', hint: 'On campus at set times' },
-      hybrid: { label: 'Hybrid', hint: 'Some class meetings, plus online work' },
-      live: { label: 'Online, live', hint: 'Online at set times' },
-      'self-paced': { label: 'Online, self-paced', hint: 'No set meeting times' },
-      hyflex: { label: 'HyFlex', hint: 'Join in person or online, live' },
-      arranged: { label: 'Times arranged with instructor', hint: 'Lab hours, internships, independent study' },
+      'in-person': { label: 'In person' },
+      hybrid: { label: 'Hybrid' },
+      live: { label: 'Online, live' },
+      'self-paced': { label: 'Online, self-paced' },
+      hyflex: { label: 'HyFlex' },
+      // short: the desktop panel's narrower column (desktop-results.png)
+      arranged: { label: 'Times arranged with instructor', short: 'Times arranged' },
     },
     geHeading: 'Counts for',
+    geAny: 'Any GE or transfer area',
     geGroups: { transfer: 'Transfer', 'cal-getc': 'Cal-GETC (UC and CSU general education)', other: 'Other general education patterns' },
     ge: {
       uc: 'Transfers to UC',
@@ -239,7 +237,9 @@ const en = {
       calGetcArea: (area, name) => (name ? `Cal-GETC ${area} · ${name}` : `Cal-GETC ${area}`),
     },
     campusHeading: 'Campus',
+    campusAny: 'Any campus',
     unitsHeading: 'Units',
+    unitsAny: 'Any',
     unitsIntro: 'Courses with a range of units (like 0.5–3) show under every range they cover.',
     unitsRange: (a, b) => {
       if (a.key === 'lt1' && b.key === 'lt1') return 'Less than 1 unit';
@@ -251,10 +251,10 @@ const en = {
     moreHeading: 'More',
     zeroCost: 'Zero textbook cost',
     spanish: 'Taught in Spanish',
-    noncredit: { label: 'Include noncredit courses', hint: 'Adult Ed, ESL, Lifelong Learning' },
+    noncredit: { label: 'Include noncredit courses', short: 'Include noncredit' },
     chips: {
-      days: (names) => `Only ${names.join(', ')}`,
-      times: { morning: 'Before noon', afternoon: 'Noon–5 PM', evening: '5 PM or later' },
+      days: (names) => names.join(', '),
+      times: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
       open: 'Open seats',
       formats: (names) => (names.length ? `Format: ${names.join(', ')}` : 'No formats'),
       formatsExcept: (names) => `No ${names.join(' or ')}`,
@@ -457,6 +457,11 @@ const en = {
     plusArranged: 'plus hours arranged with the instructor',
     timesArranged: 'Times arranged with the instructor',
     noSetTimes: 'No set meeting times',
+    // Time-first rows with no weekly times (design/refresh README): short words in the time column,
+    // "Online" on the format line and "No set meeting times" where the place would be.
+    colSelfPaced: 'Self-paced',
+    colArranged: 'Times arranged',
+    formatOnline: 'Online',
     moreTimes: (count) => `+${count} more ${plural(count, 'time', 'times')}`,
     oneDayLabel: (count, fieldTrip) =>
       fieldTrip ? plural(count, 'Field trip', 'Field trips') : plural(count, 'One-day meeting', 'One-day meetings'),
@@ -493,7 +498,7 @@ const en = {
     shortDate: (month, day) => `${month} ${day}`,
     dayAndDate: (weekday, month, day) => `${weekday} ${month} ${day}`,
     starts: (date) => `Starts ${date}`,
-    dateRange: (from, to, weeks) => `${from} – ${to} (${weeks} ${plural(weeks, 'week', 'weeks')})`,
+    dateRange: (from, to, weeks) => `${from} – ${to} · ${weeks} ${plural(weeks, 'week', 'weeks')}`,
     oneDate: (date) => date,
     // Course
     units: (min, max) => (min === max ? `${n(min)} ${plural(min, 'unit', 'units')}` : `${n(min)}–${n(max)} units`),
@@ -626,9 +631,9 @@ const en = {
     openRegistration: 'Open registration',
     openRegistrationHidden: ' in Bear Cub Hub',
     steps: (termName) => [
-      ['Sign in, pick ', { b: termName }, ', then open the ', { b: 'Enter CRNs' }, ' tab.'],
-      ['Copy each CRN below and paste it in. Press ', { b: '+ Add Another CRN' }, ' for the next box.'],
-      ['Press ', { b: 'Add to Summary' }, ', then ', { b: 'Submit' }, '.'],
+      ['Sign in, pick ', { b: termName }, ', open ', { b: 'Enter CRNs' }, '.'],
+      ['Copy each CRN below and paste it in. ', { b: '+ Add Another CRN' }, ' for the next box.'],
+      [{ b: 'Add to Summary' }, ', then ', { b: 'Submit' }, '.'],
     ],
     crnListLabel: 'CRNs to enter',
     crnConflict: 'time conflict',
@@ -639,7 +644,6 @@ const en = {
     shareCopied: 'Link copied', // after a check icon
     shareAnnounce: 'Link copied. Paste it anywhere to open this schedule.',
     shareTitle: (termName) => `My ${termName} schedule`,
-    savedHere: (termName) => `Saved in this browser for ${termName}. Send yourself the link to open it on another device.`,
     notRegistered: 'Saving doesn’t register you or hold a seat.',
   },
 

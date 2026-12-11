@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../strings/index.js';
-import { DEFAULT_FILTERS, applyFilters, dayTimeActive, filterCounts } from '../lib/filters.js';
+import { DEFAULT_FILTERS, applyFilters, filterCounts } from '../lib/filters.js';
 import { useAnnounce } from './Announcer.jsx';
 import FilterGroups from './FilterGroups.jsx';
 import { CloseIcon } from './Icons.jsx';
@@ -83,8 +83,6 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
     }
   };
 
-  const showSub = t.filters.showSub(totals.sections, dayTimeActive(draft) ? totals.timed : null);
-
   return createPortal(
     <div className={`sheet-layer${closing ? ' is-closing' : ''}`}>
       <div className="sheet-backdrop" aria-hidden="true" onClick={() => finish(false)} />
@@ -112,8 +110,7 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
         </div>
         <div className="filter-sheet__footer">
           <button type="button" className="show-button" onClick={() => finish(true)}>
-            <span className="show-button__main">{totals.courses ? t.filters.show(totals.courses) : t.filters.showNone}</span>
-            <span className="show-button__sub">{showSub}</span>
+            <span className="show-button__main">{totals.courses ? t.filters.show(totals.courses, totals.sections) : t.filters.showNone}</span>
           </button>
         </div>
       </div>

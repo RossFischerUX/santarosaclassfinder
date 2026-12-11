@@ -1,5 +1,5 @@
 import { t } from '../strings/index.js';
-import { formatInstructors, formatPlaceLine, formatSectionDates, formatSectionUnits, sectionTags, sectionTimeBlocks, seatStatus } from '../lib/format.js';
+import { formatInstructors, formatPlaceLine, formatSectionDates, formatRowUnits, sectionTags, sectionTimeBlocks, seatStatus } from '../lib/format.js';
 import TimeColumn from './TimeColumn.jsx';
 import StatusLabel from './StatusLabel.jsx';
 import { useId } from 'react';
@@ -30,8 +30,8 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
     : null;
   const group = saveGroup(course.sections, section);
   const schedule = sectionTimeBlocks(section, full ? { maxTimed: Infinity, maxOneDayDates: Infinity } : { maxTimed });
-  const units = formatSectionUnits(section);
-  const place = formatPlaceLine(section);
+  const units = formatRowUnits(section, course);
+  const place = formatPlaceLine(section) || schedule.noTimes;
   const seats = seatStatus(section);
   const dates = formatSectionDates(section, bounds);
   const tags = sectionTags(section);
