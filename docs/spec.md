@@ -292,7 +292,7 @@ Motion is minimal and functional; with "reduce motion" on, all of it is replaced
 - [ ] Are fee-based community education classes in Banner at all? (Noncredit classes are.)
 - [ ] How do linked sections (lecture plus lab) appear in the data, and how should they display?
 - [ ] How can a Banner course be matched to its SRweb course outline, and will SRweb stay online?
-- [ ] Site name and domain. Must not read as official. 2026-12-10: launch on a free vercel.app address; santarosaclassfinder.com is the preferred domain once there's demand. Repo: github.com/RossFischerUX/santarosaclassfinder.
+- [x] Site name and domain. Must not read as official. 2026-12-10: live at www.santarosaclassfinder.com (bare domain and the old vercel.app address redirect there). Repo: github.com/RossFischerUX/santarosaclassfinder.
 - [ ] Analytics: none, or a privacy-respecting option such as Plausible?
 - [x] Classes with arranged times (180 in-person and 82 hybrid open sections in Spring 2027): no filter of their own. Cards say "Times arranged with the instructor"; when a day or time filter is on, they join the "no set meeting times" group below the timed results, with self-paced online classes.
 
