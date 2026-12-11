@@ -143,3 +143,5 @@ Differences:
 - Filter group summaries ("Selected: Petaluma · 34") count the same listed sections as the Show button and the results heading.
 - Schedule page: an in-person section with no room listed still says "In person".
 - The filter sheet announces a count ("Plus 26 sections with no set meeting times"), not the button's "Show …".
+- Phone scroll padding always leaves room for the header, tucked or not, so tabbing backwards never ends behind the header as it slides back (WCAG 2.4.11).
+- Section rows: screen readers hear a separator between place and instructor again.

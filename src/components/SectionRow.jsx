@@ -57,7 +57,7 @@ export default function SectionRow({ section, course, code = course.id, bounds, 
         {schedule.oneDay && <p className="section-row__dates">{schedule.oneDay}</p>}
         {dates && <p className="section-row__dates">{dates}</p>}
         <p className="section-row__detail">
-          {place && <span className="section-row__line">{place}</span>}
+          {place && <span className="section-row__line">{place}<span className="visually-hidden">{t.format.sep}</span></span>}
           <span className="section-row__line">{formatInstructors(section.instructors)}</span>
         </p>
         {conflict && (

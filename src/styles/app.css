@@ -223,7 +223,7 @@ main:focus { outline: none; }
 
 /* ---------- Main ---------- */
 /* The sticky search band sits under the header, so anything scrolled to lands below it. */
-html { scroll-padding-top: calc(140px + var(--header-offset, 0px)); }
+html { scroll-padding-top: calc(140px + var(--header-pad, 0px)); }
 /* Phones and tablets: the header slides up out of the way while scrolling down (SiteHeader). */
 .site-header.is-tucked { top: calc(-1 * var(--header-height, 80px)); }
 /* While the search band is stuck under the header, its hint stays behind (ResultsPage). */
@@ -652,8 +652,8 @@ html.has-sheet { overflow: hidden; }
 .check-row__hint { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--color-ink-muted); }
 .option-count { flex: none; font-size: var(--text-small-size); color: var(--color-ink-muted); }
 .check-row.is-dead { color: var(--color-ink-muted); cursor: default; }
-/* Same signal as a dead day/time tile: a dashed box. It stays focusable (aria-disabled); the "0"
-   beside it says the same in text. */
+/* Same signal as a dead day/time tile: a dashed box. It stays focusable (aria-disabled), so screen
+   readers hear "dimmed"; where a count shows, its "0" says the same in text. */
 .check-row.is-dead input:not(:checked) { border-style: dashed; border-color: var(--color-box); }
 
 /* ---------- Numbers: serif, tabular, lining (design/refresh "Type") ---------- */

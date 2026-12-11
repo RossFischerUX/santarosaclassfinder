@@ -345,7 +345,6 @@ const en = {
         live: 'Include live online',
         'self-paced': 'Include self-paced online',
         hyflex: 'Include HyFlex',
-        arranged: 'Include times arranged with instructor',
       }[format]} (Format)`,
     allFormats: 'Allow every format (Format)',
     searchAll: (topics) => `Search all courses, not just ${topics.map((x) => `“${x}”`).join(' or ')}`,

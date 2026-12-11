@@ -204,7 +204,7 @@ export default function ResultsPage() {
 
   // Things scrolled to (skip links, focused headings) land below the sticky search band, however
   // tall its chips make it, and below the header when it's showing (phones, SiteHeader).
-  const padFor = (el) => `calc(${el.offsetHeight + 8}px + var(--header-offset, 0px))`;
+  const padFor = (el) => `calc(${el.offsetHeight + 8}px + var(--header-pad, 0px))`;
   useLayoutEffect(() => {
     const el = band.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;

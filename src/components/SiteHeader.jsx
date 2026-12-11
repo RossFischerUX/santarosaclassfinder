@@ -26,6 +26,9 @@ function useRevealOnScrollUp(ref, count) {
       hiddenRef.current = hidden;
       el.classList.toggle('is-tucked', hidden);
       root.style.setProperty('--header-height', `${el.offsetHeight}px`);
+      // Scroll padding always leaves room for the header, tucked or not: a focus scroll upward brings
+      // it back, and it must not land on what was just focused (WCAG 2.4.11).
+      root.style.setProperty('--header-pad', wide.matches ? '0px' : `${el.offsetHeight}px`);
       root.style.setProperty('--header-offset', hidden || wide.matches ? '0px' : `${el.offsetHeight}px`);
     };
     const show = () => apply(false);
@@ -57,6 +60,7 @@ function useRevealOnScrollUp(ref, count) {
       el.removeEventListener('focusin', show);
       root.style.removeProperty('--header-offset');
       root.style.removeProperty('--header-height');
+      root.style.removeProperty('--header-pad');
     };
   }, [ref]);
   // A new save brings the header back so the count's change is seen.
