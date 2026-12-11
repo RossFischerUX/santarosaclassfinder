@@ -134,3 +134,4 @@ Differences:
 - Schedule panel rows show the course title and units again.
 - The "Times arranged with instructor" format filter is gone. Those sections count under how they're taught (in person, or online self-paced) and still show in the no-set-times box.
 - HyFlex has its explanation back: "Join in person or online, live".
+- The filter sheet's button counts what the results list shows ("Show 6 courses · 8 sections"), not the sections with no set times in the box below it. When only the box has sections, it reads "Show 26 sections with no set times".

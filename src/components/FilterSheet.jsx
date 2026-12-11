@@ -28,7 +28,16 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
   const announce = useAnnounce();
 
   const counts = useMemo(() => filterCounts(hits, draft), [hits, draft]);
-  const totals = useMemo(() => applyFilters(hits, draft).totals, [hits, draft]);
+  // The button counts what the results page will list at the top ("6 courses · 8 sections"), not the
+  // sections with no set times that go in the box under it. When only the box has sections, it says so.
+  const { totals, shown, label } = useMemo(() => {
+    const r = applyFilters(hits, draft);
+    const listed = { courses: r.main.length, sections: r.main.reduce((n, h) => n + h.sections.length, 0) };
+    const text = listed.courses
+      ? t.filters.show(listed.courses, listed.sections)
+      : r.box.sections ? t.filters.noSetTimes.show(r.box.sections) : t.filters.showNone;
+    return { totals: r.totals, shown: listed, label: text };
+  }, [hits, draft]);
 
   // Make the page behind inert, lock its scroll, and put focus on the sheet's title.
   useEffect(() => {
@@ -51,10 +60,8 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
       first.current = false;
       return;
     }
-    announce(totals.courses ? t.results.counts({ courses: totals.courses, sections: totals.sections }) : t.filters.showNone, {
-      delay: COUNT_ANNOUNCE_DELAY,
-    });
-  }, [totals, announce]);
+    announce(shown.courses ? t.results.counts(shown) : label, { delay: COUNT_ANNOUNCE_DELAY });
+  }, [shown, label, announce]);
 
   const finish = (apply) => {
     if (closing) return;
@@ -110,7 +117,7 @@ export default function FilterSheet({ initial, hits, options, onApply, onClose, 
         </div>
         <div className="filter-sheet__footer">
           <button type="button" className="show-button" onClick={() => finish(true)}>
-            <span className="show-button__main">{totals.courses ? t.filters.show(totals.courses, totals.sections) : t.filters.showNone}</span>
+            <span className="show-button__main">{label}</span>
           </button>
         </div>
       </div>
