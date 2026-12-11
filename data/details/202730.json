@@ -3938,5 +3938,10 @@
   "GEOG 7": {
     "description": "In this course, students will learn about human geography. Human geography is the study of the world and its people, communities, and cultures. Topics include human population, ethnicity, culture, agriculture, development and settlement patterns, and social, political, and economic systems. Emphasis is placed on spatial patterns and the interactions between humans and the natural environment.\nSection information text:\nSynchronous delivery of material via Zoom. Note the days/hours of mandatory course lectures.",
     "prerequisites": "No prerequisite was defined for this course. Please contact the Registrars Office."
+  },
+  "FASH 770": {
+    "crn": "30277",
+    "description": "Fashion Studies students are invited to enroll in this open-entry, open-exit class to expand upon their knowledge within the discipline. They will have the opportunity to spend supervised time in the fashion lab in order to build on the skills developed in a referring program course(s) including FASH 8, FASH 52.2, FASH 56, FASH 60, FASH 62A, FASH 70A, FASH 70B, FASH 112, FASH 121, FASH 139, FASH 141, FASH 152, and FASH 152L.\nSection information text:\nFASH 770 provides supervised fashion classroom lab time for students to complete class assignments. The section is open and free to students enrolled in any FASH course. For Spring 2027, Open Lab Times are Tuesday 12–1pm, Thursday 2–4pm, and Friday 1–3pm.",
+    "prerequisites": null
   }
 }
