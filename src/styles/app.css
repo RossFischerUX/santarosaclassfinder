@@ -1818,7 +1818,8 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
 
   /* ---- Shortlist rail ---- */
   .rail { display: flex; flex-direction: column; }
-  .rail .side__head { flex: none; }
+  /* No rule under the schedule panel's title: the week's own rule under the days does that job (Ross's review). */
+  .rail .side__head { flex: none; border-bottom: 0; padding-bottom: 0; }
   /* A heading link, not a link in running text: no resting underline (it read heavy under the serif). */
   .rail__title-link { color: var(--color-ink); text-decoration: none; border-radius: var(--radius); }
   .rail__title-link:hover { color: var(--color-action-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
