@@ -582,7 +582,7 @@ const en = {
     weekGroupTitle: (count, day, time) => `${n(count)} classes overlap ${day}, ${time}`,
     weekGroupClose: 'Close',
     noSetTimesTitle: 'No set meeting times',
-    noSetTimesItem: (code, what) => `${code} · ${what}`,
+    noSetTimesItem: (code, what, title) => `${title ? `${code} ${title}` : code} · ${what}`,
     oneDayTitle: 'One-day meetings',
     // Rows
     sectionsTitle: 'Your sections',

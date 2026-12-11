@@ -125,7 +125,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
   const blockClass = (b, crns) =>
     `${b.conflict ? ' is-conflict' : ''}${highlight && crns.includes(highlight) ? ' is-highlighted' : ''}`;
   const oneDay = entries.flatMap((e) =>
-    meetingBlocks(e.section).filter((b) => !b.weekly).map((b) => ({ ...b, code: e.code, crn: e.crn })),
+    meetingBlocks(e.section).filter((b) => !b.weekly).map((b) => ({ ...b, code: e.code, title: e.title, crn: e.crn })),
   );
   const untimed = entries.filter((e) => !blocks.some((b) => b.crn === e.crn) && !oneDay.some((b) => b.crn === e.crn));
   const dayName = (d) => t.format.days[d];
@@ -265,7 +265,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
           <h3 className="week__extra-title">{t.shortlist.noSetTimesTitle}</h3>
           <ul>
             {untimed.map((e) => (
-              <li key={e.crn}>{t.shortlist.noSetTimesItem(e.code, sectionHeadline(e.section, { maxTimed: 0 }).lines.join(t.format.sep))}</li>
+              <li key={e.crn}>{t.shortlist.noSetTimesItem(e.code, sectionHeadline(e.section, { maxTimed: 0 }).lines.join(t.format.sep), e.title)}</li>
             ))}
           </ul>
         </div>
@@ -276,7 +276,7 @@ export default function WeekGrid({ entries, compact = false, preview = [], headi
           <ul>
             {oneDay.map((b) => (
               <li key={`${b.crn}-${b.from}-${b.start}`}>
-                {t.shortlist.noSetTimesItem(b.code, `${formatDayAndDate(b.from)}, ${formatTimeRange(hhmm(b.start), hhmm(b.end))}`)}
+                {t.shortlist.noSetTimesItem(b.code, `${formatDayAndDate(b.from)}, ${formatTimeRange(hhmm(b.start), hhmm(b.end))}`, b.title)}
               </li>
             ))}
           </ul>
