@@ -150,3 +150,4 @@ Differences:
 - Schedule panel: no rule under its title; the week's rule under the days is the only one (Ross's review).
 - Schedule panel: 8 px above the week (was 12); one hairline under the week (no ink rule there, per Ross), replacing the two that stacked.
 - Desktop side panels size from where they start (useFitWindow), so at the top of the page their bottom isn't below the window; the schedule panel's button and note are pinned to its bottom (Ross's review: the button loaded just out of view).
+- Schedule panel footer tighter: 4 px between the button and the note, 8 px under the note.

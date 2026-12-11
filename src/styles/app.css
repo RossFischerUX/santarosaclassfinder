@@ -1858,9 +1858,10 @@ button.shortlist-link { padding: 0; border: 0; background: transparent; cursor: 
   .rail__list { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; padding: 0 2px 0 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
   .rail__fade { position: absolute; left: 0; right: var(--space-3); bottom: 0; height: 28px; background: linear-gradient(var(--mockup-rail-fade), var(--color-surface)); pointer-events: none; }
   .rail__more { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-ink-muted); }
+  /* Tight around the note (Ross's review): every px here goes to the saved list. */
   .rail__foot {
-    position: sticky; bottom: 0; z-index: 1; margin-top: auto; margin-bottom: -14px; padding-bottom: 14px;
-    display: flex; flex-direction: column; gap: 10px; background: var(--color-surface);
+    position: sticky; bottom: 0; z-index: 1; margin-top: auto; margin-bottom: -14px; padding-bottom: 8px;
+    display: flex; flex-direction: column; gap: 4px; background: var(--color-surface);
   }
   .rail__open { min-height: 44px; font-size: var(--mockup-count-size); }
   .rail__note { margin: 0; font-size: 12px; line-height: 16px; color: var(--color-ink-muted); }
