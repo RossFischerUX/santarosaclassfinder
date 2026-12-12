@@ -83,7 +83,7 @@ Field notes:
 
 ## Automatic updates
 
-`.github/workflows/fetch-data.yml` runs the tests and the fetch twice a day on GitHub Actions and
+`.github/workflows/fetch-data.yml` runs the tests and the fetch once a day (overnight, Pacific time) on GitHub Actions and
 commits `data/` when it changes. Push the repo to GitHub, then run it once by hand from the Actions
 tab to confirm.
 

@@ -707,7 +707,7 @@ const en = {
         heading: 'Where the class data comes from',
         body: [
           'Class times, seats and course details come from SRJC’s public class schedule, the same one anyone can look up without signing in.',
-          'Class Finder copies it twice a day, so seat counts can be a few hours behind. Bear Cub Hub always has the latest.',
+          'Class Finder copies it once a day, overnight, so seat counts can be up to a day behind. Bear Cub Hub always has the latest.',
         ],
       },
       {

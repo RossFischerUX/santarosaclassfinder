@@ -2,8 +2,9 @@ name: Fetch class schedule
 
 on:
   schedule:
-    # 6:17 and 14:17 UTC: about 10:17 PM and 6:17 AM Pacific (an hour later in daylight time). Off the hour to spread load.
-    - cron: '17 6,14 * * *'
+    # Once a day at 6:17 UTC: about 10:17 PM Pacific (11:17 PM in daylight time). Off the hour to spread load.
+    # GitHub starts it about 45 min late. A second, morning run (14:17 UTC) was dropped by GitHub every day, so it was removed.
+    - cron: '17 6 * * *'
   workflow_dispatch: {}
 
 permissions:
