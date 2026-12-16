@@ -3943,5 +3943,15 @@
     "crn": "30277",
     "description": "Fashion Studies students are invited to enroll in this open-entry, open-exit class to expand upon their knowledge within the discipline. They will have the opportunity to spend supervised time in the fashion lab in order to build on the skills developed in a referring program course(s) including FASH 8, FASH 52.2, FASH 56, FASH 60, FASH 62A, FASH 70A, FASH 70B, FASH 112, FASH 121, FASH 139, FASH 141, FASH 152, and FASH 152L.\nSection information text:\nFASH 770 provides supervised fashion classroom lab time for students to complete class assignments. The section is open and free to students enrolled in any FASH course. For Spring 2027, Open Lab Times are Tuesday 12–1pm, Thursday 2–4pm, and Friday 1–3pm.",
     "prerequisites": null
+  },
+  "COUN 98": {
+    "crn": "32617",
+    "description": "Individualized studies in Counseling and/or Human Services. Independent study will provide an enriched academic experience on an approved research topic. Rec Prep: Eligibility for ENGL 100 OR EMLS 100 (formerly ESL 100) or appropriate placement based on AB705 mandates. Limits on Enrollment: Approval of project proposal by sponsoring faculty and Department Chair.",
+    "prerequisites": null
+  },
+  "DRD 370A": {
+    "crn": "32623",
+    "description": "This course addresses career preparation strategies and resources for students with disabilities. Students will identify opportunities for involvement in campus and community activities, and career technical education.\nSection information text:\nThis course is taught online asynchronously. It is designed for students currently in high school who plan to attend college, but not to participate in the College to Career (C2C) program at SRJC.",
+    "prerequisites": null
   }
 }
