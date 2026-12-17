@@ -31,6 +31,7 @@ import SortSelect from '../components/SortSelect.jsx';
 import NoResults from '../components/NoResults.jsx';
 import { explainNoMatches, explainNoResults } from '../lib/noResults.js';
 import { useAnnounce } from '../components/Announcer.jsx';
+import { trackSearch } from '../lib/analytics.js';
 import { useDocumentTitle } from '../lib/useDocumentTitle.js';
 import { useDesktop } from '../data/Desktop.jsx';
 import FilterPanel from '../components/desktop/FilterPanel.jsx';
@@ -60,10 +61,12 @@ function useResultsState() {
     }
   }, [q]);
 
-  const write = (next, { replace = false } = {}) => {
+  // `how` (search, filter, sort) marks a change someone made here, for the "Searched" event.
+  const write = (next, { replace = false, how } = {}) => {
     const s = { q, filters, sort, ...next };
     const search = toQueryString([['q', s.q], ...filtersToEntries(s.filters, s.sort)]);
     if (search === location.search) return;
+    if (how) trackSearch(how);
     navigate({ search }, { replace });
   };
 
@@ -74,7 +77,7 @@ function useResultsState() {
     // New topics and removals are history steps; typing within a topic replaces the current entry,
     // except the first keystroke from an empty search, so Back returns to the full list.
     written.current = next;
-    write({ q: next }, { replace: !push && q !== '' });
+    write({ q: next }, { replace: !push && q !== '', how: 'search' });
   };
 
   // Replace the whole search at once (a no-results fix, Clear search): one history step.
@@ -92,8 +95,8 @@ function useResultsState() {
     filters,
     sort,
     updateSearch,
-    setFilters: (f) => write({ filters: f }), // each applied change is a history step
-    setSort: (s) => write({ sort: s }, { replace: true }),
+    setFilters: (f) => write({ filters: f }, { how: 'filter' }), // each applied change is a history step
+    setSort: (s) => write({ sort: s }, { replace: true, how: 'sort' }),
   };
 }
 
