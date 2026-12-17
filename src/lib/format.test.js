@@ -151,7 +151,8 @@ test('detail line: format and place, instructors, Staff, room TBA', () => {
   assert.equal(sectionDetailLine(bySection('31855').section), 'In person · Emeritus Hall 1610, Santa Rosa · Karen Walker');
   assert.equal(sectionDetailLine(bySection('31232').section), 'Emeritus Hall 1691, Santa Rosa · Noelle LaVoie'); // hybrid
   assert.equal(sectionDetailLine(bySection('32161').section), 'Meets online at set times · Melissa Demos');
-  assert.equal(sectionDetailLine(bySection('32240').section), 'In person · Roseland, room TBA · Staff');
+  // Made-up: instructors get assigned as the term nears, so no real section stays "Staff".
+  assert.equal(sectionDetailLine({ ...bySection('32240').section, instructors: null }), 'In person · Roseland, room TBA · Staff');
   assert.equal(sectionDetailLine(bySection('31781').section), 'In person · Shone Farm · George Sellu');
   assert.equal(
     sectionDetailLine(bySection('31129').section),
