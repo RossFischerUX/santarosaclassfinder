@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-18T13:01:18.589Z",
+  "updatedAt": "2026-12-19T12:31:09.255Z",
   "terms": [
     {
       "code": "202730",
       "description": "Spring 2027",
-      "fetchedAt": "2026-12-18T13:01:18.488Z",
+      "fetchedAt": "2026-12-19T12:31:09.166Z",
       "termStartDate": "2027-01-19",
       "lastClassDate": "2027-05-28",
-      "courses": 987,
-      "sections": 2324,
+      "courses": 902,
+      "sections": 2108,
       "file": "202730.json"
     }
   ],
