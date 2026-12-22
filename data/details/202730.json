@@ -3953,5 +3953,10 @@
     "crn": "32623",
     "description": "This course addresses career preparation strategies and resources for students with disabilities. Students will identify opportunities for involvement in campus and community activities, and career technical education.\nSection information text:\nThis course is taught online asynchronously. It is designed for students currently in high school who plan to attend college, but not to participate in the College to Career (C2C) program at SRJC.",
     "prerequisites": null
+  },
+  "PHIL 49": {
+    "crn": "32635",
+    "description": "Independent study program designed to expand upon previous classroom knowledge or cover material not covered in another Philosophy course. UC determines credit AFTER transfer; not counted for admission. Enrollment is dependent upon approval of the project proposal by supervising faculty, Department Chair, and Supervising Administrator. Rec Prep: Eligibility for ENGL 1A or equivalent. Limits on Enrollment: Approval of the project proposal by sponsoring faculty, Department Chair and Supervising Administrator.",
+    "prerequisites": null
   }
 }
