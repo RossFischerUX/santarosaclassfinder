@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-29T15:14:17.984Z",
+  "updatedAt": "2026-12-30T14:33:07.034Z",
   "terms": [
     {
       "code": "202730",
       "description": "Spring 2027",
-      "fetchedAt": "2026-12-29T15:14:17.884Z",
+      "fetchedAt": "2026-12-30T14:33:06.963Z",
       "termStartDate": "2027-01-19",
       "lastClassDate": "2027-05-28",
       "courses": 989,
